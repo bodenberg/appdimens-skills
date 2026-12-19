@@ -70,7 +70,7 @@ Detect from the repository, never from the design: `node .appdimens/tools/appdim
 
 Root of the repo; schema `.appdimens/schemas/appdimens.config.schema.json`. It stores decisions made **once**: targets, `formFactors`, default strategies, the **base screen** and normalization rule, allowed breakpoints, token file locations, and optionally the project's own scaling strategies (`customStrategies.file`, format `.appdimens/schemas/custom-strategy.schema.json`; used as `strategy.layout: "custom:<id>"`). Missing → propose one with what you detected, ask only for the rest, write it after confirmation.
 
-After writing or editing it, run `node .appdimens/tools/appdimens-kit/cli.mjs validate` (exit 0 = valid). An invalid contract is never used: `lint`, `detect`, `normalize` and the hook stop with exit 2 and list each failing field (`/design/baseScreen/width: must be number`). Fix the file. Don't work around it, and never guess what an invalid field meant. Intent sheets you save as JSON can be checked with `validate --intent <file>`.
+After writing or editing it, run `node .appdimens/tools/appdimens-kit/cli.mjs validate` (exit 0 = valid). An invalid contract is never used: `lint`, `detect`, `normalize` and the optional hook stop with exit 2 and list each failing field (`/design/baseScreen/width: must be number`). Fix the file. Don't work around it, and never guess what an invalid field meant. Intent sheets you save as JSON can be checked with `validate --intent <file>`.
 
 #### Step 3 — base screen profile (one rule for when to ask)
 
@@ -112,7 +112,11 @@ Rules that are easy to get wrong:
 
 #### Step 7 — validate
 
-- `node .appdimens/tools/appdimens-kit/cli.mjs lint <changed files>` (the Claude Code plugin runs it after each edit). Deliberate fixed values carry a reason: `// ad:fixed hairline`.
+- After **every** edit to a file of an AppDimens project, run `node .appdimens/tools/appdimens-kit/cli.mjs lint <changed files>` yourself. The optional Claude Code hook (installed with `npx appdimens-skills`) does this automatically; without it, you are the hook:
+  - **errors** on lines you just wrote: fix them before the next step;
+  - **warnings** on lines you just wrote: convert the value from the base screen (never keep the same number) or mark it as deliberate with a reason: `// ad:fixed hairline`;
+  - findings on lines you did not touch (legacy code) never block your edit; mention them, don't rewrite them unasked.
+- After editing `appdimens.config.json`, run `validate` before anything else: while it fails, lint and normalize results are not trusted.
 - Check on the **base screen first** (must match the source within rounding), then 300, then the large form factors. Say which you checked and how.
 
 #### Output contract

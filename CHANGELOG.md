@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.3
+
+- **Claude plugin directory:** v0.3.2 was refused because the submission read the repository root (hook, `.mjs` scripts, `package.json`, `AGENTS.md`, `.cs` fixtures). Submit the `plugin/` folder instead; it has no hook or script. `plugin/LICENSE` is now `plugin/LICENSE.txt` (accepted file type), and `scripts/build-plugin.mjs` checks the directory policy (file types, hooks/commands/agents, CLAUDE.md/AGENTS.md, package manifests, 500 KiB of text, allowed `plugin.json` fields) in `npm run check`.
+- **Lint without the hook:** `appdimens-layout-intent` step 7 now spells out what the hook enforces, so Claude does it itself when the hook isn't installed: lint every edited file, fix errors on the lines it wrote, convert or mark (`ad:fixed <reason>`) warnings, leave legacy lines alone, and `validate` after editing `appdimens.config.json`. The hook stays in the npm package and the repository's own marketplace plugin.
+
 ## 0.3.2
 
 - **Production status:** every AppDimens library and custom-strategy module is in production; the skills no longer call any module unreleased.
