@@ -70,6 +70,8 @@ Agents that share a folder (`.agents/skills`) get one copy. The CLI, schemas and
 /plugin install appdimens-skills@appdimens
 ```
 
+**Claude plugin directory:** the directory listing is built from the `plugin/` folder (submit it with folder `plugin`, not the repository root). It holds only the manifest, the icon, the skills, the schemas, README and LICENSE: no hook, because the directory accepts hooks and scripts only from Verified organizations. Without the hook, the skills tell Claude to run `appdimens-kit lint` on every file it edits. `node scripts/build-plugin.mjs --check` (part of `npm run check`) fails when `plugin/` breaks the directory policy.
+
 ## What's inside
 
 | Skill | Use |
