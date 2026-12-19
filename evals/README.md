@@ -4,7 +4,7 @@ Two layers of checks keep the skills honest.
 
 ## 1. Deterministic: `npm test`
 
-`tools/appdimens-kit/test/` runs the lint rules against one fixture project per platform, plus the scale-factor math (checked against the numbers published in the AppDimens docs) and the Claude Code hook contract. CI and contributors run it on every change.
+`tools/appdimens-kit/test/` runs the lint rules against one fixture project per platform, plus the scale-factor math (checked against the numbers published in the AppDimens docs) the Claude Code hook contract, and (through `npm run check`) the directory policy of `plugin/`. CI and contributors run it on every change.
 
 ## 2. Agent behaviour: `intent-cases.json` + `score.mjs`
 
