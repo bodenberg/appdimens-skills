@@ -61,7 +61,7 @@ Todas as estratégias são suportadas quando o usuário escolhe ou o layout pede
   - `custom check` / `custom explain`: valida o JSON de estratégias próprias (`schemas/custom-strategy.schema.json`, incluindo fórmulas livres) e mostra fator, regras e valores em cada tela, com o mesmo motor de todas as plataformas; `custom explain --formula "base * …"` e `normalize --formula "base * (…)"` fazem o mesmo só com a fórmula, a forma mais simples;
   - `lint`: validação do código;
   - `validate`: confere o `appdimens.config.json` com o schema e com os pares plataforma ↔ biblioteca (e, com `--intent`, as fichas de intenção). Se o contrato for inválido, `lint`, `detect`, `normalize` e o hook param com exit 2 e apontam cada campo errado; um contrato inválido nunca é usado.
-- **Instalador npm** (`npx appdimens-skills`) para Claude Code, Codex, Gemini CLI, OpenClaw, Hermes, Cursor, Copilot e Windsurf, mais o **hook** do Claude Code e o plugin.
+- **Instalador npm** (`npx appdimens-skills`) para Claude Code, Codex, Gemini CLI, OpenClaw, Hermes, Cursor, Copilot e Windsurf, mais o **hook** do Claude Code e o plugin. Para o diretório de plugins do Claude, a pasta submetida é `plugin/` (sem hook); `npm run check` falha se ela quebrar a política do diretório.
 - **Evals**: casos-ouro para medir as IAs e um teste visual com agentes cegos (`evals/visual/`).
 
 ## Estratégias próprias do projeto
@@ -74,7 +74,8 @@ Quando nenhuma curva embutida atende, o projeto define as suas num único JSON (
 
 | Agente | Formato |
 |---|---|
-| Claude Code | skills em `.claude/skills` + hook de validação (ou o plugin via marketplace) |
+| Claude Code | skills em `.claude/skills` + hook de validação (ou o plugin via marketplace, que também traz o hook) |
+| Diretório de plugins do Claude | pasta `plugin/` (gerada por `scripts/build-plugin.mjs`): só manifesto, ícone, skills, schemas, README e LICENSE.txt, sem hook nem scripts, porque o diretório só aceita hooks e scripts de organizações verificadas. Sem o hook, a skill `appdimens-layout-intent` manda o Claude rodar o `lint` em cada arquivo editado com as mesmas regras do hook. |
 | OpenAI Codex, Gemini CLI, OpenClaw e outros | skills no padrão `.agents/skills` (Codex também recebe a seção no `AGENTS.md`) |
 | Hermes Agent | skills em `~/.hermes/skills` (Hermes só lê skills do usuário) |
 | Cursor | regras `.mdc`, com uma regra-portão sempre ativa |
