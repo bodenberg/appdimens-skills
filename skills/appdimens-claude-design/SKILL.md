@@ -12,7 +12,7 @@ Follow `appdimens-layout-intent` (steps 1–7). Claude Design screens are code, 
 | Situation | Do |
 |---|---|
 | An app already exists | Implement the screens inside it (detect platform/library, reuse its theme and components). |
-| No project yet ("create the project from these screens") | Ask the target platform(s) if not given → scaffold the project with the platform's standard template → install the AppDimens library (platform skill) → write `appdimens.config.json` with the base screen → theme tokens → navigation from the screen list → screens. |
+| No project yet ("create the project from these screens") | Ask the target platform(s) if not given → scaffold the project with the platform's standard template → add the AppDimens library once the user confirms (platform skill) → write `appdimens.config.json` with the base screen → theme tokens → navigation from the screen list → screens. |
 | Target is the web | Keep the semantic HTML/CSS structure and replace px with `webdimens` tokens (see `appdimens-web`). |
 
 Get the screens as files (exported HTML/JSX/CSS bundle or handoff). With screenshots only, follow `appdimens-design-to-code` instead, with lower confidence.

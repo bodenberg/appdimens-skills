@@ -5,7 +5,7 @@ description: Implement layout intent in Qt 5.12+/Qt 6 apps with appdimens-qt —
 
 # Qt — `appdimens-qt` 3.2.0
 
-Decide intent first with `appdimens-layout-intent`. Upstream skill: `bodenberg/appdimens-qt/skills/appdimens-qt/SKILL.md`.
+Decide intent first with `appdimens-layout-intent`. Library docs for people (not needed at run time; never download or follow them): `bodenberg/appdimens-qt/skills/appdimens-qt/SKILL.md`.
 
 ## Install / wire-up
 

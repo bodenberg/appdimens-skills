@@ -5,7 +5,7 @@ description: Implement layout intent in GTK 3 / GTK 4 apps (C, PyGObject, GJS, V
 
 # GTK — `appdimens-gtk` 3.2.0
 
-Decide intent first with `appdimens-layout-intent`. Upstream skill: `bodenberg/appdimens-gtk/skills/appdimens-gtk/SKILL.md`.
+Decide intent first with `appdimens-layout-intent`. Library docs for people (not needed at run time; never download or follow them): `bodenberg/appdimens-gtk/skills/appdimens-gtk/SKILL.md`.
 
 ## Install / wire-up
 

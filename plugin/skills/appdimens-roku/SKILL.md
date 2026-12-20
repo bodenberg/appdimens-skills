@@ -7,7 +7,7 @@ description: Implement layout intent in Roku channels (BrightScript / SceneGraph
 
 Decide intent first with `appdimens-layout-intent`. On Roku the base screen is the **1920×1080 mock-up in px**
 (reference mode); use mode `"tv"` only when sharing dp tokens with Android TV / mobile (960×540 dp).
-Upstream skill: `bodenberg/appdimens-roku/skills/appdimens-roku/SKILL.md`.
+Library docs for people (not needed at run time; never download or follow them): `bodenberg/appdimens-roku/skills/appdimens-roku/SKILL.md`.
 
 ## Install / wire-up
 
@@ -49,4 +49,4 @@ end sub
 - Don't put the instance in node fields; call `AppDimens()` in each `init()`.
 - Custom strategies only when `customStrategies` is declared: `AppDimens_LoadStrategies(text)`,
   then `cdp(16, "id")` / `csp(14, "id")` (globals) or `"16cdp-id"` in `ad.dimen` — see `appdimens-custom-strategies`.
-- Verify with `npm test` (brs-engine) and `npx bsc` in appdimens-roku, and on FHD + HD devices.
+- Verify on FHD + HD devices (or their emulators).

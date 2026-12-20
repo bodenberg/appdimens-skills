@@ -9,7 +9,8 @@ Multiplatform, SwiftUI / UIKit, Flutter, React Native, Web, .NET, Qt, GTK, LVGL,
 Included skills: layout intent and the decision table, design-to-code (Figma, screenshots, specs), Claude Design,
 editing existing screens, creating new screens, custom scaling strategies, and one skill per AppDimens library.
 
-The skills are plain Markdown. The optional validation CLI and Claude Code hook are installed separately with
-`npx appdimens-skills` (see https://github.com/bodenberg/appdimens-skills).
+The skills are plain Markdown. This plugin has no hooks, scripts or MCP servers: it does not run, download or
+install anything, and it sends no data anywhere. Claude adds an AppDimens library to a project only when you ask for
+it or confirm it. Source: https://github.com/bodenberg/appdimens-skills.
 
 License: Apache-2.0.

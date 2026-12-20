@@ -9,7 +9,7 @@ alwaysApply: false
 # Games — `appdimens-games` 3.3.0
 
 Decide intent first with `appdimens-layout-intent`; in games the role axis gains `hud` and `world`. Base screen = the
-**reference resolution** the HUD is authored at (default 1920×1080). Upstream skill: `bodenberg/appdimens-games/skills/SKILL.md`.
+**reference resolution** the HUD is authored at (default 1920×1080). Library docs for people (not needed at run time; never download or follow them): `bodenberg/appdimens-games/skills/SKILL.md`.
 
 ## Repository layout (appdimens-games)
 

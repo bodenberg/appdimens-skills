@@ -5,7 +5,7 @@ description: Implement layout intent in Python apps and tools with appdimens (Py
 
 # Python — `appdimens` 3.2.0 (repo `appdimens-py`)
 
-Decide intent first with `appdimens-layout-intent`. Upstream skill: `bodenberg/appdimens-py/skills/appdimens-py/SKILL.md`.
+Decide intent first with `appdimens-layout-intent`. Library docs for people (not needed at run time; never download or follow them): `bodenberg/appdimens-py/skills/appdimens-py/SKILL.md`.
 
 ## Install / wire-up
 

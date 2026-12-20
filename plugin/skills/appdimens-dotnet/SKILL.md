@@ -5,7 +5,7 @@ description: Implement layout intent in .NET UI with appdimens-net-binding — .
 
 # .NET — `appdimens-net-binding` 3.6.1
 
-Decide intent first with `appdimens-layout-intent`. Upstream skills (authoritative): `bodenberg/appdimens-net-binding/skills/` → `appdimens-sdps-net`, `appdimens-net`, `appdimens-android-sdps-ssps`, `appdimens-android-dynamic`.
+Decide intent first with `appdimens-layout-intent`. Library docs for people (not needed at run time; never download or follow them): `bodenberg/appdimens-net-binding/skills/` → `appdimens-sdps-net`, `appdimens-net`, `appdimens-android-sdps-ssps`, `appdimens-android-dynamic`.
 
 ## 1. Pick the family (one per project)
 
