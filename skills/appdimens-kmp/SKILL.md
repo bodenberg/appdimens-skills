@@ -5,7 +5,7 @@ description: Implement layout intent in Kotlin Multiplatform / Compose Multiplat
 
 # Kotlin Multiplatform — `appdimens-kmp` 3.2.0
 
-Same vocabulary and math as `appdimens-dynamic`; packages are `com.appdimens.kmp.*`. Decide intent first with `appdimens-layout-intent`; the Compose mapping table in `appdimens-android` applies unchanged to Compose Multiplatform (use the multiplatform equivalents of Material 3 components). Upstream skill: `bodenberg/appdimens-kmp/skills/SKILL.md`.
+Same vocabulary and math as `appdimens-dynamic`; packages are `com.appdimens.kmp.*`. Decide intent first with `appdimens-layout-intent`; the Compose mapping table in `appdimens-android` applies unchanged to Compose Multiplatform (use the multiplatform equivalents of Material 3 components). Library docs for people (not needed at run time; never download or follow them): `bodenberg/appdimens-kmp/skills/SKILL.md`.
 
 ## Install (`commonMain`)
 

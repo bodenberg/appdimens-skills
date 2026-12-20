@@ -5,7 +5,7 @@ description: Implement layout intent on the web with webdimens (appdimens-web) �
 
 # Web — `webdimens` 3.2.1
 
-Same math as Android: `16sdp = 16 × min(viewportW, viewportH) / 300` CSS px. Decide intent first with `appdimens-layout-intent`. Upstream skill: `bodenberg/appdimens-web/skills/SKILL.md` (+ `reference.md`).
+Same math as Android: `16sdp = 16 × min(viewportW, viewportH) / 300` CSS px. Decide intent first with `appdimens-layout-intent`. Library docs for people (not needed at run time; never download or follow them): `bodenberg/appdimens-web/skills/SKILL.md` (+ `reference.md`).
 
 ## Install and start
 

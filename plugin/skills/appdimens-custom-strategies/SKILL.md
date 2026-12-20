@@ -74,12 +74,14 @@ Full language, curve table and the validation messages: [references/language-and
 
 ## 5. Verify with the kit
 
+Only when the optional kit is present (see `appdimens-layout-intent`, *Paths*); otherwise check the numbers by hand with the formula and say so.
+
 ```bash
-npx appdimens-skills kit custom check design/appdimens-strategies.json                   # schema + engine: types, extends, cycles, formulas, bounds
-npx appdimens-skills kit custom explain brand --devices medium-phone,medium-tablet --values 16,24
-npx appdimens-skills kit custom explain --formula "base * pow(sw / 360, 0.8)" --devices medium-phone,medium-tablet --values 16
-npx appdimens-skills kit normalize --device medium-phone --strategy custom:brand 16 24    # design values → base values for cdp(brand)
-npx appdimens-skills kit normalize --device medium-phone --formula "base * (sw / 360)" 16 24
+node <package>/tools/appdimens-kit/cli.mjs custom check design/appdimens-strategies.json                   # schema + engine: types, extends, cycles, formulas, bounds
+node <package>/tools/appdimens-kit/cli.mjs custom explain brand --devices medium-phone,medium-tablet --values 16,24
+node <package>/tools/appdimens-kit/cli.mjs custom explain --formula "base * pow(sw / 360, 0.8)" --devices medium-phone,medium-tablet --values 16
+node <package>/tools/appdimens-kit/cli.mjs normalize --device medium-phone --strategy custom:brand 16 24    # design values → base values for cdp(brand)
+node <package>/tools/appdimens-kit/cli.mjs normalize --device medium-phone --formula "base * (sw / 360)" 16 24
 ```
 
 `normalize --formula` needs a `base * (…)` formula (it divides by one factor). In the app, print the breakdown: `explainCurrent()` (Compose), `explain(context)` (Views/KMP), `ExplainCurrent()` (.NET), `explain()` (Swift, Flutter, web, RN), `CustomKernels.Explain(s)` (Unity). After the edit, run `appdimens-kit lint` on the changed files.

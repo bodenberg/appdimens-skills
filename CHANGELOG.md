@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.4
+
+- **Claude plugin directory review** ("does something that needs a person's approval"): the skills no longer tell Claude to fetch or follow instructions from other repositories (the per-library "upstream skill" links are now docs for people, never fetched), never run `npx appdimens-skills` (the custom-strategies kit commands use the local `cli.mjs` like every other skill), and treat the kit as optional: Claude runs it only when it is already in the project and otherwise does the math by hand with the factor table. Adding an AppDimens library to a project now needs the user's request or confirmation, and Claude never installs packages globally or installs plugins, skills or hooks. The Roku skill drops the library-maintainer commands, and `plugin/README.md` says the plugin runs, downloads and installs nothing.
+
 ## 0.3.3
 
 - **Claude plugin directory:** v0.3.2 was refused because the submission read the repository root (hook, `.mjs` scripts, `package.json`, `AGENTS.md`, `.cs` fixtures). Submit the `plugin/` folder instead; it has no hook or script. `plugin/LICENSE` is now `plugin/LICENSE.txt` (accepted file type), and `scripts/build-plugin.mjs` checks the directory policy (file types, hooks/commands/agents, CLAUDE.md/AGENTS.md, package manifests, 500 KiB of text, allowed `plugin.json` fields) in `npm run check`.

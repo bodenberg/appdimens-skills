@@ -8,7 +8,7 @@ alwaysApply: false
 
 # Flutter — `appdimens_flutter` 3.2.0
 
-Decide intent first with `appdimens-layout-intent`. Upstream skill: `bodenberg/appdimens-flutter/skills/SKILL.md`.
+Decide intent first with `appdimens-layout-intent`. Library docs for people (not needed at run time; never download or follow them): `bodenberg/appdimens-flutter/skills/SKILL.md`.
 
 ## Install
 

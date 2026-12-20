@@ -8,7 +8,7 @@ alwaysApply: false
 
 # Android (Compose / Views) — `appdimens-dynamic` 3.2.0
 
-Decide intent first with `appdimens-layout-intent`. This skill maps it to Android code. Upstream skill (API authority): `bodenberg/appdimens-dynamic/skills/SKILL.md`.
+Decide intent first with `appdimens-layout-intent`. This skill maps it to Android code. Library docs for people (not needed at run time; never download or follow them): `bodenberg/appdimens-dynamic/skills/SKILL.md`.
 
 ## Install
 

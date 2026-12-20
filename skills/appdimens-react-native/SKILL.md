@@ -5,7 +5,7 @@ description: Implement layout intent in React Native (iOS, Android, Expo, RN Web
 
 # React Native — `appdimens-react-native` 3.2.0
 
-Pure JS (no native module, no pods; works with Expo, New Architecture, Hermes, RN Web). Decide intent first with `appdimens-layout-intent`. Upstream skill: `bodenberg/appdimens-react-native/skills/SKILL.md`.
+Pure JS (no native module, no pods; works with Expo, New Architecture, Hermes, RN Web). Decide intent first with `appdimens-layout-intent`. Library docs for people (not needed at run time; never download or follow them): `bodenberg/appdimens-react-native/skills/SKILL.md`.
 
 ## Install
 

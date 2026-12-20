@@ -6,7 +6,7 @@ description: Implement layout intent in LVGL 8.3 / 9.x UIs on MCUs and embedded 
 # LVGL — `appdimens-lvgl` 3.2.0
 
 Decide intent first with `appdimens-layout-intent` (base screen = a **300 px-wide** reference in PIXEL mode).
-Upstream skill: `bodenberg/appdimens-lvgl/skills/appdimens-lvgl/SKILL.md`.
+Library docs for people (not needed at run time; never download or follow them): `bodenberg/appdimens-lvgl/skills/appdimens-lvgl/SKILL.md`.
 
 ## Install / wire-up
 

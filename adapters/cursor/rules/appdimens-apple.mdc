@@ -8,7 +8,7 @@ alwaysApply: false
 
 # Apple — `appdimens-ios` 3.2.0
 
-Decide intent first with `appdimens-layout-intent`. Units are **points**: a Figma/Sketch frame at 1× is already in points; a screenshot must be divided by its scale (@2x/@3x). Upstream skill: `bodenberg/appdimens-ios/skills/appdimens-ios/SKILL.md`.
+Decide intent first with `appdimens-layout-intent`. Units are **points**: a Figma/Sketch frame at 1× is already in points; a screenshot must be divided by its scale (@2x/@3x). Library docs for people (not needed at run time; never download or follow them): `bodenberg/appdimens-ios/skills/appdimens-ios/SKILL.md`.
 
 ## Install
 
