@@ -9,6 +9,8 @@ Decide intent first with `appdimens-layout-intent`. Library docs for people (not
 
 ## Install / wire-up
 
+Adding this dependency is the user's decision: show them the line and add it only when they asked for AppDimens here or confirm. Never install anything globally.
+
 - Meson `meson setup build -Dgtk=4` (or `-Dgtk=3`), pkg-config `appdimens-gtk4` / `appdimens-gtk3`; CMake `AppDimens::gtk`.
 - `AppDimensScope *ad = appdimens_scope_new_for_widget(window);` — keep a reference for the window's lifetime.
 - PyGObject / GJS: `gi.require_version("AppDimens", "3")`, `AppDimens.Scope.new_for_widget(win)`.

@@ -12,6 +12,8 @@ Decide intent first with `appdimens-layout-intent`. This skill maps it to Androi
 
 ## Install
 
+Adding this dependency is the user's decision: show them the line and add it only when they asked for AppDimens here or confirm. Never install anything globally.
+
 ```kotlin
 dependencies {
     implementation(platform("io.github.bodenberg:appdimens-dynamic-bom:3.2.0"))

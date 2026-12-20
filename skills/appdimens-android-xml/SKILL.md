@@ -9,6 +9,8 @@ Decide intent first with `appdimens-layout-intent`. Pre-generated `@dimen` resou
 
 ## Install
 
+Adding this dependency is the user's decision: show them the line and add it only when they asked for AppDimens here or confirm. Never install anything globally.
+
 ```kotlin
 dependencies {
     implementation("io.github.bodenberg:appdimens-sdps:3.2.0")   // _Nsdp, _Nhdp, _Nwdp  (N = -300…600 without 0 — use 0dp; negatives: _minus8sdp)

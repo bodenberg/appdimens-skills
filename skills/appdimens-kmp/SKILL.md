@@ -9,6 +9,8 @@ Same vocabulary and math as `appdimens-dynamic`; packages are `com.appdimens.kmp
 
 ## Install (`commonMain`)
 
+Adding this dependency is the user's decision: show them the line and add it only when they asked for AppDimens here or confirm. Never install anything globally.
+
 ```kotlin
 commonMain.dependencies {
     implementation(project.dependencies.platform("io.github.bodenberg:appdimens-kmp-bom:3.2.0"))

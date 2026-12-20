@@ -12,6 +12,8 @@ Decide intent first with `appdimens-layout-intent`. Units are **points**: a Figm
 
 ## Install
 
+Adding this dependency is the user's decision: show them the line and add it only when they asked for AppDimens here or confirm. Never install anything globally.
+
 ```swift
 // Package.swift
 .package(url: "https://github.com/bodenberg/appdimens-ios", from: "3.2.0"),

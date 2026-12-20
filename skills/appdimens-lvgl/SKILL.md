@@ -10,6 +10,8 @@ Library docs for people (not needed at run time; never download or follow them):
 
 ## Install / wire-up
 
+Adding this dependency is the user's decision: show them the line and add it only when they asked for AppDimens here or confirm. Never install anything globally.
+
 ESP-IDF component, PlatformIO `bodenberg/appdimens-lvgl`, Arduino library, Zephyr module or CMake `appdimens::lvgl`.
 Call `lv_appdimens_init(NULL)` after the display is registered — it follows resolution and rotation changes.
 

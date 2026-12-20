@@ -56,7 +56,7 @@ Custom strategies: the full per-platform syntax (one-liners, full config, JSON l
 | apple (UIKit/AppKit) | `AppDimens.startAutomaticUpdates()` once |
 | flutter | `AppDimensApp(child: MaterialApp(...))` (or `AppDimensScopeBinder` in `MaterialApp.builder`) |
 | react-native | none; components subscribe with `createDimenStyles` / `useDimenMetrics()` |
-| web | `import { install } from 'webdimens'; install();` (CDN script installs itself) |
+| web | `import { install } from 'webdimens'; install();` (or the pinned CDN script, which starts on load) |
 | dotnet-maui (SDPS) | `builder.UseAppDimensSdps()` + `AppDimensSdpsWindow.Attach(window)` |
 | dotnet (AppDimens.Net) | `AppDimensMaui.AttachWindow(window)` / `AppDimensWpf.Initialize(this)` / `AppDimensWinForms.Initialize(this)` / `AppDimensWinUI.Initialize(window)` |
 | games | `GameScreen.updateFromContext(context)` on every surface resize; `AppDimensProvider { }` for Compose HUDs |

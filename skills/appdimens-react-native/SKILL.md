@@ -9,6 +9,8 @@ Pure JS (no native module, no pods; works with Expo, New Architecture, Hermes, R
 
 ## Install
 
+Adding this dependency is the user's decision: show them the line and add it only when they asked for AppDimens here or confirm. Never install anything globally.
+
 ```bash
 npm install appdimens-react-native
 ```
