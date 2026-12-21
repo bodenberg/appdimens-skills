@@ -9,6 +9,8 @@ Same math as Android: `16sdp = 16 × min(viewportW, viewportH) / 300` CSS px. De
 
 ## Install and start
 
+Adding this dependency is the user's decision: show them the line and add it only when they asked for AppDimens here or confirm. Never install anything globally.
+
 ```bash
 npm install webdimens
 ```
@@ -17,7 +19,7 @@ import { install } from 'webdimens';
 install();                                  // once, in the app entry
 // React: useWebDimens() · Vue: app.use(WebDimens) · Angular: provideWebDimens() · Svelte: install() in main
 ```
-No build: `<script src="https://cdn.jsdelivr.net/npm/webdimens@3.2.1/dist/webdimens.global.js"></script>` (installs itself; pin the exact version).
+No build: `<script src="https://cdn.jsdelivr.net/npm/webdimens@3.2.1/dist/webdimens.global.js"></script>` (the page starts it on load; pin the exact version).
 
 Strategies register automatically the first time a token is seen (`p:16asdp`, `dimen('16fsdp')`). Tokens the runtime never sees — hand-written `var(--asdp)` or PostCSS output — need `install({ strategies: ['auto'] })` (or `'all'`).
 

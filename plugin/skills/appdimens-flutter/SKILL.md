@@ -9,6 +9,8 @@ Decide intent first with `appdimens-layout-intent`. Library docs for people (not
 
 ## Install
 
+Adding this dependency is the user's decision: show them the line and add it only when they asked for AppDimens here or confirm. Never install anything globally.
+
 ```bash
 flutter pub add appdimens_flutter          # scaled + core
 flutter pub add appdimens_auto             # only if you use asdp / assp

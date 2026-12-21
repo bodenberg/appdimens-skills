@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.5
+
+- **Claude plugin directory review, second pass:** every platform skill's *Install* section now says that adding the dependency is the user's decision (show the line, add it only when they asked for AppDimens or confirm; never global installs). The web skill no longer says the CDN script "installs itself", and the Python skill no longer tells Claude to install the Blender add-on (the user adds it in Blender).
+
 ## 0.3.4
 
 - **Claude plugin directory review** ("does something that needs a person's approval"): the skills no longer tell Claude to fetch or follow instructions from other repositories (the per-library "upstream skill" links are now docs for people, never fetched), never run `npx appdimens-skills` (the custom-strategies kit commands use the local `cli.mjs` like every other skill), and treat the kit as optional: Claude runs it only when it is already in the project and otherwise does the math by hand with the factor table. Adding an AppDimens library to a project now needs the user's request or confirmation, and Claude never installs packages globally or installs plugins, skills or hooks. The Roku skill drops the library-maintainer commands, and `plugin/README.md` says the plugin runs, downloads and installs nothing.
