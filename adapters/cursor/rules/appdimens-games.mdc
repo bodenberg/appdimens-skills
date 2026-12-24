@@ -33,7 +33,7 @@ One folder per platform: `android/` (Gradle: Kotlin, Compose, Java, NDK — `cd 
 ```kotlin
 import com.appdimens.games.core.GameScreen      // GameScreen.updateFromContext(context) in onSizeChanged
 import com.appdimens.games.code.*               // 40.sdp(context), 16.ssp(context)
-import com.appdimens.games.auto.*               // 40.asdp(context)   (module -auto)
+import com.appdimens.games.auto.*               // 40.asdp(context), 16.67f.assp(context) (Int or Float; module -auto)
 import com.appdimens.games.fit.*                // 280.ftsdp(context) (module -fit)
 import com.appdimens.games.fill.*               // flsdp              (module -fill)
 import com.appdimens.games.world.GameWorld      // fitPx / fillPx(metrics, designW, designH): px per design unit

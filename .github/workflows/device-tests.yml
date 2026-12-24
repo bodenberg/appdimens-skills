@@ -7,6 +7,7 @@ on:
     paths:
       - device-tests/**
       - tools/appdimens-kit/lib/factors.mjs
+      - scripts/verify-registries.mjs
       - .github/workflows/device-tests.yml
 permissions:
   contents: read
@@ -14,6 +15,19 @@ concurrency:
   group: device-tests-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  registries:
+    name: Packages the skills name
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node scripts/verify-registries.mjs > registries.log || code=$?
+          sed 's/^/::notice::/' registries.log
+          exit ${code:-0}
   android:
     name: Android emulator (Compose, Views, XML)
     runs-on: ubuntu-latest

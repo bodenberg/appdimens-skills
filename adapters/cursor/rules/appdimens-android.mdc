@@ -90,6 +90,7 @@ Modifier.padding(16.cdp(Product)); Text(fontSize = 18.csp(Hud))
 Scope: `base` (formula only) `sw width height shortSide longSide diagonal perimeter aspectRatio ratio density fontScale device screen`, Booleans `phone tablet desktop tv watch car vr landscape portrait multiWindow`, `pow sqrt ln log10 exp abs round min max clamp lerp smoothstep`. Declare strategies once as top-level `val`s, not inside composables.
 
 ```kotlin
+// Not on Maven Central on 2026-12-24: check the registry first; until it is there, build the module from source
 implementation("io.github.bodenberg:appdimens-dynamic-custom")
 import com.appdimens.dynamic.custom.*            // ScalingStrategies, scalingStrategy { }, CustomPresets
 import com.appdimens.dynamic.compose.custom.*    // cdp / csp / ProvideScalingStrategy

@@ -151,6 +151,9 @@ test('CLI tokens: base screen from flags or config, every syntax, clear failures
   assert.match(r.stdout, /--spacing-md: 12\.31asdp;/, r.stderr);
   assert.match(r.stdout, /--font-size-body: [\d.]+fssp;/);
   assert.match(cli(p, 'normalize', '16').stdout, /12\.5asdp/, 'normalize uses the contract too');
+  const bare = (formFactors) => make({ 'appdimens.config.json': { targets: [{ platform: 'web', library: 'webdimens' }], formFactors, design: { source: 'figma', baseScreen: { width: 390, height: 844, unit: 'css-px', orientation: 'portrait', fontScale: 1 }, normalization: 'match-base' } } });
+  assert.match(cli(bare(['phone', 'tablet']), 'normalize', '16').stdout, /asdp/, 'no strategy, phone + tablet: auto');
+  assert.doesNotMatch(cli(bare(['phone']), 'normalize', '16').stdout, /asdp/, 'no strategy, phone only: scaled');
 });
 
 test('detect: shells, templates, other languages and design sources', () => {

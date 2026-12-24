@@ -192,6 +192,7 @@ npm test                                  # all tests
 npm run build:adapters                    # regenerate adapters/ after editing any SKILL.md
 npm run check                             # adapters in sync + tests (CI, prepublish)
 node scripts/verify-upstream.mjs <clones> # skill claims vs the AppDimens library sources
+node scripts/verify-registries.mjs        # are the packages the skills name published?
 ```
 
 ---

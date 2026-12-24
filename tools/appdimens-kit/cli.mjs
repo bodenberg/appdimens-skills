@@ -172,8 +172,9 @@ function projectConfig(dir) {
 /** Without a screen flag the contract decides everything: its base screen and its strategy. */
 function contractStrategy(flags, screen) {
   if (!screen.fromConfig || flags.xml || flags.space) return undefined;
-  const s = projectConfig(process.cwd())?.strategy;
-  return (flags.text ? s?.text : undefined) ?? s?.layout;
+  const { strategy: s, formFactors = [] } = projectConfig(process.cwd());
+  // No strategy in the contract: the core skill's rule, auto as soon as the app isn't phone-only.
+  return (flags.text ? s?.text : undefined) ?? s?.layout ?? (formFactors.some((f) => f !== 'phone') ? 'auto' : undefined);
 }
 
 const syntaxOf = (p) => (/^(web|css)$/.test(p) ? 'web' : /^(rn|react-native)$/.test(p) ? 'rn' : 'dot');

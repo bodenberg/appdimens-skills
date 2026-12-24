@@ -10,6 +10,17 @@
 - **`detect`:** the generated `android/`, `ios/`… hosts of Flutter, React Native, Capacitor and Cordova are no longer reported as targets; Electron, Tauri, Blazor, server templates, plain HTML, Avalonia, Uno, Compose Desktop, JavaFX, Rust, Go and Delphi projects are; design and token files are listed.
 - **`normalize`** uses the base screen and strategy of `appdimens.config.json` when no screen is passed. New screens in the catalog: recent iPhones and Android TV.
 - **Fixed:** the reference links of the core skill were broken in the Codex, Cursor, Copilot and Windsurf formats (the kit path was added twice). A test now follows every link of an installed project.
+- **Tested on real toolkits.** New `device-tests/` runs screens that agents wrote from the skills on an Android emulator, an iPhone simulator, Flutter, Compose Desktop and Windows (WPF), and compares every measured size with the kit. `scripts/verify-registries.mjs` checks that the packages the skills name can be downloaded.
+- **Corrected by those tests and by running the 26 eval cases with agents:**
+  - .NET: XAML extensions take whole numbers (`{ad:FSdp 13.33}` throws), with a new lint error `xaml-fraction`; `xmlns` and `using` lines; `ToFitDp` gives the plain scaled value in 3.6.1.
+  - Android physical units: the published module only has `DimenPhysicalUnits.toDpFromMm(…)`, not `10f.mm`.
+  - Custom strategy modules, `appdimens-games` for Android and the Python package aren't in the public registries yet, and `appdimens-ios` has no version tag: the skills say so instead of writing a dependency that can't resolve.
+  - Screens previewed on 360 come out about 12 % **smaller** (not larger) with a 411 base.
+  - React Native `AutoResizeText` props, Kotlin imports for games, `minimumInteractiveComponentSize()` before `.height()`, Flutter 3.47 `material_ui`.
+  - The contract accepts `"unit": "px"` for the reference resolution of games.
+- **Kit default:** without a `strategy` in the contract, `normalize` and `tokens` follow the skills' own rule: `auto` when `formFactors` goes beyond phones, `scaled` otherwise.
+- **Token math:** `kit tokens` resolves `{base} * 4`, `(16px + 1rem) / 2`…, with the same results as Style Dictionary, the Tokens Studio transforms and Terrazzo.
+- **Evals:** wrong tokens only count inside code, exact and rounded values are both accepted, and cases without enough input were completed.
 - **Web and .NET skills:** Tailwind theme setup, shadow DOM, server templates; `HostDimensScope` for Avalonia and Uno.
 
 ## 0.3.6
@@ -32,7 +43,7 @@
 
 ## 0.3.2
 
-- **Production status:** every AppDimens library and custom-strategy module is in production; the skills no longer call any module unreleased.
+- **Production status** (corrected in 0.4.0: the custom modules are in source, not yet in the registries)**:** every AppDimens library and custom-strategy module is in production; the skills no longer call any module unreleased.
 - **Roku:** global tokens `sdp(720)` (like `sdp(16)` on the Web) and custom `cdp(16, "id")` / `csp(14, "id")` / `"16cdp-id"`; new upstream claim (152 in total).
 
 ## 0.3.1

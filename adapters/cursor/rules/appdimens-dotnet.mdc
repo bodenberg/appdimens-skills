@@ -19,7 +19,7 @@ Decide intent first with `appdimens-layout-intent`. Library docs for people (not
 | .NET for Android with XML `@dimen/_16sdp` | Android bindings | `Bodenberg.AppDimens.Sdps` (sizes), `Bodenberg.AppDimens.Ssps` (text) |
 | .NET for Android, code only, every strategy | Android binding | `Bodenberg.AppDimens.Dynamic` (`DimenSdp.Sdp(this, 16)` → px) |
 
-Desktop windows are large and resizable, so with `formFactors` containing `desktop`, prefer **AppDimens.Net** with `ASdp` (layout) or `FSdp` (bounded).
+Desktop windows are large and resizable, so with `formFactors` containing `desktop`, prefer **AppDimens.Net** with `ASdp` (layout, from C# only: it has no XAML extension) or `FSdp` (bounded, XAML and C#).
 
 ## 2. Setup (required; without it metrics are zero or calls throw)
 
@@ -42,7 +42,7 @@ Desktop windows are large and resizable, so with `formFactors` containing `deskt
 | adaptive | — | — | `16.ASdp()` (dp-only; text stays `Ssp`) | C# only |
 | bounded | — | — | `24.FSdp()` | `{ad:Fsdp 24}` (MAUI) / `{ad:FSdp 24}` (WPF) |
 | fraction | — | — | `50.SpaceWDp(ctx)` | `{ad:SpaceW 50}` (WPF) |
-| fit (never overflow) | — | — | `24.ToFitDp(ctx)` (no short token) | — |
+| fit (never overflow) | — | — | `24 * Math.Min(sw / 300.0, longSide / 533.0)` from `ctx.Configuration`: in 3.6.1 `ToFitDp` gives the plain scaled value | — |
 | px (WinForms, canvas) | — | `120.SdpPx()`, `14.SspPt()` | `DimenPx.ToPx(120.Sdp())`, `DimenPx.ToPt(14.Ssp())` | — |
 
 Every XAML prefix needs its `xmlns` on the root element:

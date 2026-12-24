@@ -5,6 +5,7 @@ Install, imports, default / scope, debug output and error types of every custom 
 ## Android — `appdimens-dynamic-custom` (Compose, Views, Java)
 
 ```kotlin
+// Only once Maven serves it (see Availability in SKILL.md)
 implementation("io.github.bodenberg:appdimens-dynamic-custom")
 import com.appdimens.dynamic.custom.*            // CustomScaleStrategy, scalingFormula, scalingStrategy, ScalingStrategies, CustomPresets
 import com.appdimens.dynamic.compose.custom.*    // 16.cdp(s): Dp · 14.csp(s): TextUnit · cdpPx / cspPx · ProvideScalingStrategy
@@ -20,6 +21,7 @@ import com.appdimens.dynamic.code.custom.*       // 16.cdp(context, s): px · cd
 ## KMP — `appdimens-kmp-custom`
 
 ```kotlin
+// Only once Maven serves it (see Availability in SKILL.md)
 implementation("io.github.bodenberg:appdimens-kmp-custom")      // commonMain
 import com.appdimens.kmp.custom.*            // strategies
 import com.appdimens.kmp.compose.custom.*    // 16.cdp(s): Dp · 14.csp(s): TextUnit · ProvideScalingStrategy
