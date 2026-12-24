@@ -47,7 +47,7 @@ jobs:
             k=$(find app/build -name 'ProbeMainKt.class' | head -1)
             echo "::notice::$1: $(javap -c -p $k | grep -oE 'dynamic/compose[^ ]*' | sed -E 's/.*Kt\.([A-Za-z]+):.*(Composer)?.*/&/; s/dynamic.compose.[a-z]*\/?//; s/\(.*Composer.*/ OK/; s/\(.*/ NO-COMPOSER/' | tr '\n' ' ')"
           }
-          variant "as is"
-          sed -i 's/isMinifyEnabled = true/isMinifyEnabled = false/' ../../d/library-custom/build.gradle.kts; variant "custom without R8"
-          git -C ../../d checkout -q .
-          echo '-keepattributes RuntimeInvisibleAnnotations,RuntimeVisibleAnnotations,Signature,InnerClasses,EnclosingMethod' >> ../../d/library-custom/proguard-rules.pro; variant "custom keepattributes"
+          rule() { git -C ../../d checkout -q .; printf '\n%s\n' "$1" >> ../../d/library-custom/proguard-rules.pro; variant "$1"; }
+          rule '-keepattributes RuntimeInvisibleAnnotations'
+          rule '-keepattributes RuntimeInvisibleAnnotations,RuntimeVisibleAnnotations,Signature,InnerClasses,EnclosingMethod'
+          rule '-keep class androidx.compose.runtime.Composable { *; }'
