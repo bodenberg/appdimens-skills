@@ -39,7 +39,7 @@ jobs:
           K
           (echo "package probemain"; cat probe) > app/src/main/kotlin/ProbeMain.kt
           (echo "package probetest"; cat probe) > app/src/androidTest/kotlin/ProbeTest.kt
-          gradle -PfromSource :app:compileDebugKotlin :app:compileDebugAndroidTestKotlin --console=plain > log 2>&1 || { grep -E '^e:|rror|^> |^  +> |wrong' log | head -9 | sed 's/^/::error::/'; exit 1; }
+          gradle -PfromSource :app:compileDebugKotlin :app:compileDebugAndroidTestKotlin --console=plain > log 2>&1 || { grep -v '^> Task\|^$\|^w:' log | grep -v 'Try:\|^> Run\|^> Get' | tail -9 | sed 's/^/::error::/'; exit 1; }
           echo "::notice::$(find app/build -name "Probe*" | tr "\n" " ")"
           for k in $(find app/build -name 'Probe*Kt*.class'); do
             echo "::notice::$(basename $k) $(javap -c -p $k | grep -oE 'dynamic/compose[^ ]*' | tr '\n' ' ')"
