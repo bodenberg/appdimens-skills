@@ -34,7 +34,7 @@ jobs:
               println(16.asdpRotate(24))
               println(16.sdpQualifier(24, DpQualifier.SMALL_WIDTH, 600))
               println(16.cdp(b)); println(17.99.csp(b)); println(16.cdp("base * 2"))
-              BoxWithConstraints { println(autoResizeTextSp()) }
+              BoxWithConstraints { println(autoResizeTextSp("x", 10, 20)) }
           }
           K
           (echo "package probemain"; cat probe) > app/src/main/kotlin/ProbeMain.kt
