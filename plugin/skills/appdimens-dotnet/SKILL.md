@@ -39,6 +39,7 @@ Desktop windows are large and resizable, so with `formFactors` containing `deskt
 | adaptive | — | — | `16.ASdp()` (dp-only; text stays `Ssp`) | C# only |
 | bounded | — | — | `24.FSdp()` | `{ad:Fsdp 24}` (MAUI) / `{ad:FSdp 24}` (WPF) |
 | fraction | — | — | `50.SpaceWDp(ctx)` | `{ad:SpaceW 50}` (WPF) |
+| fit (never overflow) | — | — | `24.ToFitDp(ctx)` (no short token) | — |
 | px (WinForms, canvas) | — | `120.SdpPx()`, `14.SspPt()` | `DimenPx.ToPx(120.Sdp())`, `DimenPx.ToPt(14.Ssp())` | — |
 
 Every XAML prefix needs its `xmlns` on the root element:
@@ -53,7 +54,9 @@ Every XAML prefix needs its `xmlns` on the root element:
 In WPF one token also fills a `Thickness`, `CornerRadius` or `GridLength`: `Padding="{ad:FSdp 20}"`. There is no bounded text token: bounded text is `{ad:FSdp 18}` on `FontSize` (it ignores the user's text scale), otherwise `{ad:Ssp 14}`.
  MAUI XAML is evaluated at page build: for live updates on resize, set values in C# inside `RegisterConfigurationListener(...)` on the main thread. WPF markup is live.
 
-**Precision:** SDPS markup and `R.Sdp(int)` take integers only (round to whole numbers); AppDimens.Net (`16.Sdp()` on `double`) accepts exact theme values.
+C# tokens live in one namespace per strategy: `using AppDimens.Net.Code.Scaled;` `.Auto;` `.Fluid;` `.Percent;` `.Power;`… (`ctx` = `AppDimensWpf.Scope`, the scope of your host).
+
+**Precision:** SDPS markup and `R.Sdp(int)` take integers only (round to whole numbers); in AppDimens.Net **every XAML extension takes a whole number too** (`{ad:FSdp 13.33}` throws in WPF and WinUI, and MAUI drops the decimals), and so do the C# tokens except `11.68.Sdp()`. Use whole numbers (round to whole numbers). For an exact value in C#: `11.68.ToAutoDp(ctx)`, `11.68.ToFluidDp(ctx)`, `ToDynamicScaledDp`.
 
 ## Intent → XAML
 

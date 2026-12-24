@@ -373,9 +373,15 @@ function androidXmlLine(line, ctx) {
 
 const XAML_ATTR = /\b(Padding|Margin|Spacing|RowSpacing|ColumnSpacing|FontSize|WidthRequest|HeightRequest|MinimumWidthRequest|MinimumHeightRequest|CornerRadius|Width|Height|MinWidth|MinHeight|MaxWidth|MaxHeight)="([-\d.,\s]+)"/g;
 
+// Every .NET dimension markup extension takes a whole number: WPF and WinUI fail to load the page
+// with a fraction, and MAUI drops the decimals.
+const XAML_FRACTION = /\{(?:\w+:)?(?:(?:a|f|p|pw|i|log|dg|pr|ft|fl|d)?[shw](?:dp|sp)\w*|[shw]em)[:\s]\s*(?:Value=)?-?\d+\.\d*[1-9]/gi;
+
 function xamlLine(line, ctx) {
   const out = [];
   let m;
+  while ((m = XAML_FRACTION.exec(line)))
+    out.push({ col: m.index + 1, severity: 'error', rule: 'xaml-fraction', message: `${m[0]}}: XAML dimension extensions take whole numbers (WPF / WinUI throw, MAUI truncates). Round the base value, or set the exact one in C#.` });
   while ((m = XAML_ATTR.exec(line))) {
     const nums = m[2].split(/[,\s]+/).filter(Boolean).map(Number);
     const big = nums.find((n) => Math.abs(n) > ctx.threshold);

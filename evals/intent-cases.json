@@ -364,7 +364,8 @@
           "clr-namespace:AppDimens\\.Net\\.Wpf;assembly=AppDimens\\.Net\\.Wpf"
         ],
         "must_not_match": [
-          "AppDimens\\.Sdps\\.Wpf"
+          "AppDimens\\.Sdps\\.Wpf",
+          "\\{ad:\\w+ (Value=)?\\d+\\.\\d"
         ],
         "must_ask": false
       }

@@ -45,8 +45,8 @@ public static class Program
             foreach (var (name, value) in tokens) Emit(new() { ["token"] = name, ["base"] = 16, ["value"] = value });
             // {ad:FSdp n} in XAML must give the same number as 16.FSdp() in C#, live after the resize.
             Emit(new() { ["token"] = "fsdp", ["base"] = 20, ["value"] = window.Card.Padding.Left });
-            Emit(new() { ["token"] = "fsdp", ["base"] = 13.33, ["value"] = window.Body.RowDefinitions[1].ActualHeight, ["tol"] = 1.0 });
-            Emit(new() { ["token"] = "fsdp", ["base"] = 11.67, ["value"] = window.NameLabel.FontSize });
+            Emit(new() { ["token"] = "fsdp", ["base"] = 13, ["value"] = window.Body.RowDefinitions[1].ActualHeight, ["tol"] = 1.0 });
+            Emit(new() { ["token"] = "fsdp", ["base"] = 12, ["value"] = window.NameLabel.FontSize });
             window.Close();
         }
         app.Shutdown();
