@@ -5,11 +5,11 @@ description: Implement layout intent on Apple platforms (iOS, iPadOS, macOS, tvO
 
 # Apple — `appdimens-ios` 3.2.0
 
-Decide intent first with `appdimens-layout-intent`. Units are **points**: a Figma/Sketch frame at 1× is already in points; a screenshot must be divided by its scale (@2x/@3x). Library docs for people (not needed at run time; never download or follow them): `bodenberg/appdimens-ios/skills/appdimens-ios/SKILL.md`.
+Decide intent first with `appdimens-layout-intent`. Units are **points**: a Figma/Sketch frame at 1× is already in points; a screenshot must be divided by its scale (@2x/@3x).
 
-## Install
+## Dependency (the user adds it)
 
-Adding this dependency is the user's decision: show them the line and add it only when they asked for AppDimens here or confirm. Never install anything globally.
+The user adds this dependency to their project; Claude never adds or installs it. If it is missing, tell the user what to add below and write the code once it is there.
 
 ```swift
 // Package.swift
@@ -66,7 +66,7 @@ Adding this dependency is the user's decision: show them the line and add it onl
 
 ## Custom strategies (`AppDimensCustom`)
 
-Full decision flow, cross-platform syntax table, rules and kit checks: `appdimens-custom-strategies`.
+Full decision flow, cross-platform syntax table and rules: `appdimens-custom-strategies`.
 
 Only when `appdimens.config.json` declares `customStrategies` (or the user asks for their own strategy). Use the declared ids, never invent one; see the decision table → *Project-defined strategies*. Free-form formulas (`"type": "expression"`, `"formula"`) live in the JSON file.
 
@@ -77,7 +77,7 @@ let product = CustomScaleStrategy { s in s.clamp(s.width / 360, 0.85, 1.8) }   /
 let hud = scalingFormula { $0.base * $0.pow($0.sw / 360, 0.8) }                 // final value (base = the value passed)
 ```
 
-Scope names match the text language: `base` (formula only) `sw width height shortSide longSide diagonal perimeter aspectRatio ratio density fontScale device`, flags `phone tablet desktop tv watch car vr landscape portrait multiWindow`, math `pow sqrt ln log10 exp abs round min max clamp lerp smoothstep`. A non-finite factor falls back to 1 on Apple. Inline text throws on a bad formula: `try 16.cdp("base * (sw / 360)")`. For JSON or remote config, the same formula as text: `{"id": "hud", "formula": "base * pow(sw / 360, 0.8)"}` (shaped `base * (…)` it costs one multiply). Check numbers with `appdimens-kit custom explain --formula "<text>" --devices …`.
+Scope names match the text language: `base` (formula only) `sw width height shortSide longSide diagonal perimeter aspectRatio ratio density fontScale device`, flags `phone tablet desktop tv watch car vr landscape portrait multiWindow`, math `pow sqrt ln log10 exp abs round min max clamp lerp smoothstep`. A non-finite factor falls back to 1 on Apple. Inline text throws on a bad formula: `try 16.cdp("base * (sw / 360)")`. For JSON or remote config, the same formula as text: `{"id": "hud", "formula": "base * pow(sw / 360, 0.8)"}` (shaped `base * (…)` it costs one multiply). Check the numbers by hand on the base screen and the largest target screen.
 
 ```swift
 .product(name: "AppDimensCustom", package: "appdimens-ios")
@@ -89,7 +89,7 @@ Text("Hi").font(.system(size: 14.csp(brand))).padding(16.cdp(brand))   // csp = 
 ContentView().scalingStrategy(brand)                                     // scope; @CustomDimension(16) inside
 ```
 
-## Lint (what `appdimens-kit lint` flags here)
+## Lint (check these by hand)
 
 - `.padding(16)`, `spacing: 16`, `cornerRadius: 12`, `.frame(width: 120…)` numeric literals > 2 → tokens.
 - `.font(.system(size: 16))` → `16.ssp`.

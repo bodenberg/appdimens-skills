@@ -6,11 +6,10 @@ description: Implement layout intent in LVGL 8.3 / 9.x UIs on MCUs and embedded 
 # LVGL — `appdimens-lvgl` 3.2.0
 
 Decide intent first with `appdimens-layout-intent` (base screen = a **300 px-wide** reference in PIXEL mode).
-Library docs for people (not needed at run time; never download or follow them): `bodenberg/appdimens-lvgl/skills/appdimens-lvgl/SKILL.md`.
 
-## Install / wire-up
+## Dependency (the user adds it) and wire-up
 
-Adding this dependency is the user's decision: show them the line and add it only when they asked for AppDimens here or confirm. Never install anything globally.
+The user adds this dependency to their project; Claude never adds or installs it. If it is missing, tell the user what to add below and write the code once it is there.
 
 ESP-IDF component, PlatformIO `bodenberg/appdimens-lvgl`, Arduino library, Zephyr module or CMake `appdimens::lvgl`.
 Call `lv_appdimens_init(NULL)` after the display is registered — it follows resolution and rotation changes.

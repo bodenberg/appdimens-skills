@@ -5,11 +5,11 @@ description: Implement layout intent in GTK 3 / GTK 4 apps (C, PyGObject, GJS, V
 
 # GTK — `appdimens-gtk` 3.2.0
 
-Decide intent first with `appdimens-layout-intent`. Library docs for people (not needed at run time; never download or follow them): `bodenberg/appdimens-gtk/skills/appdimens-gtk/SKILL.md`.
+Decide intent first with `appdimens-layout-intent`.
 
-## Install / wire-up
+## Dependency (the user adds it) and wire-up
 
-Adding this dependency is the user's decision: show them the line and add it only when they asked for AppDimens here or confirm. Never install anything globally.
+The user adds this dependency to their project; Claude never adds or installs it. If it is missing, tell the user what to add below and write the code once it is there.
 
 - Meson `meson setup build -Dgtk=4` (or `-Dgtk=3`), pkg-config `appdimens-gtk4` / `appdimens-gtk3`; CMake `AppDimens::gtk`.
 - `AppDimensScope *ad = appdimens_scope_new_for_widget(window);` — keep a reference for the window's lifetime.

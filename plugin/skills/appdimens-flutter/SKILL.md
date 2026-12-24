@@ -5,17 +5,13 @@ description: Implement layout intent in Flutter (Android, iOS, web, desktop) wit
 
 # Flutter — `appdimens_flutter` 3.2.0
 
-Decide intent first with `appdimens-layout-intent`. Library docs for people (not needed at run time; never download or follow them): `bodenberg/appdimens-flutter/skills/SKILL.md`.
+Decide intent first with `appdimens-layout-intent`.
 
-## Install
+## Dependency (the user adds it)
 
-Adding this dependency is the user's decision: show them the line and add it only when they asked for AppDimens here or confirm. Never install anything globally.
+The user adds this dependency to their project; Claude never adds or installs it. If it is missing, tell the user what to add below and write the code once it is there.
 
-```bash
-flutter pub add appdimens_flutter          # scaled + core
-flutter pub add appdimens_auto             # only if you use asdp / assp
-# or everything: flutter pub add appdimens_bom
-```
+The user adds `appdimens_flutter` (scaled + core) to `dependencies` in `pubspec.yaml`, plus `appdimens_auto` only if you use `asdp` / `assp` (or `appdimens_bom` for everything).
 
 Satellites: `appdimens_auto`, `appdimens_fluid`, `appdimens_percent`, `appdimens_power`, `appdimens_interpolated`, `appdimens_logarithmic`, `appdimens_diagonal`, `appdimens_perimeter`, `appdimens_fit`, `appdimens_fill`, `appdimens_density`, `appdimens_resize`, `appdimens_units`. Import: `package:appdimens_<name>/appdimens_<name>.dart`.
 
@@ -56,7 +52,7 @@ Typography: put sizes in `ThemeData.textTheme` built inside the provider (`TextS
 
 ## Custom strategies (`appdimens_custom`)
 
-Full decision flow, cross-platform syntax table, rules and kit checks: `appdimens-custom-strategies`.
+Full decision flow, cross-platform syntax table and rules: `appdimens-custom-strategies`.
 
 Only when `appdimens.config.json` declares `customStrategies` (or the user asks for their own strategy). Use the declared ids, never invent one; see the decision table → *Project-defined strategies*. Free-form formulas (`"type": "expression"`, `"formula"`) live in the JSON file.
 
@@ -68,7 +64,7 @@ final hud = scalingFormulaOf((s) => s.base * s.pow(s.sw / 360, 0.8));         //
 SizedBox(width: 48.cdpWith(product));
 ```
 
-Scope names match the text language: `base` (formula only) `sw width height shortSide longSide diagonal perimeter aspectRatio ratio density fontScale device`, flags `phone tablet desktop tv watch car vr landscape portrait multiWindow`, math `pow sqrt ln log10 exp abs round min max clamp lerp smoothstep`. Inline text: `16.cdpFormula('base * (sw / 360)')`, `context.cdpFormula(16, '…')`. For JSON or remote config, the same formula as text: `{"id": "hud", "formula": "base * pow(sw / 360, 0.8)"}` (shaped `base * (…)` it costs one multiply). Check numbers with `appdimens-kit custom explain --formula "<text>" --devices …`.
+Scope names match the text language: `base` (formula only) `sw width height shortSide longSide diagonal perimeter aspectRatio ratio density fontScale device`, flags `phone tablet desktop tv watch car vr landscape portrait multiWindow`, math `pow sqrt ln log10 exp abs round min max clamp lerp smoothstep`. Inline text: `16.cdpFormula('base * (sw / 360)')`, `context.cdpFormula(16, '…')`. For JSON or remote config, the same formula as text: `{"id": "hud", "formula": "base * pow(sw / 360, 0.8)"}` (shaped `base * (…)` it costs one multiply). Check the numbers by hand on the base screen and the largest target screen.
 
 ```dart
 // pubspec: appdimens_custom (or appdimens_bom)
@@ -80,7 +76,7 @@ Padding(padding: EdgeInsets.all(16.cdpWith(brand)), child: Text('Hi', style: Tex
 ScalingStrategyScope(strategy: brand, child: …)   // then context.cdp(16) / context.csp(14)
 ```
 
-## Lint (what `appdimens-kit lint` flags here)
+## Lint (check these by hand)
 
 - `EdgeInsets.all(16)`, `EdgeInsets.symmetric(horizontal: 16)`, `SizedBox(height: 16)`, `BorderRadius.circular(12)`, `fontSize: 16` numeric literals > 2 → tokens.
 - Strategy token without its package import (`.asdp` without `appdimens_auto`).

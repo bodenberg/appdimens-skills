@@ -12,7 +12,7 @@ Follow `appdimens-layout-intent` (steps 1–7). Claude Design screens are code, 
 | Situation | Do |
 |---|---|
 | An app already exists | Implement the screens inside it (detect platform/library, reuse its theme and components). |
-| No project yet ("create the project from these screens") | Ask the target platform(s) if not given → scaffold the project with the platform's standard template → add the AppDimens library once the user confirms (platform skill) → write `appdimens.config.json` with the base screen → theme tokens → navigation from the screen list → screens. |
+| No project yet ("create the project from these screens") | Ask the target platform(s) if not given → scaffold the project with the platform's standard template → ask the user to add the AppDimens library (platform skill names it) → write `appdimens.config.json` with the base screen → theme tokens → navigation from the screen list → screens. |
 | Target is the web | Keep the semantic HTML/CSS structure and replace px with `webdimens` tokens (see `appdimens-web`). |
 
 Get the screens as files (exported HTML/JSX/CSS bundle or handoff). With screenshots only, follow `appdimens-design-to-code` instead, with lower confidence.
@@ -57,8 +57,8 @@ CSS px at 1× are logical units (dp/pt). Then:
 
 | CSS | Means | Becomes |
 |---|---|---|
-| `16px` (spacing, radius, size) | value on the base viewport | `normalize --frame <w> --height <h> --strategy <s> 16` (`--strategy custom:<id>` when the project defines its own) |
-| `font-size: 1rem` / `16px` | text (1rem = 16px unless the root font-size changes) | `--text` → `…ssp` |
+| `16px` (spacing, radius, size) | value on the base viewport | the by-hand conversion (with the project strategy when it defines its own) |
+| `font-size: 1rem` / `16px` | text (1rem = 16px unless the root font-size changes) | text → `…ssp` |
 | `50vw`, `40vh`, `100dvh` | literal share of the window | percent: `50.spaceW`, `40.spaceH` (or fill). **Inside a phone-frame wrapper** vw/vh refer to the browser window, not the frame: recompute them against the wrapper's content size (minus fake bars) before converting. |
 | `clamp(14px, 4vw, 20px)` | a value that grows with the viewport between bounds | resolve it at the base viewport (4vw × 390 = 15.6px) and normalize that value with the project strategy (`fluid`/`fssp` is a different, fixed curve: 0.8–1.2× over 320–768); the min/max bounds become `adapt` values **only if the design has a frame at that size**; otherwise drop them (the strategy already governs growth) and list them under "needs review" — never invent a breakpoint for them |
 | `%` of the parent | fill / weight / fraction of the container | layout primitive, not a token |
@@ -66,12 +66,9 @@ CSS px at 1× are logical units (dp/pt). Then:
 
 Tailwind defaults (v3, if the mockup uses Tailwind): spacing `1` = 4px (`p-4` = 16px, `gap-3` = 12px), `text-xs/sm/base/lg/xl/2xl` = 12/14/16/18/20/24px, `rounded/-md/-lg/-xl/-2xl` = 4/6/8/12/16px, `rounded-full` = shape. Read `tailwind.config` if the theme was customised.
 
-Batch-convert the whole scale once:
+Convert the whole scale once:
 
-```bash
-node <package>/tools/appdimens-kit/cli.mjs normalize --frame 390 --height 844 --strategy auto 4 8 12 16 20 24 32 48
-node <package>/tools/appdimens-kit/cli.mjs normalize --frame 390 --height 844 --strategy auto --text 12 14 16 18 20 24
-```
+_Work these out by hand: `base = (value ÷ density) ÷ factor`, with the factor table in `appdimens-layout-intent` → `references/base-screen.md`._
 
 ## 4. Implement
 
@@ -79,7 +76,7 @@ Print the intent sheet (base screen in the header). Then the platform skill: the
 
 ## 5. Validate
 
-- `cli.mjs lint` on changed files.
+- the *Lint* section of the platform skill on the changed lines.
 - Compare side by side **on the base screen**: the Claude Design screen at its viewport (Playwright screenshot of the HTML) vs the implementation at the same logical size (emulator/simulator/preview). Sizes must match within rounding.
 - Then 300, and the large form factors in `formFactors`.
 

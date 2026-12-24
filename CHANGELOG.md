@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.6
+
+- **Claude plugin directory edition.** `plugin/` (the folder submitted to the directory) now ships a Markdown-only edition of the skills, made by `scripts/directory-edition.mjs` at build time: no command for Claude to run (the kit's `detect`/`normalize`/`lint`/`validate`/`compare`/`custom` steps become by-hand steps with the factor table and the platform *Lint* lists), no install command (each skill names the package and says the user adds it; Claude never adds, installs or updates packages, plugins, skills, hooks or add-ons), no CDN script and no pointers to other repositories' skills. `npm run check` fails if `plugin/` contains any of these again. The npm package and the repository's own marketplace plugin keep the kit, the hook and the full skills.
+
 ## 0.3.5
 
 - **Claude plugin directory review, second pass:** every platform skill's *Install* section now says that adding the dependency is the user's decision (show the line, add it only when they asked for AppDimens or confirm; never global installs). The web skill no longer says the CDN script "installs itself", and the Python skill no longer tells Claude to install the Blender add-on (the user adds it in Blender).

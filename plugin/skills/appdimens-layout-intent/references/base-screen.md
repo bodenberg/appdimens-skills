@@ -18,18 +18,16 @@ Every number in a design or in existing code was chosen **while looking at one s
 | **Orientation** | Which side is "smallest"; inverters (`sdpLw`, `hdpLw`…) swap axes by orientation | Landscape tablet 1280 × 800 → smallest 800 |
 | **Aspect ratio** (longer ÷ shorter) | The `a` suffix (`sdpa`), `fill`, `fit`, `diagonal`, `perimeter` read it | 914 / 411 = 2.22 (tall phone) vs 1.78 reference |
 | **Window vs screen** | Values follow the window; a design for a resizable desktop/web window has no fixed size | WPF window 1280 × 800 |
-| **Runtime height (system bars / insets)** | The height the library reads may differ from the frame height → matters for `hdp`/`hsp`, the `a` suffix and fit/fill/diagonal/perimeter. Pass it with `--runtime-height` / `baseScreen.runtimeHeight` | see the table below |
+| **Runtime height (system bars / insets)** | The height the library reads may differ from the frame height → matters for `hdp`/`hsp`, the `a` suffix and fit/fill/diagonal/perimeter. Record it as `baseScreen.runtimeHeight` | see the table below |
 | **Font scale** | `ssp` multiplies by it; designs are normally at 1.0 | Designer previewed at 115 % → divide text by 1.15 |
 | **UI mode / form factor** | Facilitators and builders branch on TV, car, watch, fold state | `sdpMode(…, TELEVISION)` |
-
-`node <package>/tools/appdimens-kit/cli.mjs devices` lists common screens with logical size and density.
 
 What each library reads at runtime (so you know which height is the base for height-driven values):
 
 | Library | Width / smallest | Height | Note |
 |---|---|---|---|
 | appdimens-dynamic / kmp (Android) | `Configuration.screenWidthDp` / `smallestScreenWidthDp` | `Configuration.screenHeightDp` | Apps targeting SDK ≤ 34 usually get a height without system bars; 35+ (edge-to-edge) includes them. Verify on the target device. |
-| appdimens-sdps / ssps (XML) | resource bucket `values-swN` / `-wN` | bucket `values-hN` | Factor = **floor bucket ÷ 300** (914 → h900 → ×3.00). Use `normalize --xml`. |
+| appdimens-sdps / ssps (XML) | resource bucket `values-swN` / `-wN` | bucket `values-hN` | Factor = **floor bucket ÷ 300** (914 → h900 → ×3.00). Use the by-hand conversion. |
 | appdimens-ios | full window (safe areas added back; keyboard never rescales) | full window | — |
 | appdimens-flutter | `MediaQuery.size` | `MediaQuery.size` | — |
 | appdimens-react-native | `Dimensions.get('window')` | same | — |
@@ -41,7 +39,7 @@ What each library reads at runtime (so you know which height is the base for hei
 |---|---|---|---|
 | scaled (`sdp`, `hdp`, `wdp`) | one axis | `axis / 300` | default |
 | auto (`a`) | one axis | `axis/300` up to 480, then `1.6 + 0.4·ln(1 + (axis−480)/300)` | phone + tablet/TV |
-| percent (`p`) | one axis | same as scaled; `spaceW/H/Sw(p)` = **p % of the axis** (literal) | use `--space` |
+| percent (`p`) | one axis | same as scaled; `spaceW/H/Sw(p)` = **p % of the axis** (literal) | literal % |
 | power (`pw`) | one axis | `(axis/300)^0.75` | softer growth |
 | fluid (`f`) | one axis | `0.8 … 1.2` linear between 320 and 768, clamped | bounded text |
 | interpolated (`i`) | one axis | `0.5 + 0.5·axis/300` | half of scaled growth |
@@ -53,8 +51,6 @@ What each library reads at runtime (so you know which height is the base for hei
 | density (`d`) | dpi | `dpi / 160` | ignores screen size |
 | `a` suffix | aspect ratio | scaled: `1 + (axis−300)(1/300 + 0.00267·ln(ρ/1.78))`; others: × `(1 + 0.00267·ln(ρ/1.78))` | tall/wide screens |
 
-The CLI implements all of these: `normalize --strategy <name> [--axis s|h|w] [--aspect] [--text] [--density] [--dpi]`.
-
 ## 4. Features that are not normalized the same way
 
 | Feature | What the base screen means for it |
@@ -64,7 +60,7 @@ The CLI implements all of these: `normalize --strategy <name> [--axis s|h|w] [--
 | **Px tokens** (`sdpPx`, `16sdpPx`) | Device pixels = dp × density at runtime. Only for canvas/native interop. |
 | **Fixed values** (hairlines, elevation, platform chrome, minimum touch targets) | Never normalized, never scaled. |
 | **Inverters / facilitators / builders** (`sdpLw`, `sdpQualifier`, `scaledDp().screen(…)`) | Each branch value is a normal token: normalize it against the base screen of the frame it came from (phone value against the phone frame, tablet value against the tablet frame). |
-| **Existing tablet overrides** (`values-sw600dp`, `if (isTablet)`) | They were written because plain dp did not grow; after migrating, the strategy grows too. Run `cli.mjs compare` per value: `delete-override` (the strategy already produces it, avoid double scaling) or `keep-as-adapt` with the printed base. Exception: sizes of **containers that wrap scaling content** (a `max-width: 440px` tablet card, a sheet, a dialog) follow decision-table rule 20c — normalize them against the **phone** base like their content (or keep them fixed and make the content bounded); never a tablet-normalized container around content that keeps growing. |
+| **Existing tablet overrides** (`values-sw600dp`, `if (isTablet)`) | They were written because plain dp did not grow; after migrating, the strategy grows too. Compare each value by hand (the tablet value against what the strategy gives on the tablet): `delete-override` (the strategy already produces it, avoid double scaling) or `keep-as-adapt` with the printed base. Exception: sizes of **containers that wrap scaling content** (a `max-width: 440px` tablet card, a sheet, a dialog) follow decision-table rule 20c — normalize them against the **phone** base like their content (or keep them fixed and make the content bounded); never a tablet-normalized container around content that keeps growing. |
 
 ## 5. Identify the profile (per source)
 
@@ -80,7 +76,7 @@ The CLI implements all of these: `normalize --strategy <name> [--axis s|h|w] [--
 | **Existing web** | design width in tokens/comments, Playwright `viewport`, mobile-first breakpoint | Desktop-only products: the desktop window is the base. |
 | **New screens from a brief** | `appdimens.config.json`, else the platform default below | Say which one you used. |
 
-`node <package>/tools/appdimens-kit/cli.mjs detect <app folder>` reports the platform targets **and** the base-screen evidence: Figma JSON frames, Claude Design device frames, "designed at W×H" comments, fixed `meta viewport`, preview devices, `designSize`, test viewports. Run it on the app/design folder, not on a parent folder full of unrelated files.
+Look in the app/design folder for the platform targets **and** the base-screen evidence: Figma JSON frames, Claude Design device frames, "designed at W×H" comments, fixed `meta viewport`, preview devices, `designSize`, test viewports.
 
 **A design frame always wins over a platform default**: a web target implemented from a 412-wide Android frame uses 412, not the web default 390.
 
@@ -113,7 +109,7 @@ Recording: `appdimens.config.json → design.baseScreen` (or `targets[].baseScre
 
 | Value | Meaning | Use when |
 |---|---|---|
-| `match-base` (**default**) | `base = (value ÷ density) ÷ factor(strategy, base screen)`. Theme tokens exact (`--theme`, 0.01, named by the design value); one-off values rounded to `design.rounding` (0.5); **Android XML / SDPS .NET: integers, XML via `--xml` (bucket factor)** | The build must look like the design / like today **on the base screen**, and grow from there. |
+| `match-base` (**default**) | `base = (value ÷ density) ÷ factor(strategy, base screen)`. Theme tokens exact (exact, 0.01, named by the design value); one-off values rounded to `design.rounding` (0.5); **Android XML / SDPS .NET: integers, XML with the bucket factor** | The build must look like the design / like today **on the base screen**, and grow from there. |
 | `design-at-300` | Values are already relative to the 300 reference | Design systems defined for AppDimens (frames 300 wide). |
 | `as-is` | Same number (`16.dp` → `16.sdp`) | The team knowingly accepts everything ~20–47 % larger on phones. Say the % out loud. |
 
@@ -121,12 +117,12 @@ Recording: `appdimens.config.json → design.baseScreen` (or `targets[].baseScre
 
 ## 8. Check on the base screen first
 
-After implementing, check at the base screen: values must match the source within the rounding. The minimum evidence is the CLI's "resolves to on base screen" column; previews/screenshots on the base screen are better (Compose `@Preview(device = …)`, SwiftUI pinned configuration, Flutter widget tests with `AppDimensScope.withMetrics`, Playwright for web). If you could not render, say "not visually verified". Then 300 (reference), then the large form factors in `formFactors`. The intent sheet header always shows the profile:
+After implementing, check at the base screen: values must match the source within the rounding. The minimum evidence is the value each token resolves to on the base screen; previews/screenshots on the base screen are better (Compose `@Preview(device = …)`, SwiftUI pinned configuration, Flutter widget tests with `AppDimensScope.withMetrics`, Playwright for web). If you could not render, say "not visually verified". Then 300 (reference), then the large form factors in `formFactors`. The intent sheet header always shows the profile:
 
 ```
 Target: android-compose · appdimens-dynamic 3.2.0 · strategy auto
 Base screen: Medium Phone 411×914 dp · 420 dpi · portrait · font 1.0 (confirmed) · match-base
-Factors (from cli normalize): asdp ×1.370 · ahdp ×1.958 (hdp tokens only for screen-height intent)
+Factors (by hand, base-screen table): asdp ×1.370 · ahdp ×1.958 (hdp tokens only for screen-height intent)
 ```
 
-Multi-frame designs (phone + tablet): the phone frame is the base; the tablet frame tells you the intent (values grew → `scaled`/`adaptive`; values stayed → `bounded`/`fixed`). Compare `tablet ÷ phone` with each strategy's factor ratio (`normalize` on both frames) and turn real differences into `adapt` rules.
+Multi-frame designs (phone + tablet): the phone frame is the base; the tablet frame tells you the intent (values grew → `scaled`/`adaptive`; values stayed → `bounded`/`fixed`). Compare `tablet ÷ phone` with each strategy's factor ratio (the by-hand conversion on both frames) and turn real differences into `adapt` rules.

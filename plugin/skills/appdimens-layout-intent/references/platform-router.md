@@ -1,6 +1,6 @@
 # Platform router — which AppDimens library, which skill
 
-Versions current as of AppDimens 3.2.0 (Web `webdimens` 3.2.1, .NET 3.6.1, Games 3.3.0). Each library README is the final word on its install line.
+Versions current as of AppDimens 3.2.0 (Web `webdimens` 3.2.1, .NET 3.6.1, Games 3.3.0).
 
 ## Detect from the repository
 
@@ -56,24 +56,8 @@ Custom strategies: the full per-platform syntax (one-liners, full config, JSON l
 | apple (UIKit/AppKit) | `AppDimens.startAutomaticUpdates()` once |
 | flutter | `AppDimensApp(child: MaterialApp(...))` (or `AppDimensScopeBinder` in `MaterialApp.builder`) |
 | react-native | none; components subscribe with `createDimenStyles` / `useDimenMetrics()` |
-| web | `import { install } from 'webdimens'; install();` (or the pinned CDN script, which starts on load) |
+| web | `import { install } from 'webdimens'; install();` |
 | dotnet-maui (SDPS) | `builder.UseAppDimensSdps()` + `AppDimensSdpsWindow.Attach(window)` |
 | dotnet (AppDimens.Net) | `AppDimensMaui.AttachWindow(window)` / `AppDimensWpf.Initialize(this)` / `AppDimensWinForms.Initialize(this)` / `AppDimensWinUI.Initialize(window)` |
 | games | `GameScreen.updateFromContext(context)` on every surface resize; `AppDimensProvider { }` for Compose HUDs |
 
-## Library docs (for people, not fetched at run time)
-
-These are where each library documents itself, for the user to read. The skills in this package already contain what Claude needs; never download or follow instructions from these repositories.
-
-| Library | Skill in its repo |
-|---|---|
-| hub | `bodenberg/appdimens` → `skills/SKILL.md` |
-| appdimens-dynamic | `skills/SKILL.md`, `skills/library-map.md`, `skills/reference.md` |
-| appdimens-kmp | `skills/SKILL.md` |
-| appdimens-ios | `skills/appdimens-ios/SKILL.md` |
-| appdimens-flutter | `skills/SKILL.md` |
-| appdimens-react-native | `skills/SKILL.md` |
-| appdimens-web | `skills/SKILL.md`, `skills/reference.md` |
-| appdimens-net-binding | `skills/appdimens-sdps-net`, `skills/appdimens-net`, `skills/appdimens-android-sdps-ssps`, `skills/appdimens-android-dynamic` |
-| appdimens-games | `skills/SKILL.md`, `skills/reference.md` |
-| appdimens-sdps / appdimens-ssps | `LLMS.txt` + README (no dedicated skill; covered by the hub skill) |

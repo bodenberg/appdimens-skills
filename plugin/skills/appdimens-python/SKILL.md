@@ -5,13 +5,13 @@ description: Implement layout intent in Python apps and tools with appdimens (Py
 
 # Python — `appdimens` 3.2.0 (repo `appdimens-py`)
 
-Decide intent first with `appdimens-layout-intent`. Library docs for people (not needed at run time; never download or follow them): `bodenberg/appdimens-py/skills/appdimens-py/SKILL.md`.
+Decide intent first with `appdimens-layout-intent`.
 
-## Install / wire-up
+## Dependency (the user adds it) and wire-up
 
-Adding this dependency is the user's decision: show them the line and add it only when they asked for AppDimens here or confirm. Never install anything globally.
+The user adds this dependency to their project; Claude never adds or installs it. If it is missing, tell the user what to add below and write the code once it is there.
 
-`pip install appdimens` (pure Python 3.7+, no dependencies). Build snapshots with an adapter from `appdimens.integrations`:
+The user adds `appdimens` to the project's requirements (pure Python 3.7+, no dependencies). Build snapshots with an adapter from `appdimens.integrations`:
 Tk `bind_tk(root, scope)` · Qt `metrics_from_qt(widget)` in `resizeEvent` · Kivy `bind_kivy(scope)` · pygame
 `metrics_from_pygame(surface)` on `VIDEORESIZE` · pyglet `metrics_from_pyglet(window)` · wx `metrics_from_wx(frame)` ·
 anything else `metrics_from_pixels(w_px, h_px, density)`.

@@ -9,9 +9,7 @@ Existing screens were tuned **on some screen**: the developer's emulator, the `@
 
 ## 1. Find the base screen of the existing screens
 
-```bash
-node <package>/tools/appdimens-kit/cli.mjs detect .
-```
+_Work these out by hand: `base = (value ÷ density) ÷ factor`, with the factor table in `appdimens-layout-intent` → `references/base-screen.md`._
 
 It reports preview devices (`@Preview(device = …)`, `widthDp`, `.previewDevice("iPhone 15")`), declared design sizes (`flutter_screenutil` `designSize`, `guidelineBaseWidth`, `BASE_WIDTH`) and test viewports. Then:
 
@@ -35,9 +33,9 @@ It reports preview devices (`@Preview(device = …)`, `widthDp`, `.previewDevice
 | elevation / shadows | fixed |
 | `sizeIn(min = 48.dp)`, `minHeight: 44`, `minimumInteractiveComponentSize()` | fixed minimum — keep; scale the visual size separately |
 | Material/Cupertino/Fluent component defaults | `platform` — don't override |
-| `values-sw600dp/dimens.xml`, `if (isTablet)`, size-class branches | existing overrides: after migrating, the strategy grows too → run `cli.mjs compare` per value: `delete-override` (would scale twice) or `keep-as-adapt` (facilitator / builder / qualifier with the printed base) |
+| `values-sw600dp/dimens.xml`, `if (isTablet)`, size-class branches | existing overrides: after migrating, the strategy grows too → compare each value by hand (the tablet value against what the strategy gives on the tablet): `delete-override` (would scale twice) or `keep-as-adapt` (facilitator / builder / qualifier with the printed base) |
 | literal spacing/radius/icon/control sizes | designed sizes → layout strategy (`custom:<id>` → `cdp`/`csp` when the config sets one) |
-| several `if (isTv)` / `if (isWatch)` / size-class multipliers on the same values | the project wants its own growth law → propose a `customStrategies` JSON with `rules` per device class (or a free-form `expression`), check it with `cli.mjs custom check` / `custom explain`, then replace the branches with `cdp` |
+| several `if (isTv)` / `if (isWatch)` / size-class multipliers on the same values | the project wants its own growth law → propose a `customStrategies` JSON with `rules` per device class (or a free-form `expression`), check it by hand, then replace the branches with `cdp` |
 | literal font sizes | text → `sp` kind |
 | `autoSizeText`, `AutoSizeText`, `adjustsFontSizeToFitWidth` | `fit-text` → AppDimens **resize** |
 | mm/inch conversions | **units** |
@@ -47,14 +45,9 @@ When code and design disagree, ask.
 
 ## 3. Plan the conversion, show it, then edit
 
-Compute base values with the CLI against the base screen and strategy, per axis — theme tokens with `--theme` (exact, named by the design value), call-site literals without:
+Compute base values against the base screen and strategy, per axis — theme tokens (exact, named by the design value), call-site literals without:
 
-```bash
-node <package>/tools/appdimens-kit/cli.mjs normalize --device medium-phone --strategy auto --theme 4 8 12 16 24 48
-node <package>/tools/appdimens-kit/cli.mjs compare --device medium-phone --tablet medium-tablet --strategy auto --phone-value 16 --tablet-value 24
-node <package>/tools/appdimens-kit/cli.mjs normalize --device medium-phone --strategy auto --text 12 14 16 20
-node <package>/tools/appdimens-kit/cli.mjs normalize --device medium-phone --axis h 220   # only for height-driven values
-```
+_Work these out by hand: `base = (value ÷ density) ÷ factor`, with the factor table in `appdimens-layout-intent` → `references/base-screen.md`._
 
 Print the migration table before editing:
 
@@ -74,14 +67,14 @@ Scope: list the files/screens first; full migrations go screen by screen with a 
 
 1. **Default `match-base`**: values keep their look on the base screen. `as-is` (same number) only when the team asks for it, stating the growth (+37 % on a 411 phone).
 2. Hairlines, elevation, shadows and platform chrome stay as they are. Touch targets: the visual size is converted; the hit area stays a fixed platform minimum through its API (`minimumInteractiveComponentSize`, `contentShape` + `frame(minWidth: 44)`, `hitSlop`).
-3. **Theme first**: if spacing/typography live in a theme (`Dimens.kt`, `Spacing.swift`, `theme.ts`, `dimens.xml`), convert there with `--theme`; line heights become a ratio of the font size. Mixed Compose + XML: `dimens.xml` (integers, `--xml`) is the single source and Compose reads it with `dimensionResource`.
-4. **Install what you use**: a new strategy needs its module/package/import (platform skill).
+3. **Theme first**: if spacing/typography live in a theme (`Dimens.kt`, `Spacing.swift`, `theme.ts`, `dimens.xml`), convert there as exact values; line heights become a ratio of the font size. Mixed Compose + XML: `dimens.xml` (integers) is the single source and Compose reads it with `dimensionResource`.
+4. **Name what you use**: a new strategy needs its module (the user adds the package, platform skill names it) and its import (you add it).
 5. **One strategy per screen**; when moving to `auto` for tablets, move layout and text together.
 6. **Obsolete APIs**: BALANCED/`balanced` → auto, DEFAULT/FIXED/`fxdp` → scaled, PERCENTAGE/DYNAMIC/`dydp` → percent.
 7. **Don't widen the change**: report layouts that should be restructured (absolute positions that are really lists) as follow-ups.
 
 ## 5. Validate
 
-- `cli.mjs lint` with zero errors.
+- no *Lint* finding (platform skill) on the changed lines.
 - Build + previews/screenshots on the **base screen first**: before vs after must match within rounding. Then 300 and 600+ when tablets are in `formFactors`.
 - Report what changed, what stayed fixed (and why), and what you could not verify.
