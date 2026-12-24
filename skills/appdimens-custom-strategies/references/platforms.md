@@ -50,7 +50,7 @@ float px = 64f.Cdp(hud);                      // CustomKernels.Cdp(64f, hud); Cd
 ScalingStrategies.LoadJson(json); var brand = ScalingStrategies.Require("brand");
 ```
 
-- `CustomPresets.GAME_HUD` / `CustomPresets.GameHud` is the usual parent. HUD only: world and gameplay sizes stay on `GameWorld` / fit / fill.
+- `CustomPresets.GAME_HUD` / `CustomPresets.GameHud` is the usual parent. HUD only: world and gameplay sizes stay on `WorldScale` / fit / fill.
 - Debug: `strategy.explain()` (Kotlin code), `explainCurrent()` (Compose), `CustomKernels.Explain(s)` (C#).
 - Errors: Kotlin `IllegalArgumentException`; C# `ArgumentException` / `KeyNotFoundException` / `InvalidOperationException` (same engine as .NET).
 - Docs: `appdimens-games/DOCUMENTATION/strategies/custom/`.

@@ -33,11 +33,11 @@ import com.appdimens.games.code.*               // 40.sdp(context), 16.ssp(conte
 import com.appdimens.games.auto.*               // 40.asdp(context), 16.67f.assp(context) (Int or Float; module -auto)
 import com.appdimens.games.fit.*                // 280.ftsdp(context) (module -fit)
 import com.appdimens.games.fill.*               // flsdp              (module -fill)
-import com.appdimens.games.world.GameWorld      // fitPx / fillPx(metrics, designW, designH): px per design unit
+import com.appdimens.games.world.WorldScale     // fitPx / fillPx(metrics, designW, designH): px per design unit
 
 val m = GameScreen.updateFromContext(context)
-val board = 1000f * GameWorld.fitPx(m, 1080f, 1920f)   // the whole 1080×1920 design stays visible
-val art = GameWorld.fillPx(m, 1080f, 1920f)            // covers the screen, crops the rest
+val board = 1000f * WorldScale.fitPx(m, 1080f, 1920f)   // the whole 1080×1920 design stays visible
+val art = WorldScale.fillPx(m, 1080f, 1920f)            // covers the screen, crops the rest
 ```
 
 Android: as of 2026-12-24 Maven Central has no `appdimens-games` artifact. If the project doesn't have it yet, tell the user.
@@ -81,5 +81,5 @@ val px = 64.cdp(Product)
 
 Unity/C#: `CustomGames.CustomScaleStrategy(s => s.Clamp(s.Width / 360f, 0.85f, 1.8f))`, `CustomGames.Formula(s => s.Base * s.Pow(s.Sw / 360f, 0.8f))` (PascalCase members), `64f.Cdp("base * (sw / 360)")`. Scope names match the text language: `base` (formula only) `sw width height shortSide longSide diagonal perimeter aspectRatio ratio density fontScale device`, flags `phone tablet desktop tv watch car vr landscape portrait multiWindow`, math `pow sqrt ln log10 exp abs round min max clamp lerp smoothstep`. For JSON or remote config, the same formula as text: `{"id": "hud", "formula": "base * pow(sw / 360, 0.8)"}` (shaped `base * (…)` it costs one multiply). Check the numbers by hand on the base screen and the largest target screen.
 
-Kotlin: `64f.cdp(Hud)` → px from the live `GameScreen` (`cdpDp`, `cdpi` = resize-invariant, `csp`). Compose HUD: `import com.appdimens.games.compose.custom.*` → `64.cdp(Hud)`, `18.csp(Hud)`. C# (Unity/Godot): add `AppDimensGamesCustom.cs` + `AppDimensGamesCustom.Engine.cs`, then `CustomKernels.Cdp(64f, hud)` and `CustomKernels.Csp(18f, hud)` (final size). `CustomPresets.GAME_HUD` / `GameHud` is the usual parent. HUD only: world and gameplay sizes stay on `GameWorld` / fit / fill.
+Kotlin: `64f.cdp(Hud)` → px from the live `GameScreen` (`cdpDp`, `cdpi` = resize-invariant, `csp`). Compose HUD: `import com.appdimens.games.compose.custom.*` → `64.cdp(Hud)`, `18.csp(Hud)`. C# (Unity/Godot): add `AppDimensGamesCustom.cs` + `AppDimensGamesCustom.Engine.cs`, then `CustomKernels.Cdp(64f, hud)` and `CustomKernels.Csp(18f, hud)` (final size). `CustomPresets.GAME_HUD` / `GameHud` is the usual parent. HUD only: world and gameplay sizes stay on `WorldScale` / fit / fill.
 

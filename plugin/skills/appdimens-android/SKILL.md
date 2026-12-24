@@ -91,6 +91,7 @@ Scope: `base` (formula only) `sw width height shortSide longSide diagonal perime
 implementation("io.github.bodenberg:appdimens-dynamic-custom")
 import com.appdimens.dynamic.custom.*            // ScalingStrategies, scalingStrategy { }, CustomPresets
 import com.appdimens.dynamic.compose.custom.*    // cdp / csp / ProvideScalingStrategy
+import com.appdimens.dynamic.code.custom.loadAsset   // the asset loader is an extension
 
 ScalingStrategies.loadAsset(context, "appdimens-strategies.json")   // once (Application)
 val Brand = ScalingStrategies.getOrThrow("brand")

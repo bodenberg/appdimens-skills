@@ -8,13 +8,14 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.width
+import com.appdimens.dynamic.code.custom.loadAsset
 import com.appdimens.dynamic.custom.ScalingStrategies
 import com.appdimens.games.auto.*
 import com.appdimens.games.code.*
 import com.appdimens.games.core.GameScreen
 import com.appdimens.games.fill.*
 import com.appdimens.games.fit.*
-import com.appdimens.games.world.GameWorld
+import com.appdimens.games.world.WorldScale
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -49,7 +50,7 @@ class FromSourceTest {
             emit("token" to token, "base" to 40, "value" to px / density)
         val w = m.screenWidthDp * m.density
         val h = m.screenHeightDp * m.density
-        assertEquals(minOf(w / 1080f, h / 1920f), GameWorld.fitPx(m, 1080f, 1920f), 0.01f)
-        assertEquals(maxOf(w / 1080f, h / 1920f), GameWorld.fillPx(m, 1080f, 1920f), 0.01f)
+        assertEquals(minOf(w / 1080f, h / 1920f), WorldScale.fitPx(m, 1080f, 1920f), 0.01f)
+        assertEquals(maxOf(w / 1080f, h / 1920f), WorldScale.fillPx(m, 1080f, 1920f), 0.01f)
     }
 }

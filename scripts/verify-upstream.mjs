@@ -156,7 +156,7 @@ const C = [
   ['python', 'adapters bind_tk / metrics_from_qt', 'appdimens-py', 'def (bind_tk|metrics_from_qt)'],
   ['games', 'artifacts appdimens-games-bom / -native / -auto', 'appdimens-games', 'appdimens-games-(bom|native|auto)'],
   ['games', 'GameScreen.updateFromContext', 'appdimens-games', 'fun updateFromContext\\('],
-  ['games', 'WorldScale.fitPx / fillPx', 'appdimens-games', 'fun (fitPx|fillPx)\\('],
+  ['games', 'WorldScale.fitPx / fillPx', 'appdimens-games', 'object WorldScale'],
   ['games', 'ViewportMode FIT_ALL / CROP', 'appdimens-games', 'FIT_ALL'],
   ['games', 'ViewportTransform', 'appdimens-games', 'class ViewportTransform\\b'],
   ['games', 'GameMath / GameMetrics', 'appdimens-games', '(object GameMath|class GameMetrics)\\b'],
