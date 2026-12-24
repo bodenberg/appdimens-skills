@@ -9,9 +9,9 @@ Existing screens were tuned **on some screen**: the developer's emulator, the `@
 
 ## 1. Find the base screen of the existing screens
 
-_Work these out by hand: `base = (value ÷ density) ÷ factor`, with the factor table in `appdimens-layout-intent` → `references/base-screen.md`._
+_Read the build files (Gradle, `Package.swift`, `pubspec.yaml`, `package.json`, `.csproj`, CMake…) and look for the base screen in previews, `designSize` / design-width constants and "designed at W×H" comments (see `appdimens-layout-intent` → `references/base-screen.md`)._
 
-It reports preview devices (`@Preview(device = …)`, `widthDp`, `.previewDevice("iPhone 15")`), declared design sizes (`flutter_screenutil` `designSize`, `guidelineBaseWidth`, `BASE_WIDTH`) and test viewports. Then:
+Evidence: preview devices (`@Preview(device = …)`, `widthDp`, `.previewDevice("iPhone 15")`), declared design sizes (`flutter_screenutil` `designSize`, `guidelineBaseWidth`, `BASE_WIDTH`) and test viewports. Then:
 
 - One size in ≥ 80 % of the evidence → use it as "assumed, unconfirmed" and proceed (core Step 3 rule). Otherwise ask. Either way the app gets **one** base; report the shift for screens previewed elsewhere (14 on 411 + 2 on 360 → the 360 screens look ≈ 12 % larger on their own preview).
 - Tuned on a physical device not in the catalog: `adb shell wm size` + `adb shell wm density` → dp = px ÷ (density ÷ 160).
@@ -33,7 +33,7 @@ It reports preview devices (`@Preview(device = …)`, `widthDp`, `.previewDevice
 | elevation / shadows | fixed |
 | `sizeIn(min = 48.dp)`, `minHeight: 44`, `minimumInteractiveComponentSize()` | fixed minimum — keep; scale the visual size separately |
 | Material/Cupertino/Fluent component defaults | `platform` — don't override |
-| `values-sw600dp/dimens.xml`, `if (isTablet)`, size-class branches | existing overrides: after migrating, the strategy grows too → compare each value by hand (the tablet value against what the strategy gives on the tablet): `delete-override` (would scale twice) or `keep-as-adapt` (facilitator / builder / qualifier with the printed base) |
+| `values-sw600dp/dimens.xml`, `if (isTablet)`, size-class branches | existing overrides: after migrating, the strategy grows too → compare each value by hand (the tablet value against what the strategy gives on the tablet): `delete-override` (would scale twice) or `keep-as-adapt` (facilitator / builder / qualifier with the computed base) |
 | literal spacing/radius/icon/control sizes | designed sizes → layout strategy (`custom:<id>` → `cdp`/`csp` when the config sets one) |
 | several `if (isTv)` / `if (isWatch)` / size-class multipliers on the same values | the project wants its own growth law → propose a `customStrategies` JSON with `rules` per device class (or a free-form `expression`), check it by hand, then replace the branches with `cdp` |
 | literal font sizes | text → `sp` kind |
@@ -47,7 +47,7 @@ When code and design disagree, ask.
 
 Compute base values against the base screen and strategy, per axis — theme tokens (exact, named by the design value), call-site literals without:
 
-_Work these out by hand: `base = (value ÷ density) ÷ factor`, with the factor table in `appdimens-layout-intent` → `references/base-screen.md`._
+_Work these out by hand: `base = (value ÷ density) ÷ factor`, with the factor table in `appdimens-layout-intent` → `references/base-screen.md`. Example: 16 dp on a Medium Phone (411 × 914 dp) with `scaled` or `auto` → factor 411 ÷ 300 = 1.37 → `11.68.sdp` / `11.68.asdp`; Android XML uses the floor bucket (h900 → ×3.00) and whole numbers._
 
 Print the migration table before editing:
 

@@ -20,7 +20,7 @@ Follow `appdimens-layout-intent` (steps 1–7). Without a design, **you** are th
 
 Never scatter raw numbers across screens. Create (or extend) one theme file per platform with spacing, radius, icon/control sizes and typography as AppDimens base values:
 
-_Work these out by hand: `base = (value ÷ density) ÷ factor`, with the factor table in `appdimens-layout-intent` → `references/base-screen.md`._
+_Work these out by hand: `base = (value ÷ density) ÷ factor`, with the factor table in `appdimens-layout-intent` → `references/base-screen.md`. Example: 16 dp on a Medium Phone (411 × 914 dp) with `scaled` or `auto` → factor 411 ÷ 300 = 1.37 → `11.68.sdp` / `11.68.asdp`; Android XML uses the floor bucket (h900 → ×3.00) and whole numbers._
 
 Theme tokens are exact values named by the design number (`space16 = 11.68.asdp // 16 on base screen`), so sums and ratios hold and the base can change in one place. Line height = ratio of the font size. Keep fixed tokens separate and named for their reason: `hairline = 1.dp`, `maxContentWidth = 600.dp`; touch hit areas come from the platform API, not a token.
 

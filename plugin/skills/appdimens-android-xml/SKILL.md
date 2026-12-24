@@ -31,7 +31,7 @@ Ship as AAB so Play strips unused resources. Both libraries also expose Compose 
 
 **Integers only, bucketed.** XML offers only the scaled strategy, resource names are integers, and Android resolves them through discrete folders (`values-swN` / `-hN` / `-wN`, mostly 15 dp steps plus common device widths): the factor is the **floor bucket ÷ 300** (a 914-tall base reads `values-h900dp`, ×3.00). Always convert to integers with the bucket factor:
 
-_Work these out by hand: `base = (value ÷ density) ÷ factor`, with the factor table in `appdimens-layout-intent` → `references/base-screen.md`._
+_Work these out by hand: `base = (value ÷ density) ÷ factor`, with the factor table in `appdimens-layout-intent` → `references/base-screen.md`. Example: 16 dp on a Medium Phone (411 × 914 dp) with `scaled` or `auto` → factor 411 ÷ 300 = 1.37 → `11.68.sdp` / `11.68.asdp`; Android XML uses the floor bucket (h900 → ×3.00) and whole numbers._
 
 Mixed Compose + XML apps: keep `dimens.xml` as the single source and read it from Compose with `dimensionResource(R.dimen.space_md)`, so both render identical values.
 

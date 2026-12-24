@@ -85,6 +85,15 @@ function policy(dir) {
     if (FORBIDDEN.test(p)) problems.push(`${p}: not accepted by the directory`);
     if (p.includes('.claude-plugin/') && !p.startsWith('.claude-plugin/')) problems.push(`${p}: nested .claude-plugin`);
     if (!IMAGE_EXT.test(p)) textBytes += statSync(join(dir, f)).size;
+    if (p.endsWith('SKILL.md')) {
+      const fm = readFileSync(join(dir, f), 'utf8').match(/^---\n([\s\S]*?)\n---\n/);
+      if (!fm) problems.push(`${p}: no YAML front matter`);
+      else for (const line of fm[1].split('\n')) {
+        const v = line.slice(line.indexOf(':') + 1).trim();
+        // plain YAML scalars can't hold ": " or " #", nor start with a YAML indicator
+        if (!/^(name|description):/.test(line) || /: | #/.test(v) || /^[-?:,\[\]{}#&*!|>'"%@`]/.test(v)) problems.push(`${p}: front matter line is not valid plain YAML: ${line.slice(0, 80)}`);
+      }
+    }
     if (p.endsWith('.md') || p.endsWith('.json')) {
       readFileSync(join(dir, f), 'utf8').split('\n').forEach((line, i) => {
         const m = line.match(FORBIDDEN_TEXT);

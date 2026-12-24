@@ -1,6 +1,6 @@
 ---
 name: appdimens-web
-description: Implement layout intent on the web with webdimens (appdimens-web) — utility classes (class="p:16sdp fs:16ssp"), data-dimen, the PostCSS plugin (padding: 16sdp), Sass, dimens() inline styles and JS helpers — in plain HTML/CSS, React, Next, Vue, Nuxt, Svelte or Angular, including SSR. Use when writing or editing web UI in an AppDimens project, installing webdimens, porting Android/iOS AppDimens layouts to CSS, or making a Claude Design/HTML mockup responsive.
+description: Implement layout intent on the web with webdimens (appdimens-web) — utility classes (class="p:16sdp fs:16ssp"), data-dimen, the PostCSS plugin (padding:16sdp), Sass, dimens() inline styles and JS helpers — in plain HTML/CSS, React, Next, Vue, Nuxt, Svelte or Angular, including SSR. Use when writing or editing web UI in an AppDimens project, installing webdimens, porting Android/iOS AppDimens layouts to CSS, or making a Claude Design/HTML mockup responsive.
 ---
 
 # Web — `webdimens` 3.2.1

@@ -1,6 +1,6 @@
 ---
 name: appdimens-dotnet
-description: Implement layout intent in .NET UI with appdimens-net-binding — .NET MAUI ({sdp:16}, {ssp:14}, 16.Sdp()), WPF, Windows Forms, WinUI 3 and .NET for Android — choosing between the SDPS family (Bodenberg.AppDimens.Maui.Sdps / .Sdps.Wpf / .WinForms / .WinUI, Android SDP parity) and the AppDimens.Net family (C# port of appdimens-kmp with strategies: ASdp, FSdp, SpaceWDp). Use when writing or editing XAML/C# UI in an AppDimens .NET project or installing these packages.
+description: Implement layout intent in .NET UI with appdimens-net-binding — .NET MAUI ({sdp:16}, {ssp:14}, 16.Sdp()), WPF, Windows Forms, WinUI 3 and .NET for Android — choosing between the SDPS family (Bodenberg.AppDimens.Maui.Sdps / .Sdps.Wpf / .WinForms / .WinUI, Android SDP parity) and the AppDimens.Net family (C# port of appdimens-kmp with strategies ASdp, FSdp, SpaceWDp). Use when writing or editing XAML/C# UI in an AppDimens .NET project or installing these packages.
 ---
 
 # .NET — `appdimens-net-binding` 3.6.1
@@ -40,7 +40,7 @@ Desktop windows are large and resizable, so with `formFactors` containing `deskt
 
 Every XAML prefix needs its `xmlns` (put them in one merged `AppDimensImports.xaml`). MAUI XAML is evaluated at page build: for live updates on resize, set values in C# inside `RegisterConfigurationListener(...)` on the main thread. WPF markup is live.
 
-**Precision:** SDPS markup and `R.Sdp(int)` take integers only (the by-hand conversion); AppDimens.Net (`16.Sdp()` on `double`) accepts exact theme values.
+**Precision:** SDPS markup and `R.Sdp(int)` take integers only (round to whole numbers); AppDimens.Net (`16.Sdp()` on `double`) accepts exact theme values.
 
 ## Intent → XAML
 

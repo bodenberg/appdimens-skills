@@ -76,6 +76,6 @@ Full language, curve table and the validation messages: [references/language-and
 
 Check the numbers by hand with the formula on the base screen and on the largest target screen, and say so.
 
-_Work these out by hand: `base = (value ÷ density) ÷ factor`, with the factor table in `appdimens-layout-intent` → `references/base-screen.md`._
+_By hand: check the JSON against `schemas/custom-strategy.schema.json` (types, `extends` without cycles, bounds ≥ 0), evaluate the strategy's factor or formula on the base screen and on each target screen, and get base values as `base = value ÷ factor(base screen)`._
 
 In the app, print the breakdown: `explainCurrent()` (Compose), `explain(context)` (Views/KMP), `ExplainCurrent()` (.NET), `explain()` (Swift, Flutter, web, RN), `CustomKernels.Explain(s)` (Unity). After the edit, check the changed lines against the *Lint* section of the platform skill.

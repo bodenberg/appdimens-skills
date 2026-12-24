@@ -89,7 +89,7 @@ AppDimens' reference is **300 wide**; design frames and preview devices are usua
 base = (value ÷ density) ÷ factor(strategy, base screen [, axis, aspect])
 ```
 
-_Work these out by hand: `base = (value ÷ density) ÷ factor`, with the factor table in `appdimens-layout-intent` → `references/base-screen.md`._
+_Work these out by hand: `base = (value ÷ density) ÷ factor`, with the factor table in `appdimens-layout-intent` → `references/base-screen.md`. Example: 16 dp on a Medium Phone (411 × 914 dp) with `scaled` or `auto` → factor 411 ÷ 300 = 1.37 → `11.68.sdp` / `11.68.asdp`; Android XML uses the floor bucket (h900 → ×3.00) and whole numbers._
 
 Token columns in the tables above show syntax. Real base values come from the by-hand conversion against the base screen (e.g. a 220 dp hero on a 914-tall Medium Phone is `72.hdp`, not `220.hdp`, which would be ≈ 670 dp there).
 

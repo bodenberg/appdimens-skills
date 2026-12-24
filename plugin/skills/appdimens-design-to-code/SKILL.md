@@ -48,7 +48,7 @@ Axes and heuristics in `../appdimens-layout-intent/references/intent-model.md`. 
 - Project strategy (`strategy.layout: "custom:<id>"` in the config) → its `cdp`/`csp` tokens, converted with the by-hand conversion. Device-specific frames (TV, watch) are checked by hand against the strategy's rules. Never add a call-site `if`; propose a rule in the strategies JSON.
 - Convert per axis:
 
-_Work these out by hand: `base = (value ÷ density) ÷ factor`, with the factor table in `appdimens-layout-intent` → `references/base-screen.md`._
+_Work these out by hand: `base = (value ÷ density) ÷ factor`, with the factor table in `appdimens-layout-intent` → `references/base-screen.md`. Example: 16 dp on a Medium Phone (411 × 914 dp) with `scaled` or `auto` → factor 411 ÷ 300 = 1.37 → `11.68.sdp` / `11.68.asdp`; Android XML uses the floor bucket (h900 → ×3.00) and whole numbers._
 
 Tokens bound to variables are converted once, in the theme (exact values named by the design number: `space16 = 11.68.asdp`). Fixed values are never converted. Touch targets: convert the visual size, keep the hit area with the platform API.
 

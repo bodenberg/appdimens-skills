@@ -6,7 +6,8 @@
 // packages, load scripts from a CDN or read instructions from other repositories. This module
 // rewrites each skill file for that edition; FORBIDDEN fails the build if anything slips through.
 
-const BY_HAND = '_Work these out by hand: `base = (value ÷ density) ÷ factor`, with the factor table in `appdimens-layout-intent` → `references/base-screen.md`._';
+const BY_HAND = '_Work these out by hand: `base = (value ÷ density) ÷ factor`, with the factor table in `appdimens-layout-intent` → `references/base-screen.md`. Example: 16 dp on a Medium Phone (411 × 914 dp) with `scaled` or `auto` → factor 411 ÷ 300 = 1.37 → `11.68.sdp` / `11.68.asdp`; Android XML uses the floor bucket (h900 → ×3.00) and whole numbers._';
+const DETECT = '_Read the build files (Gradle, `Package.swift`, `pubspec.yaml`, `package.json`, `.csproj`, CMake…) and look for the base screen in previews, `designSize` / design-width constants and "designed at W×H" comments (see `appdimens-layout-intent` → `references/base-screen.md`)._';
 
 // Ordered: specific sentences first, generic patterns last.
 const RULES = [
@@ -55,6 +56,9 @@ const RULES = [
   [/^`cli\.mjs lint`;/m, '*Lint* section of the platform skill;'],
 
   // conversions
+  [/^It reports preview devices/m, 'Evidence: preview devices'],
+  [/with the printed base/g, 'with the computed base'],
+  [/\(`normalize --rounding 1`\)/g, '(round to whole numbers)'],
   [/·  cli detect \/ devices/, '·  build files, design frames'],
   [/·  cli detect/, '·  build files'],
   [/Factors \(from cli normalize\):/, 'Factors (by hand, base-screen table):'],
@@ -91,6 +95,9 @@ const RULES = [
   [/Compute base values with the CLI against/, 'Compute base values against'],
   [/`normalize --[^`]*`/g, 'the by-hand conversion'],
   // fenced blocks made only of kit commands
+  [/```[a-z]*\nnode <package>\/tools\/appdimens-kit\/cli\.mjs custom check[^\n]*\n(?:node <package>\/tools\/appdimens-kit\/cli\.mjs[^\n]*\n)*```/g,
+    '_By hand: check the JSON against `schemas/custom-strategy.schema.json` (types, `extends` without cycles, bounds ≥ 0), evaluate the strategy\'s factor or formula on the base screen and on each target screen, and get base values as `base = value ÷ factor(base screen)`._'],
+  [/```[a-z]*\nnode <package>\/tools\/appdimens-kit\/cli\.mjs detect \.\n```/g, DETECT],
   [/```[a-z]*\n(?:node <package>\/tools\/appdimens-kit\/cli\.mjs[^\n]*\n)+```/g, BY_HAND],
 
   // dependencies: name the package, no install command

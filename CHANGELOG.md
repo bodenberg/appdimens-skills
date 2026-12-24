@@ -3,6 +3,7 @@
 ## 0.3.6
 
 - **Claude plugin directory edition.** `plugin/` (the folder submitted to the directory) now ships a Markdown-only edition of the skills, made by `scripts/directory-edition.mjs` at build time: no command for Claude to run (the kit's `detect`/`normalize`/`lint`/`validate`/`compare`/`custom` steps become by-hand steps with the factor table and the platform *Lint* lists), no install command (each skill names the package and says the user adds it; Claude never adds, installs or updates packages, plugins, skills, hooks or add-ons), no CDN script and no pointers to other repositories' skills. `npm run check` fails if `plugin/` contains any of these again. The npm package and the repository's own marketplace plugin keep the kit, the hook and the full skills.
+- **Skill front matter is valid YAML.** Five descriptions (Apple, .NET, GTK, Qt, Web) had `: ` inside a plain YAML value, which a strict parser rejects; they now parse everywhere, and the `plugin/` build checks the front matter of every skill.
 
 ## 0.3.5
 
