@@ -46,7 +46,7 @@ class FromSourceTest {
         val context = rule.activity
         val m = GameScreen.updateFromContext(context)
         val density = context.resources.displayMetrics.density
-        for ((token, px) in listOf("sdp" to 40.sdp(context), "asdp" to 40.asdp(context), "ftsdp" to 40.ftsdp(context), "flsdp" to 40.flsdp(context)))
+        for ((token, px) in listOf("sdp" to 40.sdp(context), "asdp" to 40.asdpPx(context), "ftsdp" to 40.ftsdpPx(context), "flsdp" to 40.flsdpPx(context)))
             emit("token" to token, "base" to 40, "value" to px / density)
         val w = m.screenWidthDp * m.density
         val h = m.screenHeightDp * m.density

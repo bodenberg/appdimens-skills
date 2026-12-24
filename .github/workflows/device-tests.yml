@@ -111,6 +111,9 @@ jobs:
           profile: pixel_7
           disable-animations: true
           script: device-tests/flutter/run.sh
+      - if: failure()
+        run: |
+          grep -vE "ADRESULT|^[0-9:]+ \+[0-9]+: loading" device-tests/flutter/results.log | grep -v '^$' | tail -9 | cut -c1-300 | sed 's/^/::error::/'
 
   compose-desktop:
     name: Compose Desktop (Linux)

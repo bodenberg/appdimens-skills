@@ -23,16 +23,16 @@ One folder per platform: `android/` (Gradle: Kotlin, Compose, Java, NDK — `cd 
 | Godot 4 | addon `engines/godot/addons/appdimens` (autoload `AppDimens`): `AppDimens.asdp(v)` — every family token (`sdpPh`, `logssp`, `ftsdpa` …), `apply_ui_scale()`, `AppDimensGames.configure_3d_scaling(...)` |
 | C / C++ engines (SDL, GLFW, raylib, bgfx, Vulkan/D3D/Metal renderers) | `native/include/appdimens/games.h`: `adg_surface_default` + `adg_metrics_from_surface` on swapchain resize; C ABI `adg_publish_px` + `adg_live_*` across threads; C++ tokens `appdimens::asdp(64)` / `64_asdp` (`tokens.hpp`) |
 | .NET (MonoGame, FNA, Stride, Godot .NET) | `dotnet/AppDimens.Games`: `GameDimens.Publish(new Surface(w, h))`, `64f.ASdp()` (every token as an extension, AppDimens.Net casing), `Live.Current.Resolve("hdpLw", v)` |
-| Android (Compose/Kotlin/Java/NDK) | `implementation(platform("io.github.bodenberg:appdimens-games-bom:3.3.0"))` + `appdimens-games`; `GameScreen.updateFromContext(context)` on resize; code returns px (`48.sdp(context)`) |
+| Android (Compose/Kotlin/Java/NDK) | `implementation(platform("io.github.bodenberg:appdimens-games-bom:3.3.0"))` + `appdimens-games`; `GameScreen.updateFromContext(context)` on resize; `48.sdp(context)` returns px (strategy modules: `48.asdpPx(context)`) |
 
-**Android (Kotlin):** tokens are dp-based like `appdimens-dynamic` and return **px**; there is no REFERENCE mode, so convert HUD values for a phone in dp (1080 × 1920 px art on a 3x phone → 360 × 640 dp, 144 px → 48 dp).
+**Android (Kotlin):** tokens are dp-based like `appdimens-dynamic`. The core ones (`40.sdp(context)`, `16.ssp(context)`) return **px**, but in the strategy modules the plain name returns **dp** and the `…Px` name returns px, so draw with `asdpPx`, `ftsdpPx`, `flsdpPx`. There is no REFERENCE mode, so convert HUD values for a phone in dp (1080 × 1920 px art on a 3x phone → 360 × 640 dp, 144 px → 48 dp).
 
 ```kotlin
 import com.appdimens.games.core.GameScreen      // GameScreen.updateFromContext(context) in onSizeChanged
 import com.appdimens.games.code.*               // 40.sdp(context), 16.ssp(context)
-import com.appdimens.games.auto.*               // 40.asdp(context), 16.67f.assp(context) (Int or Float; module -auto)
-import com.appdimens.games.fit.*                // 280.ftsdp(context) (module -fit)
-import com.appdimens.games.fill.*               // flsdp              (module -fill)
+import com.appdimens.games.auto.*               // 40.asdpPx(context), 16.67f.asdpPx(context) (Int or Float; module -auto; no assp: text is ssp, or asdpPx × m.fontScale)
+import com.appdimens.games.fit.*                // 280.ftsdpPx(context) (module -fit)
+import com.appdimens.games.fill.*               // 280.flsdpPx(context) (module -fill)
 import com.appdimens.games.world.WorldScale     // fitPx / fillPx(metrics, designW, designH): px per design unit
 
 val m = GameScreen.updateFromContext(context)
