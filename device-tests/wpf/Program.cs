@@ -40,7 +40,7 @@ public static class Program
             {
                 ["sdp"] = 16.Sdp(), ["hdp"] = 16.Hdp(), ["wdp"] = 16.Wdp(), ["sdpa"] = 16.Sdpa(), ["asdp"] = 16.ASdp(), ["ahdp"] = 16.AHdp(), ["asdpa"] = 16.ASdpa(),
                 ["fsdp"] = 16.FSdp(), ["psdp"] = 16.PSdp(), ["pwsdp"] = 16.PWSdp(), ["isdp"] = 16.ISdp(), ["logsdp"] = 16.LOGSdp(), ["dgsdp"] = 16.DGSdp(),
-                ["prsdp"] = 16.PRSdp(), ["ftsdp"] = 16.FTSdp(), ["flsdp"] = 16.FLSdp(), ["dsdp"] = 16.DSdp(),
+                ["prsdp"] = 16.PRSdp(), ["ftsdp"] = 16.ToFitDp(AppDimensWpf.Scope!), ["flsdp"] = 16.FLSdp(), ["dsdp"] = 16.DSdp(),
             };
             foreach (var (name, value) in tokens) Emit(new() { ["token"] = name, ["base"] = 16, ["value"] = value });
             // {ad:FSdp n} in XAML must give the same number as 16.FSdp() in C#, live after the resize.

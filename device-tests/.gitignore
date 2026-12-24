@@ -17,3 +17,5 @@ flutter/README.md
 wpf/bin/
 wpf/obj/
 wpf/out/
+compose-desktop/.gradle/
+compose-desktop/build/
