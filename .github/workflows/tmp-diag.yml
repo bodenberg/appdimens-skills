@@ -19,6 +19,7 @@ jobs:
           rm -rf ~/.m2/repository/io/github/bodenberg/appdimens-dynamic
           cd device-tests/android
           sed -i 's/androidTestImplementation("io.github.bodenberg:appdimens-dynamic-custom/implementation("io.github.bodenberg:appdimens-dynamic-custom/' app/build.gradle.kts
+          sed -i '/appdimens-games/d' app/build.gradle.kts; rm -r app/src/fromSource/kotlin/dev/appdimens/devicetests/FromSourceTest.kt
           cat > probe <<'K'
           import androidx.compose.runtime.Composable
           import androidx.compose.foundation.layout.BoxWithConstraints
