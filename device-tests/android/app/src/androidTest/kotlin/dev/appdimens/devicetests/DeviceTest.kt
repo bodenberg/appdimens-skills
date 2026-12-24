@@ -34,7 +34,7 @@ import com.appdimens.dynamic.compose.logarithmic.logsdp
 import com.appdimens.dynamic.compose.percent.psdp
 import com.appdimens.dynamic.compose.perimeter.prsdp
 import com.appdimens.dynamic.compose.power.pwsdp
-import com.appdimens.dynamic.compose.DimenPhysicalUnits.mm
+import com.appdimens.dynamic.code.units.DimenPhysicalUnits
 import org.json.JSONObject
 import org.junit.Rule
 import org.junit.Test
@@ -128,13 +128,13 @@ class DeviceTest {
 
     @Composable private fun theme() = listOf(AppDimensTheme.spaceMd, AppDimensTheme.radiusCard, AppDimensTheme.borderHairline)
 
-    /** `10f.mm.dp` and the Views API, which returns px. */
+    /** Physical units, and the Views API, which returns px. */
     @Test fun unitsAndViews() {
         val dm = rule.activity.resources.displayMetrics
         val viewPx = com.appdimens.dynamic.code.DimenSdp.sdp(rule.activity, 16)
         emit("token" to "sdp", "base" to 16, "value" to viewPx / dm.density, "tol" to 0.5)
         var mm = 0f
-        rule.setContent { mm = with(LocalDensity.current) { Dp(10f.mm).toPx() } }
+        rule.setContent { mm = with(LocalDensity.current) { Dp(DimenPhysicalUnits.toDpFromMm(10f, rule.activity.resources)).toPx() } }
         rule.waitForIdle()
         emit("screen" to "units", "name" to "10 mm in px", "design" to TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_MM, 10f, dm), "value" to mm, "tol" to 1)
     }

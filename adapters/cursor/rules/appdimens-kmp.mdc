@@ -31,6 +31,7 @@ commonMain.dependencies {
 | adaptive | `com.appdimens.kmp.compose.auto.asdp` / `.assp` | `16.asdp` `16.assp` |
 | bounded | `com.appdimens.kmp.compose.fluid.*` | `16.fsdp` `16.fssp` |
 | fraction | `com.appdimens.kmp.compose.percent.*` | `50.spaceW` |
+| physical | `com.appdimens.kmp.compose.DimenPhysicalUnits.mm` / `.cm` / `.inch` (module `-units`) | `10f.mm.dp` |
 | fit-text | `com.appdimens.kmp.compose.resize.*` | `autoResizeTextSp(…)` in `BoxWithConstraints` |
 | non-Compose code | `com.appdimens.kmp.code.*` | needs an `AppDimensContext` |
 

@@ -37,7 +37,7 @@ The library declares Compose as `compileOnly`: the app's own Compose BOM is the 
 | bounded | `com.appdimens.dynamic.compose.fluid.*` | `16.fsdp` `16.fssp` | `16.fssp(ctx)` |
 | fraction | `com.appdimens.dynamic.compose.percent.*` | `50.spaceW` `40.spaceH` `psdp` | `50.spaceW(ctx)` |
 | fit / fill / damped | `compose.fit` / `compose.fill` / `compose.logarithmic` / `compose.power` | `ftsdp` `flsdp` `logsdp` `pwsdp` | same names with `(ctx)` |
-| physical | `com.appdimens.dynamic.compose.DimenPhysicalUnits.mm` / `.cm` / `.inch` (module `-units`; the extensions are members of that object) | `10f.mm.dp` (`.mm` returns a dp-equivalent `Float`; add `.dp`) | `DimenPhysicalUnits` |
+| physical | `com.appdimens.dynamic.code.units.DimenPhysicalUnits` (module `-units`) | `DimenPhysicalUnits.toDpFromMm(85.6f, LocalResources.current).dp`; also `toDpFromCm`, `toDpFromInch`. The `10f.mm` form exists in the source but not in the published 3.2.0 artifact | `toPxFromMm(85.6f, resources)` |
 | fit-text | `com.appdimens.dynamic.compose.resize.autoResizeTextSp` | inside `BoxWithConstraints` | `code.resize.DimenResize` |
 
 Strategies do not cross-import. Never mix `compose.auto` and `compose.fluid` tokens in one component without a reason.

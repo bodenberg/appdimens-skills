@@ -4,8 +4,10 @@
 // The device tests print one JSON object per line after "ADRESULT ":
 //   token   { platform, w, h, dpi, token, base, value, tol? }   value of 16.asdp on that screen, in dp / pt
 //   xml     { platform, w, h, xml, base, value }                @dimen/_16sdp in dp
+//   custom  { platform, w, h, custom, base, value }             16.cdp(strategy) of the project's strategies JSON
 //   layout  { platform, w, h, screen, name, design, value, tol? }  size of a node drawn from the example
 import { readFileSync } from 'node:fs';
+import { loadStrategiesFile } from '../tools/appdimens-kit/lib/custom.mjs';
 import { PREFIX, W0, factorFor, xmlBucket } from '../tools/appdimens-kit/lib/factors.mjs';
 
 // asdp → [auto, s, false]; hdp → [scaled, h, false]; sdpa → [scaled, s, true]
@@ -22,6 +24,8 @@ for (const file of process.argv.slice(2))
     if (json) rows.push(JSON.parse(json));
   }
 
+const custom = loadStrategiesFile(new URL('./android/app/src/fromSource/assets/appdimens-strategies.json', import.meta.url).pathname).configs;
+
 const summary = new Map();
 let failures = 0;
 for (const r of rows) {
@@ -34,14 +38,17 @@ for (const r of rows) {
   } else if (r.xml) {
     const axis = r.xml[0];
     expected = (r.base * xmlBucket(axis === 's' ? Math.min(r.w, r.h) : axis === 'h' ? r.h : r.w, axis)) / W0;
+  } else if (r.custom) {
+    const device = Math.min(r.w, r.h) >= 600 ? 'tablet' : 'phone';
+    expected = r.base * factorFor(`custom:${r.custom}`, { ...screen, device }, { custom });
   } else expected = r.design;
   const ok = Math.abs(r.value - expected) <= (r.tol ?? 0.02);
   const key = `${r.platform} · ${r.w}×${r.h}`;
   const s = summary.get(key) ?? { token: 0, xml: 0, layout: 0, bad: [] };
-  s[r.token ? 'token' : r.xml ? 'xml' : 'layout']++;
+  s[r.token || r.custom ? 'token' : r.xml ? 'xml' : 'layout']++;
   if (!ok) {
     failures++;
-    s.bad.push(`${r.token ?? r.xml ?? `${r.screen}/${r.name}`}(${r.base ?? r.design}): device ${r.value}, kit ${expected.toFixed(3)}`);
+    s.bad.push(`${r.token ?? r.xml ?? r.custom ?? `${r.screen}/${r.name}`}(${r.base ?? r.design}): device ${r.value}, kit ${expected.toFixed(3)}`);
   }
   summary.set(key, s);
 }

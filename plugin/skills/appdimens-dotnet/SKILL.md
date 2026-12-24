@@ -56,7 +56,7 @@ In WPF one token also fills a `Thickness`, `CornerRadius` or `GridLength`: `Padd
 
 C# tokens live in one namespace per strategy: `using AppDimens.Net.Code.Scaled;` `.Auto;` `.Fluid;` `.Percent;` `.Power;`… (`ctx` = `AppDimensWpf.Scope`, the scope of your host).
 
-**Precision:** SDPS markup and `R.Sdp(int)` take integers only (round to whole numbers); in AppDimens.Net **every XAML extension takes a whole number too** (`{ad:FSdp 13.33}` throws in WPF and WinUI, and MAUI drops the decimals), and so do the C# tokens except `11.68.Sdp()`. Use whole numbers (round to whole numbers). For an exact value in C#: `11.68.ToAutoDp(ctx)`, `11.68.ToFluidDp(ctx)`, `ToDynamicScaledDp`.
+**Precision:** SDPS markup and `R.Sdp(int)` take integers only (round to whole numbers); in AppDimens.Net **every XAML extension takes a whole number too** (`{ad:FSdp 13.33}` throws in WPF and WinUI, and MAUI drops the decimals), and so do the C# tokens except `11.68.Sdp()`. Round the base values for all of them. For an exact value in C#: `11.68.ToAutoDp(ctx)`, `11.68.ToFluidDp(ctx)`, `ToDynamicScaledDp`.
 
 ## Intent → XAML
 

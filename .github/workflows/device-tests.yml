@@ -33,11 +33,23 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Publish the modules that aren't on Maven Central to the local repository
+        run: |
+          publish() { # <repository> <folder> <modules…>
+            git clone -q --depth 1 "https://github.com/bodenberg/$1" "$RUNNER_TEMP/$1"
+            local dir="$RUNNER_TEMP/$1/$2"; shift 2
+            gradle -p "$dir" "${@/%/:publishToMavenLocal}" --console=plain > publish.log 2>&1 || {
+              grep -E "^e: |error:|^> [^T]|^  +> " publish.log | head -20 | sed 's/^/::error::/'; exit 1; }
+          }
+          publish appdimens-dynamic . :library :library-custom
+          publish appdimens-games android :library :library-auto :library-fit :library-fill
+          # The published core stays under test: only the custom module comes from source.
+          rm -rf ~/.m2/repository/io/github/bodenberg/appdimens-dynamic
       - name: Build
         working-directory: device-tests/android
         run: |
           set -o pipefail
-          gradle :app:assembleDebug :app:assembleDebugAndroidTest --console=plain 2>&1 | tee build.log || {
+          gradle -PfromSource :app:assembleDebug :app:assembleDebugAndroidTest --console=plain 2>&1 | tee build.log || {
             grep -E "^e: |error:|^> [^T]|^  +> " build.log | head -30 | sed 's/^/::error::/'; exit 1; }
       - uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -46,7 +58,7 @@ jobs:
           arch: x86_64
           profile: pixel_7
           disable-animations: true
-          script: device-tests/android/run.sh
+          script: device-tests/android/run.sh -PfromSource
       - if: failure()
         run: |
           find device-tests/android/app/build/outputs/androidTest-results -name '*.xml' -exec grep -hA4 "<failure" {} + | head -20 | sed 's/^/::error::/'
