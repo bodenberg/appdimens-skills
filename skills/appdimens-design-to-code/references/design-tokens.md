@@ -7,7 +7,7 @@ A token file is the best source of sizes: names and values are explicit. Convert
 | Source | Looks like | Note |
 |---|---|---|
 | **W3C design tokens** (DTCG 2025.10; `.tokens`, `.tokens.json`) | `"md": { "$type": "dimension", "$value": { "value": 16, "unit": "px" } }` | Units are only `px` and `rem`. `$type` can come from a parent group. Aliases: `{spacing.md}` or `$ref`. Groups can inherit with `$extends`. |
-| **Tokens Studio, Style Dictionary** | `"md": { "value": "16", "type": "spacing" }` | Aliases leave out the token set's name. Math (`{sm} * 2`) must be resolved by the exporter. |
+| **Tokens Studio, Style Dictionary** | `"md": { "value": "16", "type": "spacing" }` | Aliases leave out the token set's name. Plain math (`{sm} * 2`, `(16px + 1rem) / 2`) is resolved; functions like `roundTo()` must be resolved by the exporter. |
 | **Figma variables** (REST response) | `valuesByMode`, `scopes`, `defaultModeId` | The scopes say what a number is: `GAP`, `CORNER_RADIUS`, `FONT_SIZE`, `STROKE_FLOAT`… |
 | **Pencil** | `variables` in the `.pen` file | Values can depend on a theme. |
 | **CSS / SCSS** | `--space-md: 16px`, `$space-md: 1rem` | The first declaration is the base; later ones are themes or media queries. |

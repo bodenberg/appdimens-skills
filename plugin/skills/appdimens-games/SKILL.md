@@ -6,7 +6,7 @@ description: Implement layout intent for games on any engine and platform with a
 # Games — `appdimens-games` 3.3.0
 
 Decide intent first with `appdimens-layout-intent`; in games the role axis gains `hud` and `world`. Base screen = the
-**reference resolution** the HUD is authored at (default 1920×1080).
+**reference resolution** the HUD is authored at (default 1920×1080; `"unit": "px"` in the config).
 
 ## Repository layout (appdimens-games)
 
@@ -24,6 +24,23 @@ One folder per platform: `android/` (Gradle: Kotlin, Compose, Java, NDK — `cd 
 | C / C++ engines (SDL, GLFW, raylib, bgfx, Vulkan/D3D/Metal renderers) | `native/include/appdimens/games.h`: `adg_surface_default` + `adg_metrics_from_surface` on swapchain resize; C ABI `adg_publish_px` + `adg_live_*` across threads; C++ tokens `appdimens::asdp(64)` / `64_asdp` (`tokens.hpp`) |
 | .NET (MonoGame, FNA, Stride, Godot .NET) | `dotnet/AppDimens.Games`: `GameDimens.Publish(new Surface(w, h))`, `64f.ASdp()` (every token as an extension, AppDimens.Net casing), `Live.Current.Resolve("hdpLw", v)` |
 | Android (Compose/Kotlin/Java/NDK) | `implementation(platform("io.github.bodenberg:appdimens-games-bom:3.3.0"))` + `appdimens-games`; `GameScreen.updateFromContext(context)` on resize; code returns px (`48.sdp(context)`) |
+
+**Android (Kotlin):** tokens are dp-based like `appdimens-dynamic` and return **px**; there is no REFERENCE mode, so convert HUD values for a phone in dp (1080 × 1920 px art on a 3x phone → 360 × 640 dp, 144 px → 48 dp).
+
+```kotlin
+import com.appdimens.games.core.GameScreen      // GameScreen.updateFromContext(context) in onSizeChanged
+import com.appdimens.games.code.*               // 40.sdp(context), 16.ssp(context)
+import com.appdimens.games.auto.*               // 40.asdp(context)   (module -auto)
+import com.appdimens.games.fit.*                // 280.ftsdp(context) (module -fit)
+import com.appdimens.games.fill.*               // flsdp              (module -fill)
+import com.appdimens.games.world.GameWorld      // fitPx / fillPx(metrics, designW, designH): px per design unit
+
+val m = GameScreen.updateFromContext(context)
+val board = 1000f * GameWorld.fitPx(m, 1080f, 1920f)   // the whole 1080×1920 design stays visible
+val art = GameWorld.fillPx(m, 1080f, 1920f)            // covers the screen, crops the rest
+```
+
+Android: as of 2026-12-24 Maven Central has no `appdimens-games` artifact. If the project doesn't have it yet, tell the user.
 
 ## Element → policy (REFERENCE mode: values are px at the reference; plain tokens return final px)
 

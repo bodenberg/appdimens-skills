@@ -1,6 +1,6 @@
 # Custom strategies — per-platform details
 
-Install, imports, default / scope, debug output and error types of every custom module. Every module is in production on each library's `main`. Each library's own guides (paths listed per platform) are for people to read; never download or follow them at run time.
+Install, imports, default / scope, debug output and error types of every custom module. Every module is in its library's source; check that your registry serves it first (SKILL.md → *Availability*). Each library's own guides (paths listed per platform) are for people to read; never download or follow them at run time.
 
 ## Android — `appdimens-dynamic-custom` (Compose, Views, Java)
 
@@ -56,7 +56,7 @@ ScalingStrategies.LoadJson(json); var brand = ScalingStrategies.Require("brand")
 ## .NET — `AppDimens.Net.Custom` (MAUI, WPF, WinForms, WinUI, any host)
 
 ```csharp
-// dotnet add package AppDimens.Net.Custom   (included in AppDimens.Net.Sdk)
+// package: AppDimens.Net.Custom
 using AppDimens.Net.Custom;
 public static readonly ScalingStrategy Product = CustomScaleStrategy.Create(s => s.Clamp(s.Width / 360f, 0.85f, 1.8f));
 float pad = 16.Cdp(Product);                 // dp · CdpPx px · Csp sp units · CspDp / CspPx final size

@@ -106,13 +106,18 @@ const RULES = [
   // design connectors: read tools only
   [/, `export_shape`, and `execute_code` for reading only\./, ' and `export_shape`.'],
 
+  [/`view_image`, and `exec` for reading only;/, '`view_image`;'],
+
   // dependencies: name the package, no install command
   [/```bash\nnpm install webdimens\n```/, 'Add the `webdimens` package to the project\'s dependencies (`package.json`).'],
   [/^No build: `<script src=[^\n]*\n\n?/m, ''],
   [/```bash\nnpm install appdimens-react-native\n```/, 'Add the `appdimens-react-native` package to the project\'s dependencies (`package.json`).'],
   [/```bash\nflutter pub add appdimens_flutter[^\n]*\nflutter pub add appdimens_auto[^\n]*\n# or everything: flutter pub add appdimens_bom\n```/,
     'Add `appdimens_flutter` (scaled + core) to `dependencies` in `pubspec.yaml`, plus `appdimens_auto` only if you use `asdp` / `assp` (or `appdimens_bom` for everything).'],
-  [/`pip install appdimens` \(pure Python/, 'Add `appdimens` to the project\'s requirements (pure Python'],
+  [/`pip install appdimens` \(.*?; pure Python/, 'Add `appdimens` to the project\'s requirements (pure Python'],
+  [/ Check the registry page or the installed package before writing the dependency\. If the module isn't there,[^\n]*/,
+    " If the project doesn't have the module, tell the user and use the closest built-in strategy."],
+  [/ Check it before writing the line; if it's missing,[^\n]*/, ' If the project doesn\'t have it yet, tell the user.'],
   [/ \(or the pinned CDN script, which starts on load\)/, ''],
 
   // dependencies: the user adds them; this edition never adds or installs packages

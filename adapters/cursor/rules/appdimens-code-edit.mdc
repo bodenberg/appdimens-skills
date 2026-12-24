@@ -18,7 +18,7 @@ node .appdimens/tools/appdimens-kit/cli.mjs detect .
 
 It reports preview devices (`@Preview(device = …)`, `widthDp`, `.previewDevice("iPhone 15")`), declared design sizes (`flutter_screenutil` `designSize`, `guidelineBaseWidth`, `BASE_WIDTH`) and test viewports. Then:
 
-- One size in ≥ 80 % of the evidence → use it as "assumed, unconfirmed" and proceed (core Step 3 rule). Otherwise ask. Either way the app gets **one** base; report the shift for screens previewed elsewhere (14 on 411 + 2 on 360 → the 360 screens look ≈ 12 % larger on their own preview).
+- One size in ≥ 80 % of the evidence → use it as "assumed, unconfirmed" and proceed (core Step 3 rule). Otherwise ask. Either way the app gets **one** base; report the shift for screens previewed elsewhere (14 on 411 + 2 on 360 → the 360 screens come out ≈ 12 % smaller on their own preview).
 - Tuned on a physical device not in the catalog: `adb shell wm size` + `adb shell wm density` → dp = px ÷ (density ÷ 160).
 - Edits that only reuse or adjust existing AppDimens tokens never ask.
 - Migrating **from another scaling library**: its declared base is the base (e.g. `designSize: Size(375, 812)`), and its calls (`16.w`, `scale(16)`) are already relative to it: convert them from that base, not from the raw number.

@@ -19,6 +19,34 @@ export function toPx(raw, rem = 16) {
   return Number(m[1]) * (/rem/i.test(m[2] ?? '') ? rem : 1);
 }
 
+/** Token math as Tokens Studio, Penpot and Style Dictionary write it: "4 * 2", "(16px + 0.5rem) / 2" → px, or null. */
+export function mathPx(text, rem = 16) {
+  if (typeof text !== 'string' || !/[-+*/]/.test(text)) return null;
+  const t = text.match(/(?:\d+\.?\d*|\.\d+)(?:px|dp|pt|sp|rem)?|[-+*/()]|\S/gi) ?? [];
+  let i = 0;
+  const atom = () => {
+    if (t[i] === '-') return i++, -atom();
+    if (t[i] === '(') {
+      i++;
+      const v = sum();
+      return t[i++] === ')' ? v : NaN;
+    }
+    return toPx(t[i++], rem) ?? NaN;
+  };
+  const product = () => {
+    let v = atom();
+    while (t[i] === '*' || t[i] === '/') v = t[i++] === '*' ? v * atom() : v / atom();
+    return v;
+  };
+  function sum() {
+    let v = product();
+    while (t[i] === '+' || t[i] === '-') v = t[i++] === '+' ? v + product() : v - product();
+    return v;
+  }
+  const v = sum();
+  return i === t.length && Number.isFinite(v) ? Math.round(v * 1e4) / 1e4 : null;
+}
+
 const SKIP = [
   [/line-?heights?|leading/, 'line height: keep it as a ratio of the font size'],
   [/letter-?spacing|tracking/, 'letter spacing: keep it relative to the font size'],
@@ -75,8 +103,8 @@ function collector() {
   const tokens = [];
   const skipped = [];
   const add = (name, raw, known, rem) => {
-    const value = toPx(raw, rem);
-    if (value === null) return skipped.push({ name, reason: `not a plain length (resolve math before exporting): ${JSON.stringify(raw)}` });
+    const value = toPx(raw, rem) ?? mathPx(raw, rem);
+    if (value === null) return skipped.push({ name, reason: `not a plain length: ${JSON.stringify(raw)}` });
     const c = classify(name, known, value);
     if (c.kind === 'skip') skipped.push({ name, value, reason: c.reason });
     else tokens.push({ name, value, kind: c.kind, ...(c.reason ? { reason: c.reason } : {}) });
@@ -165,7 +193,17 @@ function fromTree(root, { rem }) {
   };
   const resolve = (raw, trail = []) => {
     const ref = refOf(raw);
-    if (!ref) return { raw };
+    if (!ref) {
+      if (typeof raw !== 'string' || !/\{[^{}]+\}/.test(raw)) return { raw };
+      let error; // aliases inside math: "{spacing.base} * 4"
+      const text = raw.replace(/\{([^{}]+)\}/g, (m) => {
+        const r = resolve(m, trail);
+        error ??= r.error;
+        const px = r.error ? null : toPx(r.raw, rem) ?? mathPx(r.raw, rem);
+        return px === null ? m : `(${px})`;
+      });
+      return error ? { error } : { raw: text };
+    }
     if (trail.includes(ref)) return { error: `circular alias ${ref}` };
     const hit = find(ref);
     if (!hit) return { error: `unknown alias ${ref}` };

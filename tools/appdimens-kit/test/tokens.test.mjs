@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { classify, nameFor, parseTokens, toPx } from '../lib/tokens.mjs';
+import { classify, mathPx, nameFor, parseTokens, toPx } from '../lib/tokens.mjs';
 import { detectDesignSources, detectTargets } from '../lib/project.mjs';
 
 const kit = join(dirname(fileURLToPath(import.meta.url)), '..', 'cli.mjs');
@@ -68,6 +68,32 @@ test('Tokens Studio, plain JSON, Pencil and CSS / Tailwind v4', () => {
   const css = parseTokens('@theme { --spacing: 0.25rem; --text-sm: .875rem; --card: var(--spacing); --hero: clamp(1rem, 4vw, 2rem); } @media (min-width: 600px) { :root { --spacing: 1rem } }', { ext: '.css' });
   assert.deepEqual(sizes(css), { spacing: [4, 'space'], 'text-sm': [14, 'text'], card: [4, 'space'] });
   assert.equal(css.skipped[0].name, 'hero');
+});
+
+test('token math, as the official Tokens Studio / Style Dictionary transforms resolve it', () => {
+  assert.deepEqual(['4 * 2', '(16px + 0.5rem) / 2', '-(2 - 6)', '10 - 2 - 3', '0 4px', '4 *', '100% - 4', '1/0', '16'].map((t) => mathPx(t)), [8, 12, 4, 5, null, null, null, null, null]);
+  const r = parse({ core: {
+    base: { value: '4', type: 'spacing' }, md: { value: '{base} * 4', type: 'spacing' }, lg: { value: '{md} + {base}', type: 'spacing' }, ref: { value: '{lg}', type: 'spacing' },
+    a: { value: '{b} * 2', type: 'spacing' }, b: { value: '{a} + 1', type: 'spacing' }, no: { value: '{gone} * 2', type: 'spacing' },
+  } });
+  assert.deepEqual(sizes(r), { 'core.base': [4, 'space'], 'core.md': [16, 'space'], 'core.lg': [20, 'space'], 'core.ref': [20, 'space'] });
+  assert.deepEqual(r.skipped.map((k) => k.reason.split(' ')[0]), ['circular', 'circular', 'unknown']);
+});
+
+test('Penpot token export (written by Penpot 2.18): sets, themes, metadata', () => {
+  const t = ($type, $value) => ({ $value, $type, $description: '' });
+  const r = parse({
+    core: {
+      spacing: { md: t('spacing', '16') }, card: { padding: t('spacing', '{spacing.md}') }, radius: { lg: t('borderRadius', '12') }, text: { body: t('fontSizes', '14') },
+      avatar: { size: t('sizing', '40') }, border: { hairline: t('borderWidth', '1') }, gutter: t('dimension', '1.5rem'),
+    },
+    $themes: [],
+    $metadata: { tokenSetOrder: ['core'], activeThemes: [], activeSets: ['core'] },
+  });
+  assert.deepEqual(sizes(r), {
+    'core.spacing.md': [16, 'space'], 'core.card.padding': [16, 'space'], 'core.radius.lg': [12, 'radius'], 'core.text.body': [14, 'text'],
+    'core.avatar.size': [40, 'space'], 'core.border.hairline': [1, 'fixed'], 'core.gutter': [24, 'space'],
+  });
 });
 
 const FIGMA = {

@@ -3,7 +3,7 @@
 //   node evals/score.mjs <case-id> <agent-output.txt> [--asked yes|no]
 // The output file is the agent's full answer (intent sheet + code), e.g. from
 //   claude -p "<case input>" --output-format text > out.txt
-// --asked overrides the question detection (did the agent stop to ask before converting?).
+// --asked overrides the question detection (did the agent ask the user before converting?).
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,7 +21,11 @@ if (!c?.assert) {
   process.exit(2);
 }
 const text = readFileSync(outFile, 'utf8');
-const asked = flag === '--asked' ? flagValue === 'yes' : /\?\s*$/m.test(text.slice(0, 1500)) && !/```/.test(text.slice(0, 1500));
+// Wrong tokens only count in code: explaining what a value was (`16.asdp` → …) is not a mistake.
+const code = [...text.matchAll(/^[ \t]*```[^\n]*\n([\s\S]*?)^[ \t]*```/gm)].map((m) => m[1]).join('\n').replace(/(^|\s)\/\/.*$/gm, '');
+// A question counts wherever it is. It only stops the work when no code came with it.
+const question = /\?(?=[\s*_)"'`]|$)/.test(text.replace(/^[ \t]*```[\s\S]*?^[ \t]*```/gm, ''));
+const asks = (expected) => (flag === '--asked' ? flagValue === 'yes' : question && (expected || !code));
 
 let points = 0;
 let max = 0;
@@ -33,12 +37,13 @@ for (const re of c.assert.must_match || []) {
   lines.push(`${ok ? '✓' : '✗'} must match     ${re}`);
 }
 for (const re of c.assert.must_not_match || []) {
-  const hit = new RegExp(re, 'm').test(text);
+  const hit = new RegExp(re, 'm').test(code || text);
   if (hit) points--;
   lines.push(`${hit ? '✗' : '✓'} must not match ${re}`);
 }
 if (typeof c.assert.must_ask === 'boolean') {
   max++;
+  const asked = asks(c.assert.must_ask);
   const ok = asked === c.assert.must_ask;
   if (ok) points++;
   lines.push(`${ok ? '✓' : '✗'} must ask = ${c.assert.must_ask} (detected ${asked})`);

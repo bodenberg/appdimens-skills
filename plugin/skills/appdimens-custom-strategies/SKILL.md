@@ -5,7 +5,9 @@ description: Write, review or share a project's OWN AppDimens scaling strategy i
 
 # AppDimens — custom scaling strategies (every platform)
 
-A custom strategy is the project's own growth law for `cdp` (dimensions) and `csp` (text). Every platform ships the same engine: the **text language and the JSON format are identical**, and a shared 540-case fixture keeps the numbers the same on Android, KMP, Games + Unity, Apple, Flutter, React Native, Web and .NET. The modules are in production on each library's `main`; add the dependency.
+A custom strategy is the project's own growth law for `cdp` (dimensions) and `csp` (text). Every platform ships the same engine: the **text language and the JSON format are identical**, and a shared 540-case fixture keeps the numbers the same on Android, KMP, Games + Unity, Apple, Flutter, React Native, Web and .NET.
+
+**Availability:** the custom modules are in each library's source, but as of 2026-12-24 the registries don't serve them yet: Maven `appdimens-dynamic-custom`, `appdimens-kmp-custom` and `appdimens-games-custom`, pub.dev `appdimens_custom`, NuGet `AppDimens.Net.Custom`, and the `/custom` path of `webdimens` 3.2.1 and `appdimens-react-native` 3.2.0. If the project doesn't have the module, tell the user and use the closest built-in strategy.
 
 Base screen and intent still come first (`appdimens-layout-intent`); this skill only decides **how the strategy is written**. The platform skill (`appdimens-android`, `appdimens-dotnet`, …) owns install and setup.
 

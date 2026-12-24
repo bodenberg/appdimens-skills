@@ -124,6 +124,9 @@ function screenFrom(flags, flag = 'device') {
   if (!flags.frame) {
     const config = projectConfig(process.cwd());
     const b = config?.targets?.[0]?.baseScreen ?? config?.design?.baseScreen;
+    if (b?.unit === 'px') fail(`the base screen of appdimens.config.json is a reference resolution (${b.width}×${b.height} px).\n` +
+      'In games REFERENCE mode the design value is already the token value: sdp(48), no conversion.\n' +
+      'For dp tokens (Android, Compose HUD) pass the phone the game is tuned on: --device <id|WxH in dp>.');
     // height = what the library reads at run time, when the contract states it
     if (b) return { width: b.width, height: b.runtimeHeight ?? b.height, name: `${b.name ?? b.id ?? 'appdimens.config.json'} (config)`, density: b.density ?? (b.dpi ? b.dpi / 160 : undefined), fromConfig: true, device: classOf(b) };
   }
@@ -178,7 +181,7 @@ const syntaxOf = (p) => (/^(web|css)$/.test(p) ? 'web' : /^(rn|react-native)$/.t
 const [command, ...args] = process.argv.slice(2);
 const { flags, rest } = parseFlags(args);
 
-if (!command || command === 'help' || flags.help) {
+if (!command || command === 'help' || command === '--help' || flags.help) {
   process.stdout.write(USAGE);
   process.exit(0);
 }

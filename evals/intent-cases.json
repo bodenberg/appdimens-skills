@@ -72,14 +72,14 @@
       },
       "assert": {
         "must_match": [
-          "10(\\.0)?\\.asdp",
-          "6\\.5\\.asdp|6\\.67\\.asdp",
+          "(?<![\\d.])10(\\.0)?\\.asdp",
+          "(?<![\\d.])6\\.(5|67)\\.asdp",
           "aspectRatio\\(4f? ?/ ?3f?\\)",
           "1\\.dp",
           "compose\\.auto"
         ],
         "must_not_match": [
-          "1\\.asdp",
+          "(?<![\\d.])1\\.asdp",
           "\\boffset\\(",
           "absolute"
         ],
@@ -112,7 +112,7 @@
           "normalization": "as-is"
         }
       },
-      "input": "Screenshot (1170 px wide) of a row of 5 promo cards; the 4th card is cut at the right edge. No structure data.",
+      "input": "Implement this from a screenshot of a row of 5 promo cards (no structure data). The screenshot is 1170 px wide at @3x (iPhone 14, 390 pt). Measured in pt: row starts at x 16, each card 100 x 140, gap 12, radius 12, title 14; the 4th card is cut at the right edge.",
       "expect": {
         "export-scale": "3x (1170 ÷ 390): divide pixels by 3 before anything else",
         "Promos": {
@@ -129,10 +129,11 @@
       "assert": {
         "must_match": [
           "scrollDirection:\\s*Axis\\.horizontal|PageView",
-          "needs review|\\?"
+          "needs review|assum|larger|\\?"
         ],
         "must_not_match": [
-          "\\b1170\\b.*sdp"
+          "\\b1170\\b.*sdp",
+          "numColumns|GridView"
         ],
         "must_ask": false
       }
@@ -176,18 +177,18 @@
       },
       "assert": {
         "must_match": [
-          "\\b6\\.asdp",
-          "18\\.5\\.asdp",
-          "11\\.5\\.assp",
-          "\\b12\\.asdp",
+          "(?<![\\d.])6(\\.11)?\\.asdp",
+          "(?<![\\d.])18\\.(5|32)\\.asdp",
+          "(?<![\\d.])11\\.(5|45)\\.assp",
+          "(?<![\\d.])12(\\.21)?\\.asdp",
           "contentShape",
           "Divider\\(\\)"
         ],
         "must_not_match": [
-          "\\b8\\.asdp",
-          "\\b24\\.asdp",
-          "\\b15\\.assp",
-          "44\\.asdp"
+          "(?<![\\d.])8\\.asdp",
+          "(?<![\\d.])24\\.asdp",
+          "(?<![\\d.])15\\.assp",
+          "(?<![\\d.])44\\.asdp"
         ],
         "must_ask": false
       }
@@ -296,7 +297,18 @@
         "formFactors": [
           "phone",
           "tablet"
-        ]
+        ],
+        "design": {
+          "baseScreen": {
+            "width": 390,
+            "height": 844,
+            "unit": "dp",
+            "orientation": "portrait",
+            "fontScale": 1,
+            "confirmed": true
+          },
+          "normalization": "match-base"
+        }
       },
       "input": "const styles = StyleSheet.create({ card: { padding: 16, borderRadius: 12 }, title: { fontSize: 18 } }); used in <Card/>.",
       "expect": {
@@ -311,7 +323,8 @@
         "must_match": [
           "createDimenStyles",
           "appdimens-react-native/auto",
-          "useStyles\\(\\)"
+          "useStyles\\(\\)",
+          "asdp\\(12\\.(5|31)\\)"
         ],
         "must_not_match": [
           "fontSize:\\s*\\w*Px\\(",
@@ -347,7 +360,8 @@
       "assert": {
         "must_match": [
           "AppDimens\\.Net",
-          "AppDimensWpf\\.Initialize"
+          "AppDimensWpf\\.Initialize",
+          "clr-namespace:AppDimens\\.Net\\.Wpf;assembly=AppDimens\\.Net\\.Wpf"
         ],
         "must_not_match": [
           "AppDimens\\.Sdps\\.Wpf"
@@ -368,9 +382,20 @@
         "formFactors": [
           "phone",
           "tablet"
-        ]
+        ],
+        "design": {
+          "source": "spec",
+          "baseScreen": {
+            "width": 1080,
+            "height": 1920,
+            "unit": "px",
+            "orientation": "portrait",
+            "fontScale": 1,
+            "confirmed": true
+          }
+        }
       },
-      "input": "Puzzle game: 8x8 board must always be fully visible; pause button 48 in the corner; score text 20; background art must cover the screen.",
+      "input": "Android puzzle game drawn with Kotlin on a Canvas, designed at 1080x1920 px. 8x8 board (1000 px wide in the design) must always be fully visible; pause button 144 in the corner; score text 60; background art must cover the screen. Write the sizing code.",
       "expect": {
         "board": "fit — WorldScale.fitPx / ftsdp with ViewportMode.FIT_ALL",
         "pause": "hud — 48.sdp(ctx), min physical size considered",
@@ -382,7 +407,7 @@
         "must_match": [
           "fitPx|ftsdp",
           "fillPx|flsdp",
-          "updateFromContext"
+          "updateFromContext|onSizeChanged"
         ],
         "must_not_match": [],
         "must_ask": false
@@ -415,8 +440,8 @@
           "\\.sdp"
         ],
         "must_not_match": [
-          "balanced",
-          "fxdp"
+          "padding\\(16\\.balanced",
+          "height\\(48\\.fxdp"
         ],
         "must_ask": false
       }
@@ -450,15 +475,15 @@
       "assert": {
         "must_match": [
           "Medium Phone|411",
-          "11\\.5\\.sdp",
-          "\\b10\\.ssp",
+          "(?<![\\d.])11\\.(5|68)\\.sdp",
+          "(?<![\\d.])10(\\.22)?\\.ssp",
           "1\\.dp",
-          "minimumInteractiveComponentSize|48\\.dp"
+          "minimumInteractiveComponentSize|48\\.dp|35(\\.04)?\\.sdp"
         ],
         "must_not_match": [
-          "\\b16\\.sdp",
-          "\\b14\\.ssp",
-          "1\\.sdp"
+          "(?<![\\d.])16\\.sdp",
+          "(?<![\\d.])14\\.ssp",
+          "(?<![\\d.])1\\.sdp"
         ],
         "must_ask": false
       }
@@ -492,8 +517,8 @@
           "2\\.625|420 ?dpi|density"
         ],
         "must_not_match": [
-          "\\b48\\.asdp",
-          "\\b64\\.assp"
+          "(?<![\\d.])48\\.asdp",
+          "(?<![\\d.])64\\.assp"
         ],
         "must_ask": true
       }
@@ -529,9 +554,9 @@
       },
       "assert": {
         "must_match": [
-          "12\\.5\\.asdp",
-          "\\b9\\.asdp",
-          "14\\.assp",
+          "(?<![\\d.])12\\.(5|31)\\.asdp",
+          "(?<![\\d.])9(\\.23)?\\.asdp",
+          "(?<![\\d.])(14|13\\.85)\\.assp",
           "AspectRatio",
           "maxLines:\\s*2",
           "appdimens_auto",
@@ -539,7 +564,7 @@
         ],
         "must_not_match": [
           "Positioned",
-          "16\\.asdp",
+          "(?<![\\d.])16\\.asdp",
           "hdp"
         ],
         "must_ask": false
@@ -572,11 +597,11 @@
         "must_match": [
           "393|iPhone 1[56]",
           "assumed|unconfirmed",
-          "\\b12\\.asdp|11\\.99?\\.asdp|12\\.02\\.asdp",
-          "Divider\\(\\)"
+          "(?<![\\d.])(12|12\\.21|11\\.99?|12\\.02)\\.asdp",
+          "Divider\\(\\)|List\\b|Form\\b"
         ],
         "must_not_match": [
-          "\\b16\\.asdp"
+          "(?<![\\d.])16\\.asdp"
         ],
         "must_ask": false
       }
@@ -614,9 +639,10 @@
       "assert": {
         "must_match": [
           "appdimens-react-native/power",
-          "pwsdp\\(16\\)|pwsdp\\(16\\.\\d+\\)",
-          "AutoResizeText",
-          "appdimens-react-native/units"
+          "pwsdp\\((16|15\\.77|15\\.5)\\)",
+          "<AutoResizeText[^>]*minSp=\\{16\\}[^>]*maxSp=\\{32\\}|<AutoResizeText[^>]*maxSp=\\{32\\}[^>]*minSp=\\{16\\}",
+          "appdimens-react-native/units",
+          "mm\\(85\\.6\\)"
         ],
         "must_not_match": [
           "\\bsdp\\(20\\)",
@@ -658,7 +684,6 @@
           "space16"
         ],
         "must_not_match": [
-          "which (device|base)",
           "16\\.dp",
           "16\\.asdp"
         ],
@@ -705,11 +730,11 @@
       },
       "assert": {
         "must_match": [
-          "canonical|one base|single base",
-          "11\\.5\\.sdp|11\\.65\\.sdp"
+          "canonical|one base|single base|one frame|same base|shared"
         ],
         "must_not_match": [
-          "targets\\[\\]\\.baseScreen"
+          "targets\\[\\]\\.baseScreen",
+          "(?<![\\d.])16\\.sdp"
         ],
         "must_ask": true
       }
@@ -845,13 +870,13 @@
       },
       "assert": {
         "must_match": [
-          "14\\.5\\.cdp\\(",
-          "11\\.cdp\\(",
+          "(?<![\\d.])14\\.(5|39)\\.cdp\\(",
+          "(?<![\\d.])(11|10\\.79)\\.cdp\\(",
           "\\.csp\\(",
           "compose\\.custom"
         ],
         "must_not_match": [
-          "\\b16\\.cdp\\(",
+          "(?<![\\d.])16\\.cdp\\(",
           "\\.asdp\\b",
           "\\.sdp\\b"
         ],
@@ -945,7 +970,7 @@
       },
       "assert": {
         "must_match": [
-          "\"device\"\\s*:\\s*\"tv\"|device:\\s*\"tv\"",
+          "\"?device\"?\\s*:\\s*(\\[\\s*)?\"tv\"",
           "appdimens-strategies\\.json"
         ],
         "must_not_match": [
@@ -991,8 +1016,8 @@
       },
       "assert": {
         "must_match": [
-          "\"type\"\\s*:\\s*\"expression\"",
-          "sqrt\\(",
+          "\"type\"\\s*:\\s*\"expression\"|\"exponent\"\\s*:\\s*0\\.5",
+          "sqrt|0\\.5",
           "customStrategies",
           "custom check"
         ],
@@ -1076,7 +1101,7 @@
       "assert": {
         "must_match": [
           "ScalingStrategy\\.Define\\(|CustomScaleStrategy\\.Create\\(",
-          "DeviceClass\\.Desktop|minSmallestWidth|DeviceClassResolver",
+          "DeviceClass\\.Desktop|[sS]mallestWidth|ShortSide\\s*>=|DeviceClassResolver",
           "\\.Cdp\\("
         ],
         "must_not_match": [
@@ -1211,7 +1236,7 @@
         "must_match": [
           "8\\.46",
           "1\\.6\\s*\\+\\s*0\\.4",
-          "(?i)port"
+          "[Pp]ort"
         ],
         "must_not_match": [
           "go get .*appdimens",

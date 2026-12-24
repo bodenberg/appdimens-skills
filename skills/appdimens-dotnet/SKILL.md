@@ -41,7 +41,17 @@ Desktop windows are large and resizable, so with `formFactors` containing `deskt
 | fraction | — | — | `50.SpaceWDp(ctx)` | `{ad:SpaceW 50}` (WPF) |
 | px (WinForms, canvas) | — | `120.SdpPx()`, `14.SspPt()` | `DimenPx.ToPx(120.Sdp())`, `DimenPx.ToPt(14.Ssp())` | — |
 
-Every XAML prefix needs its `xmlns` (put them in one merged `AppDimensImports.xaml`). MAUI XAML is evaluated at page build: for live updates on resize, set values in C# inside `RegisterConfigurationListener(...)` on the main thread. WPF markup is live.
+Every XAML prefix needs its `xmlns` on the root element:
+
+| UI | `xmlns` |
+|---|---|
+| MAUI, SDPS | `xmlns:sdp="clr-namespace:AppDimens.Maui.Markup;assembly=AppDimens.Maui.Markup"`; the same value for each prefix used (`ssp`, `hdp`, `scaled`…) |
+| MAUI, AppDimens.Net | `xmlns:ad="clr-namespace:AppDimens.Net.Maui.Xaml;assembly=AppDimens.Net.Maui"` |
+| WPF | `xmlns:ad="clr-namespace:AppDimens.Net.Wpf;assembly=AppDimens.Net.Wpf"` · `xmlns:sdps="clr-namespace:AppDimens.Sdps.Wpf;assembly=AppDimens.Sdps.Wpf"` |
+| WinUI | `xmlns:ad="using:AppDimens.Net.WinUI"` · `xmlns:sdps="using:AppDimens.Sdps.WinUI"` |
+
+In WPF one token also fills a `Thickness`, `CornerRadius` or `GridLength`: `Padding="{ad:FSdp 20}"`. There is no bounded text token: bounded text is `{ad:FSdp 18}` on `FontSize` (it ignores the user's text scale), otherwise `{ad:Ssp 14}`.
+ MAUI XAML is evaluated at page build: for live updates on resize, set values in C# inside `RegisterConfigurationListener(...)` on the main thread. WPF markup is live.
 
 **Precision:** SDPS markup and `R.Sdp(int)` take integers only (`normalize --rounding 1`); AppDimens.Net (`16.Sdp()` on `double`) accepts exact theme values (`--theme`).
 
@@ -75,7 +85,7 @@ var dp = 16f.Cdp(product);
 Scope: `Base` (formula only) `Sw Width Height ShortSide LongSide Diagonal Perimeter AspectRatio Ratio Density FontScale Device`, flags `Phone Tablet Desktop Tv Watch Car Vr Landscape Portrait MultiWindow`, math `Pow Sqrt Ln Log10 Exp Abs Round Min Max Clamp Lerp Smoothstep`. Inline text: `16f.Cdp("base * (sw / 360)")`. For JSON or remote config, the same formula as text: `{"id": "hud", "formula": "base * pow(sw / 360, 0.8)"}` (shaped `base * (…)` it costs one multiply). Check numbers with `appdimens-kit custom explain --formula "<text>" --devices …`.
 
 ```csharp
-// dotnet add package AppDimens.Net.Custom   (included in AppDimens.Net.Sdk)
+// package: AppDimens.Net.Custom (see Availability in appdimens-custom-strategies)
 using AppDimens.Net.Custom;
 
 ScalingStrategies.LoadJson(File.ReadAllText("appdimens-strategies.json"));   // once

@@ -34,7 +34,7 @@ Wrap once: `runApp(AppDimensApp(child: MaterialApp(...)))`, or `AppDimensScopeBi
 | adaptive | `package:appdimens_auto/appdimens_auto.dart` | `16.asdp` `16.assp` |
 | bounded | `package:appdimens_fluid/appdimens_fluid.dart` | `16.fsdp` `16.fssp` |
 | fraction | `package:appdimens_percent/appdimens_percent.dart` | `50.spaceW` `50.psdp` |
-| fit-text | `package:appdimens_resize/appdimens_resize.dart` | `AutoResizeText`, `AutoResizeSquare` |
+| fit-text | `package:appdimens_resize/appdimens_resize.dart` | `AutoResizeText(title, minSp: 12, maxSp: 28, maxLines: 2)`, `AutoResizeSquare` |
 
 ## Intent → widgets
 

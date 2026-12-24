@@ -383,9 +383,11 @@
           "enum": [
             "dp",
             "pt",
-            "css-px"
+            "css-px",
+            "px"
           ],
-          "default": "dp"
+          "default": "dp",
+          "description": "Logical unit of width and height. px is only for games: the reference resolution (1920×1080) of REFERENCE mode, where tokens take the design value as it is."
         },
         "density": {
           "type": "number",

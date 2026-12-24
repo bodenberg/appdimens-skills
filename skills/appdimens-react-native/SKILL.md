@@ -45,7 +45,8 @@ Prefer `createDimenStyles` (one computation per window snapshot). Inline `sdp(16
 | adaptive | `appdimens-react-native/auto` | `asdp(16)` `assp(16)` |
 | bounded | `appdimens-react-native/fluid` | `fsdp(16)` `fssp(16)` |
 | fraction | `appdimens-react-native/percent` | `spaceW(50)` `psdp(16)` |
-| fit-text | `appdimens-react-native/resize` | `<AutoResizeText>`, `useAutoResizeTextSp` |
+| fit-text | `appdimens-react-native/resize` | `<AutoResizeText minSp={12} maxSp={28} maxLines={2} containerStyle={{ flex: 1 }}>{title}</AutoResizeText>` (the child is one string; the container needs a bounded width; `style` for color and weight; the user's font scale also applies), `useAutoResizeTextSp(text, { minSp, maxSp })` |
+| physical | `appdimens-react-native/units` | `mm(10)` `cm(1)` `inch(1)` |
 
 RN styles are in dp. `*Px` functions (`sdpPx`) are only for Skia/native modules/`PixelRatio` math, **never** in `fontSize` (font scale would apply twice).
 
