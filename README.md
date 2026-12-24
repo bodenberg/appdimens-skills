@@ -7,7 +7,9 @@
 
 Before writing any size, the agent identifies **the base screen the values were chosen on** (size, resolution, density, orientation, aspect, font scale) and **what each layout element is supposed to do** (list, grid, carousel, card, fill, hug, scroll, fixed hairline…). Only then does it choose the AppDimens library, the strategy and the token, computing every base value with a CLI so the build looks like the source on that screen and scales correctly elsewhere. A validator catches the usual mistakes after every edit.
 
-Works with **Claude Code, OpenAI Codex, Gemini CLI, OpenClaw, Hermes Agent, Cursor, GitHub Copilot, Windsurf** and any agent that reads the Agent Skills standard (`.agents/skills`).
+**From any source:** Figma, Penpot, Sketch, Pencil, Google Stitch, Zeplin, Framer, Webflow, Claude Design, any HTML / React / Tailwind prototype, design-token files, screenshots, a brief or your existing screens. **To any platform:** every AppDimens library, plus a portable C core and tested ports for languages without one.
+
+Works with **Claude Code, OpenAI Codex, Gemini CLI, Cursor, GitHub Copilot, Windsurf, Kiro, Trae, Continue, Antigravity, OpenCode, Junie, Cline, Roo Code, Zed, OpenClaw, Hermes Agent** and more (28 choices in the installer), and any agent that reads the Agent Skills standard (`.agents/skills`).
 
 🇧🇷 [Resumo em português](#-resumo-em-português) · 📄 [Conceito (PT-BR)](docs/CONCEPT.md) · 🔍 [Revisão e testes (PT-BR)](docs/REVIEW.md)
 
@@ -40,7 +42,7 @@ npx appdimens-skills uninstall     # removes exactly what was installed (manifes
 
 | Option | Meaning |
 |---|---|
-| `--agents <ids\|all\|detected>` | `claude-code`, `codex`, `gemini-cli`, `openclaw`, `hermes`, `cursor`, `copilot`, `windsurf`, `agents` |
+| `--agents <ids\|all\|detected>` | `claude-code`, `codex`, `gemini-cli`, `cursor`, `copilot`, `windsurf`, `kiro`, `opencode`… (`list` prints all of them) |
 | `--skills <ids\|all\|detected>` | workflow / platform skills (`android`, `web`, `code-edit`…); the core skill is always installed |
 | `--global` | install for your user (`~/`) instead of the current project |
 | `--dir <path>` | project folder (default: current folder) |
@@ -56,9 +58,12 @@ npx appdimens-skills uninstall     # removes exactly what was installed (manifes
 | Gemini CLI | `~/.gemini`, `gemini` | `.agents/skills/` | `~/.agents/skills/` |
 | OpenClaw | `~/.openclaw`, `openclaw` | `.agents/skills/` | `~/.openclaw/skills/` |
 | Hermes Agent | `~/.hermes`, `hermes` | — (Hermes reads user skills only) → `~/.hermes/skills/` | `~/.hermes/skills/` |
-| Cursor | `~/.cursor`, app, `cursor` | `.cursor/rules/*.mdc` (+ an always-on gate rule) | — |
-| GitHub Copilot | Copilot extension | `.github/instructions/*.instructions.md` | — |
-| Windsurf | `~/.codeium/windsurf`, app | `.windsurf/rules/*.md` | — |
+| Cursor | `~/.cursor`, app, `cursor` | `.cursor/rules/*.mdc` (+ an always-on gate rule) | `~/.agents/skills/` |
+| GitHub Copilot | Copilot extension, `~/.copilot` | `.github/instructions/*.instructions.md` | `~/.copilot/skills/` |
+| Windsurf / Devin Desktop | `~/.codeium/windsurf`, app | `.windsurf/rules/*.md` | `~/.codeium/windsurf/skills/` |
+| Kiro · Trae · Continue | their folder or command | `.kiro/skills/` · `.trae/skills/` · `.continue/skills/` | the same folder under `~/` |
+| Google Antigravity | `~/.gemini/antigravity` | `.agents/skills/` | `~/.gemini/config/skills/` |
+| OpenCode, Junie, Cline, Roo Code, Kilo Code, Goose, Amp, Zed, Warp, Factory Droid, Augment, Crush, Qwen Code, OpenHands, Qoder | their folder or command | `.agents/skills/` | `~/.agents/skills/` |
 | Other agents | — | `.agents/skills/` | `~/.agents/skills/` |
 
 Agents that share a folder (`.agents/skills`) get one copy. The CLI, schemas and the full skills go to `.appdimens/` (project) or `~/.appdimens/` (user); every installed file points there.
@@ -77,12 +82,13 @@ Agents that share a folder (`.agents/skills`) get one copy. The CLI, schemas and
 | Skill | Use |
 |---|---|
 | `layout-intent` (core) | Base screen profile, layout-intent model, intent → strategy/token decision table, platform router, project contract |
-| `design-to-code` | Implement from Figma (frames, Dev Mode, MCP), screenshots or specs |
-| `claude-design` | Implement — or create the project — from Claude Design screens (HTML/React/CSS) |
+| `design-to-code` | Implement from Figma, Penpot, Sketch, Pencil, Zeplin, Framer, Webflow, Adobe XD (files, exports or a connector you already use), design-token files, screenshots or specs |
+| `claude-design` | Implement — or create the project — from Claude Design screens or any HTML / React prototype: Google Stitch, Figma Make, AI app builders, site exports, Tailwind v3 / v4 |
 | `code-edit` | Apply AppDimens to existing screens, keeping their look on the screen they were built for |
 | `new-screen` | Create new screens directly with AppDimens from a declared base screen |
 | `custom-strategies` | The project's own scaling strategy on every platform: which form (typed one-liner, text formula, full config, shared JSON), each platform's exact `cdp` / `csp` API, the rules, and kit verification |
-| 9 platform skills | One per AppDimens library (below) |
+| `any-platform` | Languages and toolkits without a skill of their own: which AppDimens library already covers them (Electron, Tauri, Capacitor, Rails, Django, Laravel, Blazor, Avalonia…), the portable C99 core, or a port of the formulas (complete Go, Rust and Java versions, compiled and compared with the kit in `npm test`), and what must never scale (email, PDF, print) |
+| 14 platform skills | One per AppDimens library (below) |
 
 ### Library coverage
 
@@ -103,7 +109,7 @@ Agents that share a folder (`.agents/skills`) get one copy. The CLI, schemas and
 | [appdimens-py](https://github.com/bodenberg/appdimens-py) (Tkinter, Qt for Python, Kivy, pygame, Blender) | 3.2.0 | `python` |
 | [appdimens-games](https://github.com/bodenberg/appdimens-games) (Unity, Unreal, Godot, C/C++, .NET, Android; GL/Vulkan/D3D/Metal; FSR/DLSS/XeSS) | 3.3.0 | `games` |
 
-152 concrete claims of these skills (install lines, versions, packages, imports, setup calls, token and API names) are checked against the library sources with `scripts/verify-upstream.mjs`. The skills own **base screen and intent**; each library's own skill stays the authority on API details.
+157 concrete claims of these skills (install lines, versions, packages, imports, setup calls, token and API names) are checked against the library sources with `scripts/verify-upstream.mjs`. The skills own **base screen and intent**; each library's own skill stays the authority on API details.
 
 ## The project contract
 
@@ -138,6 +144,8 @@ Agents then use `cdp` / `csp` with those ids only. When the user just wants to w
 
 ```bash
 npx appdimens-skills kit detect .                                              # platforms + base-screen evidence (Figma frame, device frame, previews…)
+npx appdimens-skills kit tokens design/tokens.json --device medium-phone --strategy auto   # a whole token file → theme (DTCG, Tokens Studio, Figma variables, .pen, CSS / Tailwind v4)
+npx appdimens-skills kit vectors                                               # factor tables to test a port to another language
 npx appdimens-skills kit devices                                               # base-screen catalog (dp / pt / CSS px)
 npx appdimens-skills kit normalize --device medium-phone --strategy auto 16 24  # value on base screen → AppDimens base
 npx appdimens-skills kit normalize --device medium-phone --theme 4 8 16 24      # exact theme tokens (space16 = 11.68.sdp)
@@ -155,6 +163,8 @@ npx appdimens-skills kit custom explain --formula "base * pow(sw / 360, 0.8)" --
 npx appdimens-skills kit normalize --device medium-phone --formula "base * (sw / 360)" 16 24   # base values for cdp(16, "base * …")
 ```
 
+With an `appdimens.config.json`, `normalize` and `tokens` use its base screen and strategy when you pass no screen.
+
 Every strategy is supported (`--strategy scaled|auto|percent|power|fluid|interpolated|logarithmic|diagonal|perimeter|fit|fill|density|custom:<id>`, `--axis s|h|w`, `--aspect`, `--space w|h|sw`), with the token printed in the project's syntax (`--syntax web|rn|…`). `lint` — and the Claude Code hook, on the lines each edit wrote — flags fixed literals that should be tokens (with a suggestion converted from the configured base screen, never the same number re-labelled), strategy tokens without their import/module, obsolete APIs, XML resources that don't exist, JS-only web tokens in CSS, `*Px` in React Native `fontSize` and mixed .NET families. Deliberately fixed values carry a reason: `// ad:fixed hairline`.
 
 The contract is validated before it is used. `appdimens.config.json` is checked against `schemas/appdimens.config.schema.json`, for platform ↔ library pairs, and (with `customStrategies`) against the strategies file: it must load, and the declared ids and every `custom:<id>` must exist. If it fails, `lint`, `detect`, `normalize` and the hook stop with exit 2 and name each field (`/design/baseScreen/width: must be number, got string`, `unknown property "widht" (did you mean "width"?)`). `validate` prints the same list and exits 1.
@@ -170,8 +180,8 @@ Nothing in this plugin uses the network, reads credentials, or sends data anywhe
 
 ## Quality
 
-- `npm test` — lint rules, scale math (checked against the published AppDimens numbers), hook contract, installer (project/global install, idempotency, uninstall).
-- `evals/intent-cases.json` + `evals/score.mjs` — 23 golden cases with machine-checkable asserts.
+- `npm test` — lint rules, scale math (checked against the published AppDimens numbers), hook contract, design-token readers, platform detection, the Go / Rust / Java ports (skipped when the compiler isn't installed), installer (project/global install for every agent, idempotency, uninstall).
+- `evals/intent-cases.json` + `evals/score.mjs` — 26 golden cases with machine-checkable asserts.
 - `evals/visual/` — blind agents implement a Figma frame, a Claude Design prototype and an existing responsive page; screenshots on the base screen match within 0.2–1.3 % in size (the naive "same number" conversion is 25–37 % off).
 - `docs/REVIEW.md` — three-reviewer audit, debate and the decisions taken.
 
@@ -190,13 +200,15 @@ node scripts/verify-upstream.mjs <clones> # skill claims vs the AppDimens librar
 
 Um **pacote de skills** que ensina agentes de IA a, antes de escrever código, **(1) identificar a tela base** em que os valores foram escolhidos (dimensões, resolução, densidade/pontos, orientação, proporção, escala de fonte) e **(2) interpretar a intenção do layout** (lista, grade, carrossel, card; preenche, abraça, rola ou é fixo). Só então o agente escolhe a **biblioteca AppDimens certa** (todas são cobertas, inclusive .NET e Games), a estratégia (scaled, auto, fluid, power… além de resize e units, ou uma **estratégia própria do projeto**, `custom:<id>`, definida em JSON com fórmulas livres) e o valor base, calculado pela CLI para manter a aparência na tela base.
 
-**Instalação:** `npx appdimens-skills`. O instalador detecta os clientes e IDEs agênticos instalados na máquina (Claude Code, Codex, Gemini CLI, OpenClaw, Hermes, Cursor, Copilot, Windsurf) e as plataformas do projeto, e você escolhe os agentes, as skills opcionais, o escopo (projeto ou usuário), o hook de validação e a criação do `appdimens.config.json`. Para automação: `--agents`, `--skills`, `--global` e `--yes`. Para remover: `npx appdimens-skills uninstall`.
+**Instalação:** `npx appdimens-skills`. O instalador detecta os clientes e IDEs agênticos instalados na máquina (28 opções: Claude Code, Codex, Gemini CLI, Cursor, Copilot, Windsurf, Kiro, Trae, Continue, Antigravity, OpenCode, Junie, Cline, Zed…) e as plataformas do projeto, e você escolhe os agentes, as skills opcionais, o escopo (projeto ou usuário), o hook de validação e a criação do `appdimens.config.json`. Para automação: `--agents`, `--skills`, `--global` e `--yes`. Para remover: `npx appdimens-skills uninstall`.
 
 **Os quatro fluxos:**
-- implementar a partir do **Figma**;
-- implementar ou criar o projeto a partir de telas do **Claude Design**;
+- implementar a partir do **Figma, Penpot, Sketch, Pencil, Zeplin, Framer, Webflow**, de um **arquivo de tokens**, de imagem ou de especificação;
+- implementar ou criar o projeto a partir do **Claude Design** ou de **qualquer protótipo HTML/React** (Google Stitch, Figma Make, construtores de app com IA, Tailwind);
 - **aplicar o AppDimens em telas existentes**;
 - **criar telas novas** já com o AppDimens.
+
+**Outras linguagens e plataformas:** a skill `any-platform` indica a biblioteca que já atende o caso (Electron, Tauri, Capacitor, Rails, Django, Laravel, Blazor, Avalonia…), o núcleo portátil em C99 ou um port pequeno das fórmulas, com versões completas em Go, Rust e Java testadas contra a CLI.
 
 Um validador (`kit lint`, que roda como hook no Claude Code) pega os erros comuns. Detalhes em [docs/CONCEPT.md](docs/CONCEPT.md) e [docs/REVIEW.md](docs/REVIEW.md).
 

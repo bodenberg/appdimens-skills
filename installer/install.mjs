@@ -3,6 +3,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statS
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AGENTS, HOME, findAgent } from './agents.mjs';
+import { GLOBS, UI_FILES } from './globs.mjs';
 import { parseSkill, rewriteFlat, rewriteSkillCopy } from './rewrite.mjs';
 import { detectTargets } from '../tools/appdimens-kit/lib/project.mjs';
 import { validateConfig } from '../tools/appdimens-kit/lib/config.mjs';
@@ -41,6 +42,7 @@ const PLATFORM_OF_TARGET = {
   roku: 'appdimens-roku',
   python: 'appdimens-python',
   games: 'appdimens-games',
+  other: 'appdimens-any-platform',
 };
 const LIBRARY_OF_TARGET = {
   'android-compose': 'appdimens-dynamic',
@@ -60,11 +62,12 @@ const LIBRARY_OF_TARGET = {
   roku: 'appdimens-roku',
   python: 'appdimens-py',
   games: 'appdimens-games',
+  other: 'port',
 };
 const SUMMARY = {
   'appdimens-layout-intent': 'base screen, layout intent, decision table, platform router',
-  'appdimens-design-to-code': 'implement from Figma, screenshots or specs',
-  'appdimens-claude-design': 'implement or create the project from Claude Design screens',
+  'appdimens-design-to-code': 'implement from Figma, Penpot, Sketch, Pencil, Stitch, Framer…, token files, screenshots or specs',
+  'appdimens-claude-design': 'implement or create the project from Claude Design or any HTML/React prototype',
   'appdimens-code-edit': 'apply AppDimens to existing screens',
   'appdimens-new-screen': 'create new screens directly with AppDimens',
   'appdimens-custom-strategies': 'own scaling strategies on every platform: formulas, rules, shared JSON (cdp/csp)',
@@ -81,22 +84,9 @@ const SUMMARY = {
   'appdimens-lvgl': 'LVGL 8/9 on MCUs and embedded Linux — appdimens-lvgl',
   'appdimens-roku': 'Roku BrightScript / SceneGraph channels — appdimens-roku',
   'appdimens-python': 'Tkinter, Qt for Python, Kivy, pygame, Blender — appdimens (PyPI)',
+  'appdimens-any-platform': 'any other language or toolkit: which library still applies, the C99 core, tested ports',
   'appdimens-games': 'Unity, Unreal, Godot, C/C++, .NET and Android games — appdimens-games',
 };
-// Cursor / Windsurf / Copilot auto-attach globs for platform skills.
-const GLOBS = {
-  'appdimens-android': '**/*.kt',
-  'appdimens-android-xml': '**/res/**/*.xml',
-  'appdimens-kmp': '**/commonMain/**/*.kt',
-  'appdimens-apple': '**/*.swift',
-  'appdimens-flutter': '**/*.dart',
-  'appdimens-web': '**/*.{css,scss,html,vue,svelte,astro}',
-  'appdimens-dotnet': '**/*.xaml',
-  'appdimens-qt': '**/*.qml',
-  'appdimens-python': '**/*.py',
-  'appdimens-games': '**/*.{gd,uproject,uplugin}',
-};
-
 export function catalog() {
   return readdirSync(join(ROOT, 'skills'))
     .filter((d) => existsSync(join(ROOT, 'skills', d, 'SKILL.md')))
@@ -155,13 +145,14 @@ export function plan(opts) {
       continue;
     }
     const dest = at(target);
-    if (a.kind === 'skills') {
+    const kind = agentScope === 'global' ? 'skills' : a.kind; // rule formats only exist per project
+    if (kind === 'skills') {
       if (skillDirsDone.has(dest)) skillDirsDone.get(dest).push(a.name);
       else {
         skillDirsDone.set(dest, [a.name]);
         ops.push({ type: 'skills', dest, agents: skillDirsDone.get(dest), skills: skills.map((s) => s.dir), kitRef: agentScope !== scope ? kitAbs : kitRef });
       }
-    } else ops.push({ type: a.kind, dest, agents: [a.name], skills: skills.map((s) => s.dir), kitRef });
+    } else ops.push({ type: kind, dest, agents: [a.name], skills: skills.map((s) => s.dir), kitRef });
     if (a.agentsMd) ops.push({ type: 'agents-md', dest: at(scope === 'global' ? a.agentsMd.global : a.agentsMd.project), skills: skills.map((s) => s.dir), kitRef });
     if (a.hook && opts.hook) {
       const settings = scope === 'global' ? join(HOME, '.claude', 'settings.json') : join(projectDir, '.claude', 'settings.json');
@@ -304,7 +295,7 @@ export function execute(p) {
         write(join(op.dest, `${s.dir}.mdc`), ['---', `description: ${s.description}`, `globs: ${GLOBS[s.dir] ?? ''}`, 'alwaysApply: false', '---', header(`skills/${s.dir}/SKILL.md`), '', rewriteFlat(s.body, s.dir, op.kitRef), ''].join('\n'), written);
     } else if (op.type === 'copilot') {
       const skills = catalog().filter((s) => op.skills.includes(s.dir));
-      write(join(op.dest, 'appdimens-00-gate.instructions.md'), ['---', 'applyTo: "**/*.{kt,kts,xml,swift,dart,ts,tsx,js,jsx,css,scss,html,vue,svelte,astro,xaml,cs}"', 'description: AppDimens gate — base screen and layout intent before any responsive size', '---', header('skills/appdimens-layout-intent'), '', gateText(op.kitRef), ''].join('\n'), written);
+      write(join(op.dest, 'appdimens-00-gate.instructions.md'), ['---', `applyTo: "${UI_FILES}"`, 'description: AppDimens gate — base screen and layout intent before any responsive size', '---', header('skills/appdimens-layout-intent'), '', gateText(op.kitRef), ''].join('\n'), written);
       for (const s of skills)
         write(join(op.dest, `${s.dir}.instructions.md`), ['---', ...(GLOBS[s.dir] ? [`applyTo: "${GLOBS[s.dir]}"`] : []), `description: ${JSON.stringify(s.description)}`, '---', header(`skills/${s.dir}/SKILL.md`), '', rewriteFlat(s.body, s.dir, op.kitRef), ''].join('\n'), written);
     } else if (op.type === 'windsurf') {

@@ -1,6 +1,6 @@
 ---
 name: appdimens-web
-description: Implement layout intent on the web with webdimens (appdimens-web) — utility classes (class="p:16sdp fs:16ssp"), data-dimen, the PostCSS plugin (padding:16sdp), Sass, dimens() inline styles and JS helpers — in plain HTML/CSS, React, Next, Vue, Nuxt, Svelte or Angular, including SSR. Use when writing or editing web UI in an AppDimens project, installing webdimens, porting Android/iOS AppDimens layouts to CSS, or making a Claude Design/HTML mockup responsive.
+description: Implement layout intent on the web with webdimens (appdimens-web) — utility classes (class="p:16sdp fs:16ssp"), data-dimen, the PostCSS plugin (padding:16sdp), Sass, dimens() inline styles and JS helpers — in plain HTML/CSS, React, Next, Vue, Nuxt, Svelte, Angular, Astro, Web Components, Tailwind, Electron, Tauri, Capacitor, Blazor or server-rendered templates, including SSR. Use when writing or editing web UI in an AppDimens project, installing webdimens, porting Android/iOS AppDimens layouts to CSS, or making a Claude Design/HTML mockup responsive.
 ---
 
 # Web — `webdimens` 3.2.1
@@ -36,7 +36,28 @@ Strategies register automatically the first time a token is seen (`p:16asdp`, `d
 | React/Vue inline style, SSR-safe | `dimens()` | `style={dimens({ padding: '16sdp' })}` |
 | Canvas / measurement | JS | `dimen('2sdpPx')`, `sdp(16)` + `useDimens()` to re-render |
 
-**SSR (Next/Nuxt/SvelteKit/Angular SSR): prefer the CSS forms**, not JS numbers.
+**SSR (Next/Nuxt/SvelteKit/Angular SSR/Astro): prefer the CSS forms**, not JS numbers.
+
+## Other hosts
+
+| Host | Do |
+|---|---|
+| Electron, Tauri, Capacitor, Ionic, Cordova, extensions | the window is the viewport; nothing else changes |
+| Rails, Django, Laravel, PHP, Razor, Blazor, htmx | load webdimens in the base layout; classes or `<style data-webdimens>` in templates. The server never computes sizes |
+| Web Components / shadow DOM | the class compiler scans only the main document: inside a shadow root write `calc(16 * var(--sdp))` or PostCSS output |
+| Tailwind v4 | feed the tokens to the theme, so components keep their classes (below) |
+| Tailwind v3 | the same `calc()` values in `theme.extend.spacing` / `fontSize`, or arbitrary values: `p-[calc(12.31*var(--asdp))]` |
+
+```css
+/* Tailwind v4, base screen 390 × 844, auto: 4 ÷ 1.3 = 3.08 · 16 ÷ 1.3 = 12.31 */
+@theme {
+  --spacing: calc(3.08 * var(--asdp));      /* p-4 = 16px on the base screen */
+  --text-base: calc(12.31 * var(--assp));
+  --radius-lg: calc(6.15 * var(--asdp));    /* 8px */
+}
+```
+
+This needs `install({ strategies: ['auto'] })`. `--spacing` also drives `w-*`, `h-*` and `max-w-*` with numbers: check the wide ones (`w-96`) on a large screen.
 
 ## Tokens
 

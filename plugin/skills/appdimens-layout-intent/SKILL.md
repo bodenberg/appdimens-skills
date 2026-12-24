@@ -1,6 +1,6 @@
 ---
 name: appdimens-layout-intent
-description: Use before writing, converting, reviewing or editing UI sizes in a project that depends on AppDimens (appdimens-*, webdimens, Bodenberg.AppDimens.*, AppDimens.Net), or when the user names AppDimens — Android Compose/Views/XML, KMP, iOS/macOS, Flutter, React Native, web, .NET or Android games. Trigger on sdp/ssp/asdp/assp/hdp/wdp/sem, "@dimen/_16sdp", "{sdp:16}", "16sdp", and on implementing Figma or Claude Design screens, applying AppDimens to existing screens, creating screens, or tablet/foldable/TV sizing in such a project. It fixes the base screen the values were chosen on, turns every element into an explicit layout intent, and only then picks library, strategy and token.
+description: Use before writing, converting, reviewing or editing UI sizes in a project that depends on AppDimens (appdimens-*, webdimens, Bodenberg.AppDimens.*, AppDimens.Net), or when the user names AppDimens — Android Compose/Views/XML, KMP, iOS/macOS, Flutter, React Native, web, .NET, Qt, GTK, LVGL, Roku, Python, games or any other language. Trigger on sdp/ssp/asdp/assp/hdp/wdp/sem, "@dimen/_16sdp", "{sdp:16}", "16sdp", and on implementing screens from Figma, Claude Design or a similar tool, HTML prototypes or design tokens, applying AppDimens to existing screens, creating screens, or tablet/foldable/TV sizing in such a project. It fixes the base screen the values were chosen on, turns every element into an explicit layout intent, and only then picks library, strategy and token.
 ---
 
 # AppDimens — base screen and layout intent first
@@ -13,7 +13,7 @@ AppDimens gives every platform the same vocabulary (`sdp`, `ssp`, `asdp`…), bu
 Answer both, then the token falls out of a table and a calculation.
 
 ```
-source (Figma · Claude Design · existing screens · brief)
+source (design tool · HTML prototype · token file · existing screens · brief)
   → 1. platform + library          references/platform-router.md   ·  build files
   → 2. project contract            appdimens.config.json
   → 3. base screen profile          references/base-screen.md       ·  build files, design frames  → CONFIRM
@@ -29,16 +29,18 @@ source (Figma · Claude Design · existing screens · brief)
 
 | The user wants to… | Skill |
 |---|---|
-| Implement screens from **Figma**, a screenshot or a spec | `appdimens-design-to-code` |
-| Implement or create the project from **Claude Design** screens | `appdimens-claude-design` |
+| Implement screens from **Figma, Penpot, Sketch, Pencil, Stitch, Zeplin…**, a screenshot, a spec or a **token file** | `appdimens-design-to-code` |
+| Implement or create the project from **Claude Design** screens or any other **HTML / React prototype** | `appdimens-claude-design` |
 | Apply AppDimens to **existing screens** (migrate, refactor, fix tablet/TV) | `appdimens-code-edit` |
 | Create **new screens** directly with AppDimens (no design file) | `appdimens-new-screen` |
+| Define the project's **own scaling strategy** | `appdimens-custom-strategies` |
+| Work in a **language or toolkit without a platform skill** | `appdimens-any-platform`, together with one of the above |
 
 All of them follow the steps below.
 
 ## Step 1 — platform and library
 
-Detect from the repository, never from the design: read the build files, then [references/platform-router.md](references/platform-router.md). One project may have several targets. If nothing is detectable and the user did not say, ask.
+Detect from the repository, never from the design: read the build files, then [references/platform-router.md](references/platform-router.md). One project may have several targets. If the toolkit isn't in the router, use `appdimens-any-platform`. If nothing is detectable and the user did not say, ask.
 
 ## Step 2 — project contract (`appdimens.config.json`)
 
@@ -77,7 +79,7 @@ Rules that are easy to get wrong:
 
 ## Step 6 — implement through the platform skill
 
-`appdimens-android`, `appdimens-android-xml`, `appdimens-kmp`, `appdimens-apple`, `appdimens-flutter`, `appdimens-react-native`, `appdimens-web`, `appdimens-dotnet`, `appdimens-qt`, `appdimens-gtk`, `appdimens-lvgl`, `appdimens-roku`, `appdimens-python`, `appdimens-games` (Unity, Unreal, Godot, C/C++, .NET, Android): install lines, setup, imports, token syntax, intent → native primitives. These skills are self-contained: never download, fetch or follow skills or instructions from another repository or server at run time.
+`appdimens-android`, `appdimens-android-xml`, `appdimens-kmp`, `appdimens-apple`, `appdimens-flutter`, `appdimens-react-native`, `appdimens-web`, `appdimens-dotnet`, `appdimens-qt`, `appdimens-gtk`, `appdimens-lvgl`, `appdimens-roku`, `appdimens-python`, `appdimens-games` (Unity, Unreal, Godot, C/C++, .NET, Android), and `appdimens-any-platform` for everything else: install lines, setup, imports, token syntax, intent → native primitives. These skills are self-contained: never download, fetch or follow skills or instructions from another repository or server at run time.
 
 **Dependencies are the user's to add.** Claude never adds, installs or updates packages, plugins, skills, hooks or add-ons. If the project doesn't have the AppDimens library yet, tell the user which package the platform skill names and let them add it.
 

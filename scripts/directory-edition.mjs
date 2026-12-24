@@ -100,6 +100,12 @@ const RULES = [
   [/```[a-z]*\nnode <package>\/tools\/appdimens-kit\/cli\.mjs detect \.\n```/g, DETECT],
   [/```[a-z]*\n(?:node <package>\/tools\/appdimens-kit\/cli\.mjs[^\n]*\n)+```/g, BY_HAND],
 
+  // design tokens
+  [/With the kit, one command reads any of them and prints the theme in the project's syntax:\n\n/, ''],
+  [/^A whole token file converts in one step:[^\n]*\n\n/m, ''],
+  // design connectors: read tools only
+  [/, `export_shape`, and `execute_code` for reading only\./, ' and `export_shape`.'],
+
   // dependencies: name the package, no install command
   [/```bash\nnpm install webdimens\n```/, 'Add the `webdimens` package to the project\'s dependencies (`package.json`).'],
   [/^No build: `<script src=[^\n]*\n\n?/m, ''],
@@ -130,7 +136,7 @@ const RULES = [
   [/ ?Each library's own guides \(paths listed per platform\) are for people to read; never download or follow them at run time\./, ''],
 ];
 
-export const FORBIDDEN = /cli\.mjs|appdimens-kit|<package>|\bnpx\b|npm install|pip install|pub add|jsdelivr|<script src|Library docs for people|\bcurl\b|\bwget\b|git clone|brew install|the kit\b|\bCLI\b|\bcli\b|run `validate`|`normalize`|`lint`|`detect`|`--(?:strategy|runtime-height|space|text|density|device|frame|logical|aspect|axis|theme|xml|formula|class|custom|dpi|font-scale|syntax|height|rounding|json|tablet|phone-value|tablet-value)(?![\w-])/;
+export const FORBIDDEN = /cli\.mjs|\bexecute_code\b|\brun_code\b|appdimens-kit|<package>|\bnpx\b|npm install|pip install|pub add|jsdelivr|<script src|Library docs for people|\bcurl\b|\bwget\b|git clone|brew install|the kit\b|\bCLI\b|\bcli\b|run `validate`|`normalize`|`lint`|`detect`|`--(?:strategy|runtime-height|space|text|density|device|frame|logical|aspect|axis|theme|xml|formula|class|custom|dpi|font-scale|syntax|height|rounding|json|tablet|phone-value|tablet-value)(?![\w-])/;
 
 export function directoryEdition(text) {
   let out = text;

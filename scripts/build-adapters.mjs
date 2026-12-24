@@ -5,6 +5,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { GLOBS } from '../installer/globs.mjs';
 import { parseSkill, rewriteFlat } from '../installer/rewrite.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -13,23 +14,7 @@ const outDir = join(root, 'adapters');
 // Where install.mjs copies the package inside a consumer project (Codex / Cursor).
 export const INSTALL_DIR = '.appdimens';
 
-// Cursor globs per skill (auto-attach when a matching file is in context).
-const GLOBS = {
-  'appdimens-android': '**/*.kt',
-  'appdimens-android-xml': '**/res/**/*.xml',
-  'appdimens-kmp': '**/commonMain/**/*.kt',
-  'appdimens-apple': '**/*.swift',
-  'appdimens-flutter': '**/*.dart',
-  'appdimens-react-native': '', // .tsx/.jsx also match web apps: rely on the description
-  'appdimens-web': '**/*.css,**/*.scss,**/*.html,**/*.vue,**/*.svelte,**/*.astro',
-  'appdimens-dotnet': '**/*.xaml', // .cs also matches Unity games
-  'appdimens-qt': '**/*.qml',
-  'appdimens-roku': '**/*.brs,**/*.bs',
-  'appdimens-python': '**/*.py',
-  'appdimens-games': '**/*.gd,**/*.uproject,**/*.uplugin',
-};
-
-const ORDER = ['appdimens-layout-intent', 'appdimens-design-to-code', 'appdimens-claude-design', 'appdimens-code-edit', 'appdimens-new-screen', 'appdimens-custom-strategies'];
+const ORDER = ['appdimens-layout-intent', 'appdimens-design-to-code', 'appdimens-claude-design', 'appdimens-code-edit', 'appdimens-new-screen', 'appdimens-custom-strategies', 'appdimens-any-platform'];
 
 function parseSkillDir(dir) {
   const skill = parseSkill(readFileSync(join(skillsDir, dir, 'SKILL.md'), 'utf8'), dir);

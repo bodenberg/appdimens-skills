@@ -1,6 +1,6 @@
 ---
 name: appdimens-dotnet
-description: Implement layout intent in .NET UI with appdimens-net-binding — .NET MAUI ({sdp:16}, {ssp:14}, 16.Sdp()), WPF, Windows Forms, WinUI 3 and .NET for Android — choosing between the SDPS family (Bodenberg.AppDimens.Maui.Sdps / .Sdps.Wpf / .WinForms / .WinUI, Android SDP parity) and the AppDimens.Net family (C# port of appdimens-kmp with strategies ASdp, FSdp, SpaceWDp). Use when writing or editing XAML/C# UI in an AppDimens .NET project or installing these packages.
+description: Implement layout intent in .NET UI with appdimens-net-binding — .NET MAUI ({sdp:16}, {ssp:14}, 16.Sdp()), WPF, Windows Forms, WinUI 3, .NET for Android, and Avalonia, Uno or any other host through HostDimensScope — choosing between the SDPS family (Bodenberg.AppDimens.Maui.Sdps / .Sdps.Wpf / .WinForms / .WinUI, Android SDP parity) and the AppDimens.Net family (C# port of appdimens-kmp with strategies ASdp, FSdp, SpaceWDp). Use when writing or editing XAML/C# UI in an AppDimens .NET project or installing these packages.
 ---
 
 # .NET — `appdimens-net-binding` 3.6.1
@@ -26,7 +26,10 @@ Desktop windows are large and resizable, so with `formFactors` containing `deskt
 | WPF | `AppDimensWpf.Initialize(this)` **before** `InitializeComponent()` | same call, `AppDimens.Net.Wpf` |
 | WinForms | `AppDimensWinForms.Initialize(this)` **after** `InitializeComponent()`; sizing inside `AppDimensWinForms.Apply(this, () => …)`; `AutoScaleMode = None` | same |
 | WinUI 3 | `AppDimensWinUI.Initialize(window)` in `OnLaunched` before `Activate()` | same |
-| other / tests | — | `AppDimensHost.Activate(new HostDimensScope { … })` / `FakeAppDimensContext` |
+| Avalonia, Uno, console, game loop, other | — | `var scope = AppDimensHost.Activate(new HostDimensScope());` then `scope.Update(widthDp, heightDp, density)` on start and on every resize or DPI change; set sizes in C# and re-apply them after `Update` |
+| tests | — | `FakeAppDimensContext` |
+
+**Blazor** (Server, WebAssembly, Hybrid) draws HTML: use `appdimens-web`, not these packages.
 
 ## 3. Tokens
 

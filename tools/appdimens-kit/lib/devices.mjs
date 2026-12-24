@@ -22,11 +22,14 @@ export const devices = [
   // Apple (points)
   { id: 'iphone-se', name: 'iPhone SE (2nd/3rd gen)', platform: 'apple', width: 375, height: 667, density: 2 },
   { id: 'iphone-mini', name: 'iPhone 12/13 mini', platform: 'apple', width: 375, height: 812, density: 3 },
-  { id: 'iphone-14', name: 'iPhone 12/13/14', platform: 'apple', width: 390, height: 844, density: 3, aliases: ['iphone 13', 'iphone 14', 'iphone 12'] },
+  { id: 'iphone-14', name: 'iPhone 12/13/14', platform: 'apple', width: 390, height: 844, density: 3, aliases: ['iphone 13', 'iphone 14', 'iphone 12', 'iphone 16e'] },
   { id: 'iphone-15', name: 'iPhone 14 Pro / 15 / 15 Pro / 16', platform: 'apple', width: 393, height: 852, density: 3, aliases: ['iphone 15', 'iphone 16', 'iphone 15 pro', 'iphone 14 pro'] },
-  { id: 'iphone-16-pro', name: 'iPhone 16 Pro', platform: 'apple', width: 402, height: 874, density: 3, aliases: ['iphone 16 pro'] },
+  { id: 'iphone-16-pro', name: 'iPhone 16 Pro / 17 / 17 Pro', platform: 'apple', width: 402, height: 874, density: 3, aliases: ['iphone 16 pro', 'iphone 17', 'iphone 17 pro'] },
+  { id: 'iphone-air', name: 'iPhone Air', platform: 'apple', width: 420, height: 912, density: 3 },
+  { id: 'iphone-11', name: 'iPhone XR / 11', platform: 'apple', width: 414, height: 896, density: 2, aliases: ['iphone xr'] },
+  { id: 'iphone-14-plus', name: 'iPhone 12/13 Pro Max / 14 Plus', platform: 'apple', width: 428, height: 926, density: 3, aliases: ['iphone 13 pro max', 'iphone 12 pro max'] },
   { id: 'iphone-plus', name: 'iPhone 14 Pro Max / 15 Plus / 15 Pro Max / 16 Plus', platform: 'apple', width: 430, height: 932, density: 3, aliases: ['iphone 15 pro max', 'iphone 16 plus', 'iphone 15 plus'] },
-  { id: 'iphone-16-pro-max', name: 'iPhone 16 Pro Max', platform: 'apple', width: 440, height: 956, density: 3, aliases: ['iphone 16 pro max'] },
+  { id: 'iphone-16-pro-max', name: 'iPhone 16 Pro Max / 17 Pro Max', platform: 'apple', width: 440, height: 956, density: 3, aliases: ['iphone 16 pro max', 'iphone 17 pro max'] },
   { id: 'ipad-mini', name: 'iPad mini (6th gen)', platform: 'apple', width: 744, height: 1133, density: 2 },
   { id: 'ipad', name: 'iPad (10th gen) / iPad Air 11"', platform: 'apple', width: 820, height: 1180, density: 2 },
   { id: 'ipad-pro-11', name: 'iPad Pro 11"', platform: 'apple', width: 834, height: 1194, density: 2 },
@@ -37,6 +40,8 @@ export const devices = [
   { id: 'web-1366', name: 'Web 1366×768', platform: 'web', width: 1366, height: 768 },
   { id: 'web-desktop', name: 'Web / Figma "Desktop" 1440×1024', platform: 'web', width: 1440, height: 1024, aliases: ['desktop'] },
   { id: 'web-fhd', name: 'Web 1920×1080', platform: 'web', width: 1920, height: 1080 },
+  // TV: Android TV layouts are designed at 960×540 dp (1080p at density 2)
+  { id: 'android-tv', name: 'Android TV 1080p (960×540 dp)', platform: 'android', width: 960, height: 540, density: 2, class: 'tv', aliases: ['tv', 'tv-1080p'] },
   // AppDimens reference
   { id: 'appdimens-reference', name: 'AppDimens reference 300×533', platform: 'any', width: 300, height: 533, aliases: ['reference', 'design-at-300'] },
 ];

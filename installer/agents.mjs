@@ -6,6 +6,18 @@ import { delimiter, join } from 'node:path';
 
 export const HOME = homedir();
 const home = (...p) => join(HOME, ...p);
+const config = (...p) => join(process.env.XDG_CONFIG_HOME || home('.config'), ...p);
+
+/** An agent that reads the shared Agent Skills folders (.agents/skills, ~/.agents/skills). */
+const shared = (id, name, { dirs = [], bins = [], project = [], ...rest }) => ({
+  id,
+  name,
+  kind: 'skills',
+  project: '.agents/skills',
+  global: home('.agents', 'skills'),
+  detect: { dirs, bins, project },
+  ...rest,
+});
 
 /**
  * kind:
@@ -13,6 +25,8 @@ const home = (...p) => join(HOME, ...p);
  *   cursor   — Cursor rules (.cursor/rules/*.mdc)
  *   copilot  — GitHub Copilot path-specific instructions (.github/instructions/*.instructions.md)
  *   windsurf — Windsurf rules (.windsurf/rules/*.md)
+ * Rule formats (cursor, copilot, windsurf) apply to project installs; a user install always writes
+ * Agent Skills, which all three also read.
  * project / global: where the files go for each scope (null = scope not supported).
  * agentsMd: also merge the AppDimens section into this AGENTS.md (Codex reads it).
  */
@@ -65,7 +79,7 @@ export const AGENTS = [
     name: 'Cursor',
     kind: 'cursor',
     project: '.cursor/rules',
-    global: null, // global Cursor rules live in the app settings, not on disk
+    global: home('.agents', 'skills'),
     detect: {
       dirs: [home('.cursor'), '/Applications/Cursor.app', home('AppData', 'Local', 'Programs', 'cursor')],
       bins: ['cursor'],
@@ -74,20 +88,60 @@ export const AGENTS = [
   },
   {
     id: 'copilot',
-    name: 'GitHub Copilot (VS Code)',
+    name: 'GitHub Copilot (VS Code, CLI)',
     kind: 'copilot',
     project: '.github/instructions',
-    global: null,
-    detect: { dirs: [], extensions: ['github.copilot'], bins: ['code'], project: ['.github/copilot-instructions.md', '.github/instructions'] },
+    global: home('.copilot', 'skills'),
+    detect: { dirs: [home('.copilot')], extensions: ['github.copilot'], bins: ['code'], project: ['.github/copilot-instructions.md', '.github/instructions'] },
   },
   {
     id: 'windsurf',
-    name: 'Windsurf',
+    name: 'Windsurf / Devin Desktop',
     kind: 'windsurf',
     project: '.windsurf/rules',
-    global: null,
-    detect: { dirs: [home('.codeium', 'windsurf'), '/Applications/Windsurf.app'], bins: ['windsurf'], project: ['.windsurf', '.windsurfrules'] },
+    global: home('.codeium', 'windsurf', 'skills'),
+    detect: { dirs: [home('.codeium', 'windsurf'), '/Applications/Windsurf.app'], bins: ['windsurf'], project: ['.windsurf', '.windsurfrules', '.devin'] },
   },
+  {
+    id: 'kiro',
+    name: 'Kiro (IDE and CLI)',
+    kind: 'skills',
+    project: '.kiro/skills', // the IDE reads only this one; the CLI also reads .agents/skills
+    global: home('.kiro', 'skills'),
+    detect: { dirs: [home('.kiro')], bins: ['kiro', 'kiro-cli'], project: ['.kiro'] },
+  },
+  {
+    id: 'trae',
+    name: 'Trae',
+    kind: 'skills',
+    project: '.trae/skills',
+    global: home('.trae', 'skills'),
+    detect: { dirs: [home('.trae')], bins: ['trae'], project: ['.trae'] },
+  },
+  {
+    id: 'continue',
+    name: 'Continue',
+    kind: 'skills',
+    project: '.continue/skills',
+    global: home('.continue', 'skills'),
+    detect: { dirs: [home('.continue')], bins: [], project: ['.continue'] },
+  },
+  shared('antigravity', 'Google Antigravity', { dirs: [home('.gemini', 'antigravity'), home('.gemini', 'antigravity-ide'), home('.gemini', 'config', 'skills')], bins: ['antigravity'], global: home('.gemini', 'config', 'skills') }),
+  shared('opencode', 'OpenCode', { dirs: [config('opencode')], bins: ['opencode'], project: ['.opencode', 'opencode.json', 'opencode.jsonc'] }),
+  shared('junie', 'JetBrains Junie', { dirs: [home('.junie')], bins: ['junie'], project: ['.junie'] }),
+  shared('cline', 'Cline', { dirs: [home('.cline')], bins: ['cline'], project: ['.cline', '.clinerules'] }),
+  shared('roo', 'Roo Code', { dirs: [home('.roo')], project: ['.roo', '.roorules'] }),
+  shared('kilo', 'Kilo Code', { dirs: [home('.kilo'), home('.kilocode')], bins: ['kilo'], project: ['.kilo', '.kilocode'] }),
+  shared('goose', 'Goose', { dirs: [config('goose')], bins: ['goose'], project: ['.goose', '.goosehints'] }),
+  shared('amp', 'Amp', { dirs: [config('amp')], bins: ['amp'] }),
+  shared('zed', 'Zed', { dirs: [config('zed'), '/Applications/Zed.app'], bins: ['zed'], project: ['.zed'] }),
+  shared('warp', 'Warp', { dirs: [home('.warp')] }),
+  shared('droid', 'Factory Droid', { dirs: [home('.factory')], bins: ['droid'], project: ['.factory'] }),
+  shared('augment', 'Augment', { dirs: [home('.augment')], bins: ['auggie'], project: ['.augment'] }),
+  shared('crush', 'Crush', { dirs: [config('crush')], bins: ['crush'], project: ['.crush'] }),
+  shared('qwen-code', 'Qwen Code', { dirs: [home('.qwen')], bins: ['qwen'], project: ['.qwen'] }),
+  shared('openhands', 'OpenHands', { dirs: [home('.openhands')], bins: ['openhands'], project: ['.openhands'] }),
+  shared('qoder', 'Qoder', { dirs: [home('.qoder')], bins: ['qoder'], project: ['.qoder'] }),
   {
     id: 'agents',
     name: 'Other agents (.agents/skills standard)',
@@ -123,7 +177,7 @@ export function detectAgents(projectDir = process.cwd()) {
     for (const e of a.detect.extensions || []) if (hasExtension(e)) evidence.push(`${e} extension`);
     const inProject = (a.detect.project || []).filter((p) => existsSync(join(projectDir, p)));
     // `code` alone doesn't prove Copilot is installed
-    const installed = a.id === 'copilot' ? evidence.some((e) => e.includes('extension')) : evidence.length > 0;
+    const installed = a.id === 'copilot' ? evidence.some((e) => e.includes('extension') || e.includes('.copilot')) : evidence.length > 0;
     return { ...a, installed, inProject: inProject.length > 0, evidence: [...evidence, ...inProject.map((p) => `${p} in project`)] };
   });
 }

@@ -3,9 +3,11 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { detectAgents } from '../installer/agents.mjs';
+import { AGENTS, detectAgents } from '../installer/agents.mjs';
 import { ROOT, VERSION, catalog, execute, plan, suggestedPlatforms, resolveSkill, uninstall } from '../installer/install.mjs';
 import { colors as c, confirm, multiselect, select } from '../installer/prompt.mjs';
+
+const agentIds = AGENTS.map((a) => a.id).join(', ').replace(/(.{1,72})(?:, |$)/g, '$1,\n                                ').trim().replace(/,$/, '');
 
 const HELP = `appdimens-skills ${VERSION}
 
@@ -15,10 +17,10 @@ Usage
   npx appdimens-skills detect          agentic clients/IDEs installed here + project platforms
   npx appdimens-skills list            available skills and agents (ids for --skills / --agents)
   npx appdimens-skills uninstall [--global] [--dir <project>]
-  npx appdimens-skills kit <command>   the appdimens-kit CLI (lint, normalize, compare, detect, devices)
+  npx appdimens-skills kit <command>   the appdimens-kit CLI (detect, normalize, tokens, lint, compare, validate…)
 
 Install options (any of them skips the matching question; --yes accepts defaults for the rest)
-  --agents <ids|all|detected>   claude-code, codex, gemini-cli, openclaw, hermes, cursor, copilot, windsurf, agents
+  --agents <ids|all|detected>   ${agentIds}
   --skills <ids|all|detected>   platform/workflow skills, e.g. android,web,code-edit (core is always installed)
   --global                      install for your user (~/) instead of this project
   --dir <path>                  project folder (default: current folder)

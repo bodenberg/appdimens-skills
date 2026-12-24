@@ -43,8 +43,8 @@ Todas as estratégias são suportadas quando o usuário escolhe ou o layout pede
 
 | Fluxo | Entrada | Skill | Onde está a tela base |
 |---|---|---|---|
-| Implementar do **Figma** | frame, link, export, MCP, screenshot | `appdimens-design-to-code` | tamanho e preset do frame (px → ÷ densidade) |
-| Implementar ou **criar o projeto** a partir do **Claude Design** | HTML/React/CSS das telas | `appdimens-claude-design` | viewport ou moldura do protótipo, `max-width` e `meta viewport` (sem a status bar falsa) |
+| Implementar do **Figma** ou similar (Penpot, Sketch, Pencil, Zeplin, Framer, Webflow, XD) | frame, link, export, MCP, arquivo de tokens, screenshot | `appdimens-design-to-code` | tamanho e preset do frame (px → ÷ densidade) |
+| Implementar ou **criar o projeto** a partir do **Claude Design** ou de outro protótipo HTML/React (Stitch, Figma Make, construtores com IA) | HTML/React/CSS das telas | `appdimens-claude-design` | viewport ou moldura do protótipo, `max-width` e `meta viewport` (sem a status bar falsa) |
 | **Aplicar em telas existentes** | código atual | `appdimens-code-edit` | `@Preview(device=…)`, `.previewDevice`, `designSize`, `guidelineBaseWidth`, viewports de teste (`cli detect`) |
 | **Criar telas novas** | briefing | `appdimens-new-screen` | declarada pela IA (config ou padrão da plataforma) e confirmada |
 | **Estratégia própria** (fórmula, regras por dispositivo, JSON compartilhado) | pedido do usuário ou `customStrategies` | `appdimens-custom-strategies` | a mesma do fluxo que a usa |
@@ -53,15 +53,17 @@ Todas as estratégias são suportadas quando o usuário escolhe ou o layout pede
 
 - **Skill central** `appdimens-layout-intent`, com referências de tela base, modelo de intenção, tabela de decisão e roteador de plataformas.
 - **5 skills de fluxo**, uma para cada linha da tabela acima (`appdimens-custom-strategies` é transversal: escolhe a forma da estratégia própria — linha tipada, fórmula em texto, configuração completa ou JSON — e traz a tabela de sintaxe de cada plataforma).
-- **9 skills de plataforma**, cobrindo as 11 bibliotecas: dynamic, sdps/ssps, kmp, ios, flutter, react-native, web, net-binding e games.
+- **14 skills de plataforma**, uma por biblioteca AppDimens, e `appdimens-any-platform` para o resto: qual biblioteca já atende (web views, templates de servidor, Avalonia/Uno…), o núcleo C99 portátil ou um port das fórmulas com vetores de teste.
 - **CLI `appdimens-kit`**:
   - `detect`: plataformas e evidências da tela base no código;
   - `devices`: catálogo de telas;
+  - `tokens`: converte um arquivo inteiro de design tokens (DTCG, Tokens Studio, variáveis do Figma, `.pen`, CSS/Tailwind v4) para o tema, na tela base;
+  - `vectors`: tabela de fatores para testar um port em outra linguagem;
   - `normalize`: todas as estratégias, eixo, densidade, sufixo `a`, `spaceW` e estratégias do projeto (`custom:<id>`);
   - `custom check` / `custom explain`: valida o JSON de estratégias próprias (`schemas/custom-strategy.schema.json`, incluindo fórmulas livres) e mostra fator, regras e valores em cada tela, com o mesmo motor de todas as plataformas; `custom explain --formula "base * …"` e `normalize --formula "base * (…)"` fazem o mesmo só com a fórmula, a forma mais simples;
   - `lint`: validação do código;
   - `validate`: confere o `appdimens.config.json` com o schema e com os pares plataforma ↔ biblioteca (e, com `--intent`, as fichas de intenção). Se o contrato for inválido, `lint`, `detect`, `normalize` e o hook param com exit 2 e apontam cada campo errado; um contrato inválido nunca é usado.
-- **Instalador npm** (`npx appdimens-skills`) para Claude Code, Codex, Gemini CLI, OpenClaw, Hermes, Cursor, Copilot e Windsurf, mais o **hook** do Claude Code e o plugin. Para o diretório de plugins do Claude, a pasta submetida é `plugin/` (sem hook); `npm run check` falha se ela quebrar a política do diretório.
+- **Instalador npm** (`npx appdimens-skills`) para 28 agentes e IDEs (Claude Code, Codex, Gemini CLI, Cursor, Copilot, Windsurf, Kiro, Trae, Continue, OpenCode, Zed…), mais o **hook** do Claude Code e o plugin. Para o diretório de plugins do Claude, a pasta submetida é `plugin/` (sem hook); `npm run check` falha se ela quebrar a política do diretório.
 - **Evals**: casos-ouro para medir as IAs e um teste visual com agentes cegos (`evals/visual/`).
 
 ## Estratégias próprias do projeto
@@ -80,11 +82,12 @@ Quando nenhuma curva embutida atende, o projeto define as suas num único JSON (
 | Hermes Agent | skills em `~/.hermes/skills` (Hermes só lê skills do usuário) |
 | Cursor | regras `.mdc`, com uma regra-portão sempre ativa |
 | GitHub Copilot | `.github/instructions/*.instructions.md` |
-| Windsurf | `.windsurf/rules/*.md` |
+| Windsurf / Devin Desktop | `.windsurf/rules/*.md` |
+| Kiro, Trae, Continue | skills na pasta própria (`.kiro/skills`, `.trae/skills`, `.continue/skills`) |
 
 A CLI, os schemas e as skills completas ficam em `.appdimens/` (projeto) ou `~/.appdimens/` (usuário). Um manifesto registra cada arquivo instalado, e o `uninstall` remove exatamente o que foi posto, preservando o `AGENTS.md` e o `settings.json` originais.
 
 ## Fora do escopo
 
-- **Plugin Figma**: o Figma é só uma fonte de leitura (inclusive pelo MCP).
+- **Plugin para ferramentas de design**: Figma, Penpot, Sketch e as outras são só fontes de leitura (inclusive pelo MCP).
 - **Codegen automático**: o agente escreve o código no projeto real; o pacote orienta, calcula e valida.

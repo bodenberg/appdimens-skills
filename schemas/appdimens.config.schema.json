@@ -41,8 +41,10 @@
               "lvgl",
               "roku",
               "python",
-              "games"
-            ]
+              "games",
+              "other"
+            ],
+            "description": "other: a stack without an AppDimens library (see the appdimens-any-platform skill)."
           },
           "library": {
             "enum": [
@@ -62,8 +64,10 @@
               "appdimens-lvgl",
               "appdimens-roku",
               "appdimens-py",
-              "appdimens-games"
-            ]
+              "appdimens-games",
+              "port"
+            ],
+            "description": "port: the AppDimens formulas ported to the project's language (platform other only)."
           },
           "version": {
             "type": "string",
@@ -226,9 +230,19 @@
         "source": {
           "enum": [
             "figma",
+            "figma-make",
             "claude-design",
             "sketch",
             "penpot",
+            "pencil",
+            "stitch",
+            "framer",
+            "webflow",
+            "zeplin",
+            "adobe-xd",
+            "html",
+            "ai-builder",
+            "tokens",
             "screenshot",
             "spec",
             "other"

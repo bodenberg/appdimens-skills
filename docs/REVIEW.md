@@ -60,8 +60,15 @@ Três templates (frame Figma 412×917, protótipo Claude Design 390×844, págin
   - regra única para overrides de containers de tablet;
   - quando valores repetidos viram tokens de tema.
 
+## Revisão 0.4.0 — outras ferramentas, linguagens e agentes
+
+- **Fontes conferidas:** as ferramentas de design, os formatos de token, as escalas do Tailwind e as pastas de skills de cada agente foram verificados na documentação oficial. O exemplo de Tailwind v4 com `webdimens` foi compilado e medido no Chromium: `p-4` dá 16px em 390 × 844.
+- **Ports:** Go, Rust e Java são compilados e comparados com a CLI em todas as estratégias, eixos e sufixo `a`, em 6 telas.
+- **Erros antigos corrigidos:** links de referência quebrados na skill central (formatos Codex, Cursor, Copilot e Windsurf); hosts `android/` e `ios/` gerados por Flutter, React Native e Capacitor apareciam como plataformas do projeto.
+- **Não testado:** os conectores das ferramentas de design não foram usados ao vivo; as instruções seguem a documentação de cada um.
+
 ## O que ainda não foi feito
 
-- Rodar os 18 casos de `evals/` com Claude Code, Codex e Cursor e registrar a pontuação. O script `evals/score.mjs` está pronto.
+- Rodar os 26 casos de `evals/` com Claude Code, Codex e Cursor e registrar a pontuação. O script `evals/score.mjs` está pronto.
 - Teste visual em Compose/SwiftUI/Flutter reais (só a web pôde ser renderizada no container).
 - Confirmar em aparelho real a altura que o Android reporta conforme o targetSdk. Por isso o kit pede `--runtime-height` em vez de assumir um valor.

@@ -9,13 +9,13 @@ Versions current as of AppDimens 3.2.0 (Web `webdimens` 3.2.1, .NET 3.6.1, Games
 | `build.gradle(.kts)` with `com.android.application/library` + Compose (`buildFeatures { compose = true }`, `androidx.compose`) | `android-compose` | `appdimens-dynamic` | `appdimens-android` |
 | Android module with Kotlin/Java Views, no Compose | `android-views` | `appdimens-dynamic` (code API, returns px) | `appdimens-android` |
 | `res/layout/*.xml` layouts, `@dimen/` usage | `android-xml` | `appdimens-sdps` + `appdimens-ssps` | `appdimens-android-xml` |
-| `kotlin("multiplatform")` / `commonMain` source sets | `kmp` | `appdimens-kmp` | `appdimens-kmp` |
+| `kotlin("multiplatform")` / `commonMain` source sets, Compose Desktop | `kmp` | `appdimens-kmp` | `appdimens-kmp` |
 | `Package.swift`, `*.xcodeproj`, `*.swift` with SwiftUI/UIKit/AppKit | `apple` | `appdimens-ios` (product `AppDimensDynamic`) | `appdimens-apple` |
 | `pubspec.yaml` with `flutter:` | `flutter` | `appdimens_flutter` (+ `appdimens_<strategy>` / `appdimens_bom`) | `appdimens-flutter` |
 | `package.json` with `react-native` or `expo` | `react-native` | `appdimens-react-native` | `appdimens-react-native` |
-| `package.json` with react/vue/svelte/angular/next/nuxt/vite, or plain HTML/CSS | `web` | `webdimens` | `appdimens-web` |
+| `package.json` with react/vue/svelte/angular/next/nuxt/astro/solid/vite, plain HTML/CSS, Blazor, or server-rendered templates (Rails, Django, Laravel, PHP, Razor…) | `web` | `webdimens` | `appdimens-web` |
 | `*.csproj` with `<UseMaui>true</UseMaui>` | `dotnet-maui` | `Bodenberg.AppDimens.Maui.Sdps` or `AppDimens.Net.Maui` + `AppDimens.Net.Sdk` | `appdimens-dotnet` |
-| `*.csproj` with `<UseWPF>` / `<UseWindowsForms>` / WindowsAppSDK | `dotnet-desktop` | `Bodenberg.AppDimens.Sdps.Wpf/.WinForms/.WinUI` or `AppDimens.Net.Wpf/.WinForms/.WinUI` | `appdimens-dotnet` |
+| `*.csproj` with `<UseWPF>` / `<UseWindowsForms>` / WindowsAppSDK, or Avalonia / Uno | `dotnet-desktop` | `Bodenberg.AppDimens.Sdps.Wpf/.WinForms/.WinUI` or `AppDimens.Net.Wpf/.WinForms/.WinUI`; Avalonia / Uno: `AppDimens.Net` + `HostDimensScope` | `appdimens-dotnet` |
 | `*.csproj` targeting `net*-android` | `dotnet-android` | `Bodenberg.AppDimens.Sdps` / `.Ssps` / `.Dynamic` | `appdimens-dotnet` |
 | Game loop / `SurfaceView` / `GLSurfaceView` / NDK `CMakeLists.txt` / Vulkan; Unity (`ProjectSettings/ProjectVersion.txt`), Unreal (`*.uproject`), Godot (`project.godot`) | `games` | `appdimens-games` (+ `appdimens-games-native`) | `appdimens-games` |
 | CMake `find_package(Qt5/Qt6)`, qmake `.pro`, `*.qml` | `qt` | `appdimens-qt` | `appdimens-qt` |
@@ -23,10 +23,12 @@ Versions current as of AppDimens 3.2.0 (Web `webdimens` 3.2.1, .NET 3.6.1, Games
 | `lv_conf.h`, ESP-IDF `idf_component.yml` / PlatformIO with `lvgl` | `lvgl` | `appdimens-lvgl` | `appdimens-lvgl` |
 | Roku `manifest` (`major_version=`, `ui_resolutions=`), `source/*.brs`, SceneGraph `components/*.xml` | `roku` | `appdimens-roku` | `appdimens-roku` |
 | `pyproject.toml` / `requirements.txt` with Tkinter, PySide/PyQt, Kivy, pygame, pyglet, wx, Dear PyGui, Panda3D; Blender `bl_info` / `blender_manifest.toml` | `python` | `appdimens` (PyPI, repo `appdimens-py`) | `appdimens-python` |
+| JavaFX, Swing, Rust (egui, iced, Slint), Go (Fyne, Gio), Delphi / Lazarus, anything else | `other` | the C99 core or a small port of the formulas | `appdimens-any-platform` |
 
 Tie-breakers:
 - Android Compose + XML in the same app is common: Compose screens → `appdimens-dynamic`, XML layouts → `appdimens-sdps`/`ssps`. Both libraries share the same numbers.
 - KMP project that only targets Android → still `appdimens-kmp` if the UI lives in `commonMain`.
+- Electron, Tauri, Capacitor, Ionic, Cordova → `web`: the UI is HTML. The generated `android/`, `ios/` and `src-tauri/` folders are shells. The `android/` and `ios/` hosts of Flutter and React Native are the same: they aren't targets unless they contain their own AppDimens UI.
 - React Native Web → `appdimens-react-native` (it supports RN Web); plain web → `webdimens`.
 - .NET: short `{sdp:16}` markup and Android SDP parity → the **SDPS** family; strategies (`FSdp`, `ASdp`, `SpaceW`…) → the **AppDimens.Net** family. Don't mix them in one project.
 

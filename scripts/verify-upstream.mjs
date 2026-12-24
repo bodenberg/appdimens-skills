@@ -181,6 +181,12 @@ const C = [
   ['custom', 'Flutter customScaleStrategy / scalingFormulaOf / cdpWith / cdpFormula', 'appdimens-flutter', 'ScalingStrategy (customScaleStrategy|scalingFormulaOf)\\(|double (cdpWith|cdpFormula)\\('],
   ['custom', 'Web customScaleStrategy / scalingFormula / requireScalingStrategy / loadScalingStrategies', 'appdimens-web', 'export function (customScaleStrategy|scalingFormula|requireScalingStrategy|loadScalingStrategies)\\('],
   ['custom', 'RN defineCustomStrategy / requireCustomStrategy / useCustomStrategy / setDefaultCustomStrategy', 'appdimens-react-native', 'export function (defineCustomStrategy|requireCustomStrategy|useCustomStrategy|setDefaultCustomStrategy)\\('],
+  // ---------- appdimens-any-platform
+  ['any-platform', '.NET AppDimensHost.Activate(new HostDimensScope())', 'appdimens-net-binding', 'AppDimensHost\\.Activate\\(new HostDimensScope\\(\\)\\)'],
+  ['any-platform', '.NET HostDimensScope.Update(widthDp, heightDp, density)', 'appdimens-net-binding', 'Update\\((double|float) widthDp, (double|float) heightDp'],
+  ['any-platform', 'C99 ad_metrics_make(m, w, h, density, font_scale)', 'appdimens-gtk', 'ad_metrics_make\\(ad_metrics \\*'],
+  ['any-platform', 'C99 shortcuts ad_sdp / ad_asdp are generated per strategy', 'appdimens-gtk', '^AD__DEF_STRATEGY\\(a, AD_AUTO\\)'],
+  ['any-platform', 'web: shadow roots use var(), the class compiler scans the document', 'appdimens-web', 'main document only'],
   ['custom', 'Apple non-finite factor falls back to 1', 'appdimens-ios', 'non-finite factor falls back to 1'],
 ];
 

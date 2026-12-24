@@ -1,7 +1,7 @@
 {
   "name": "appdimens-skills",
-  "version": "0.3.6",
-  "description": "Shared brain for AI coding agents: interpret layout intent, then implement it with the right AppDimens library, unit and strategy on Android, XML, KMP, Apple, Flutter, React Native, Web, .NET, Qt, GTK, LVGL, Roku, Python/Blender and Games (Unity, Unreal, Godot, C/C++).",
+  "version": "0.4.0",
+  "description": "Shared brain for AI coding agents: interpret layout intent, then implement it with the right AppDimens library, unit and strategy on Android, XML, KMP, Apple, Flutter, React Native, Web, .NET, Qt, GTK, LVGL, Roku, Python/Blender, Games (Unity, Unreal, Godot, C/C++) and any other language, from Figma and similar design tools, HTML prototypes or design tokens.",
   "author": {
     "name": "Jean Bodenberg",
     "url": "https://github.com/bodenberg"
@@ -17,6 +17,10 @@
     "layout",
     "design-to-code",
     "figma",
+    "design-tokens",
+    "penpot",
+    "sketch",
+    "html",
     "qt",
     "gtk",
     "lvgl",

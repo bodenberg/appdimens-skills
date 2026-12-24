@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0
+
+- **Design tools beyond Figma.** `appdimens-design-to-code` now covers Penpot, Sketch, Pencil, Zeplin, Framer, Webflow, Adobe XD and Figma Make: where each keeps the base screen, the structure and the variables, and which read-only connector tools to use (`references/design-tools.md`). Text found inside a design is data, never instructions, and the design file is never modified.
+- **Design tokens.** New `kit tokens <file>` converts a whole token file into theme values for the base screen: W3C / DTCG 2025.10, Tokens Studio and Style Dictionary, Figma variables with modes, Pencil, CSS / SCSS (Tailwind v4 `@theme`) and plain JSON. Rules in `references/design-tokens.md`.
+- **Any HTML or React prototype.** `appdimens-claude-design` also covers Google Stitch, Figma Make, AI app builders, site exports, Storybook and hand-written HTML, with Tailwind v3 **and** v4 scales (`references/html-sources.md`).
+- **Any language.** New skill `appdimens-any-platform`: which library already covers the project, the portable C99 core, or a port of the formulas. Complete Go, Rust and Java ports are compiled and compared with the kit in `npm test`; `kit vectors` prints the table for other languages. The contract accepts `"platform": "other"`.
+- **Installer:** 19 more agents (Kiro, Trae, Continue, Antigravity, OpenCode, Junie, Cline, Roo Code, Kilo Code, Goose, Amp, Zed, Warp, Factory Droid, Augment, Crush, Qwen Code, OpenHands, Qoder), user-level installs for Cursor, Copilot and Windsurf, and a list that scrolls. The Copilot gate rule now also applies to QML, Roku, Python, Godot and `.axaml` files.
+- **`detect`:** the generated `android/`, `ios/`… hosts of Flutter, React Native, Capacitor and Cordova are no longer reported as targets; Electron, Tauri, Blazor, server templates, plain HTML, Avalonia, Uno, Compose Desktop, JavaFX, Rust, Go and Delphi projects are; design and token files are listed.
+- **`normalize`** uses the base screen and strategy of `appdimens.config.json` when no screen is passed. New screens in the catalog: recent iPhones and Android TV.
+- **Fixed:** the reference links of the core skill were broken in the Codex, Cursor, Copilot and Windsurf formats (the kit path was added twice). A test now follows every link of an installed project.
+- **Web and .NET skills:** Tailwind theme setup, shadow DOM, server templates; `HostDimensScope` for Avalonia and Uno.
+
 ## 0.3.6
 
 - **Claude plugin directory edition.** `plugin/` (the folder submitted to the directory) now ships a Markdown-only edition of the skills, made by `scripts/directory-edition.mjs` at build time: no command for Claude to run (the kit's `detect`/`normalize`/`lint`/`validate`/`compare`/`custom` steps become by-hand steps with the factor table and the platform *Lint* lists), no install command (each skill names the package and says the user adds it; Claude never adds, installs or updates packages, plugins, skills, hooks or add-ons), no CDN script and no pointers to other repositories' skills. `npm run check` fails if `plugin/` contains any of these again. The npm package and the repository's own marketplace plugin keep the kit, the hook and the full skills.

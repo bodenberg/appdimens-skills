@@ -20,7 +20,7 @@ export function rewriteFlat(body, skillDir, kitDir) {
   return body
     .replace(PATHS_LINE, '')
     .replace(/<(this-)?package>/g, kitDir)
-    .replace(/(^|[\s(`])references\/([\w.-]+\.md)/gm, (m, pre, f) => (skillDir === 'appdimens-layout-intent' ? `${pre}${kitDir}/skills/appdimens-layout-intent/references/${f}` : m))
+    .replace(/(^|[\s`]|(?<!\])\()references\/([\w.-]+\.md)/gm, (m, pre, f) => (skillDir === 'appdimens-layout-intent' ? `${pre}${kitDir}/skills/appdimens-layout-intent/references/${f}` : m))
     .replace(/\]\((?!https?:|#)(\.\.\/)?([^)]+)\)/g, (_, up, path) => (up ? `](${kitDir}/skills/${path})` : `](${kitDir}/skills/${skillDir}/${path})`))
     .replace(/`\.\.\/appdimens-layout-intent\//g, `\`${kitDir}/skills/appdimens-layout-intent/`)
     .replace(/`schemas\//g, `\`${kitDir}/schemas/`);
