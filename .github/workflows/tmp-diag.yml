@@ -15,8 +15,6 @@ jobs:
         with: { gradle-version: 9.5.0 }
       - run: |
           git clone -q --depth 1 https://github.com/bodenberg/appdimens-dynamic d
-          gradle -p d :library-custom:publishToMavenLocal --console=plain > log 2>&1 || { tail -20 log; exit 1; }
-          rm -rf ~/.m2/repository/io/github/bodenberg/appdimens-dynamic
           cd device-tests/android
           sed -i 's/androidTestImplementation("io.github.bodenberg:appdimens-dynamic-custom/implementation("io.github.bodenberg:appdimens-dynamic-custom/' app/build.gradle.kts
           sed -i '/appdimens-games/d' app/build.gradle.kts; rm -r app/src/fromSource/kotlin/dev/appdimens/devicetests/FromSourceTest.kt
@@ -40,8 +38,16 @@ jobs:
           K
           (echo "package probemain"; cat probe) > app/src/main/kotlin/ProbeMain.kt
           (echo "package probetest"; cat probe) > app/src/androidTest/kotlin/ProbeTest.kt
-          gradle -PfromSource :app:compileDebugKotlin :app:compileDebugAndroidTestKotlin --console=plain > log 2>&1 || { grep -v '^> Task\|^$\|^w:' log | grep -v 'Try:\|^> Run\|^> Get' | tail -9 | sed 's/^/::error::/'; exit 1; }
-          echo "::notice::$(find app/build -name "Probe*" | tr "\n" " ")"
-          for k in $(find app/build -name 'Probe*Kt*.class'); do
-            echo "::notice::$(basename $k) $(javap -c -p $k | grep -oE 'dynamic/compose[^ ]*' | tr '\n' ' ')"
-          done
+          rm app/src/androidTest/kotlin/ProbeTest.kt
+          variant() {
+            rm -rf ~/.m2/repository/io/github/bodenberg app/build
+            gradle -p ../../d :library-custom:publishToMavenLocal :library-auto:publishToMavenLocal --console=plain > log 2>&1 || { echo "::error::$1 publish failed"; return; }
+            rm -rf ~/.m2/repository/io/github/bodenberg/appdimens-dynamic
+            gradle -PfromSource --refresh-dependencies :app:compileDebugKotlin --console=plain > log 2>&1 || { echo "::error::$1 $(grep '^e:' log | head -3 | tr '\n' ' ')"; return; }
+            k=$(find app/build -name 'ProbeMainKt.class' | head -1)
+            echo "::notice::$1: $(javap -c -p $k | grep -oE 'dynamic/compose[^ ]*' | sed -E 's/.*Kt\.([A-Za-z]+):.*(Composer)?.*/&/; s/dynamic.compose.[a-z]*\/?//; s/\(.*Composer.*/ OK/; s/\(.*/ NO-COMPOSER/' | tr '\n' ' ')"
+          }
+          variant "as is"
+          sed -i 's/isMinifyEnabled = true/isMinifyEnabled = false/' ../../d/library-custom/build.gradle.kts; variant "custom without R8"
+          git -C ../../d checkout -q .
+          echo '-keepattributes RuntimeInvisibleAnnotations,RuntimeVisibleAnnotations,Signature,InnerClasses,EnclosingMethod' >> ../../d/library-custom/proguard-rules.pro; variant "custom keepattributes"
