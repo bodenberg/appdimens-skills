@@ -4,8 +4,8 @@ import PackageDescription
 let package = Package(
     name: "DeviceTests",
     platforms: [.iOS(.v17)],
-    // A library product gives Xcode the scheme `DeviceTests`; a package with only tests has none.
-    products: [.library(name: "DeviceTests", targets: ["DeviceScreens"])],
+    // A library product gives Xcode the scheme; a package with only tests has none.
+    products: [.library(name: "DeviceScreens", targets: ["DeviceScreens"])],
     dependencies: [
         // The dependency line the skill writes (the repository has no version tag yet).
         .package(url: "https://github.com/bodenberg/appdimens-ios", branch: "main"),
