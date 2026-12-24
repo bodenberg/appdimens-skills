@@ -1,0 +1,24 @@
+name: tmp-diag
+on:
+  push:
+    paths: [.github/workflows/tmp-diag.yml]
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 9.5.0 }
+      - run: |
+          git clone -q --depth 1 https://github.com/bodenberg/appdimens-dynamic d; cd d
+          gradle :library-custom:publishToMavenLocal :library-auto:publishToMavenLocal --console=plain > log 2>&1 || { tail -20 log; exit 1; }
+          for m in custom auto; do
+            mkdir -p x/$m/c; unzip -qo ~/.m2/repository/io/github/bodenberg/appdimens-dynamic-$m/3.2.0/*-3.2.0.aar -d x/$m; unzip -qo x/$m/classes.jar -d x/$m/c
+            for k in $(find x/$m/c -path '*compose*' -name 'Dimen*Kt.class'); do
+              javap -v -p $k > o
+              echo "::notice::$m $(basename $k) composableInMeta=$(grep 'd2=' o | grep -c Composable) inv=$(grep -c 'RuntimeInvisibleAnnotations:' o) mv=$(grep -o 'mv=[^ ]*' o) xi=$(grep -o ' xi=[^ ]*' o) size=$(stat -c %s $k) $(javap -p $k | grep -E ' (csp|cdp|getCsp)\(' | tr '\n' '|')"
+            done
+          done
