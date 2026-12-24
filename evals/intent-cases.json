@@ -398,10 +398,10 @@
       },
       "input": "Android puzzle game drawn with Kotlin on a Canvas, designed at 1080x1920 px. 8x8 board (1000 px wide in the design) must always be fully visible; pause button 144 in the corner; score text 60; background art must cover the screen. Write the sizing code.",
       "expect": {
-        "board": "fit — WorldScale.fitPx / ftsdp with ViewportMode.FIT_ALL",
+        "board": "fit — WorldScale.fitPx / ftsdpPx with ViewportMode.FIT_ALL",
         "pause": "hud — 48.sdp(ctx), min physical size considered",
-        "score": "fluid text — 20f.fsdp(ctx) or fssp",
-        "background": "fill — flsdp / WorldScale.fillPx",
+        "score": "fluid text — 20.ssp(ctx) or 16.67f.asdpPx(ctx) × fontScale",
+        "background": "fill — flsdpPx / WorldScale.fillPx",
         "wiring": "GameScreen.updateFromContext(context) on resize"
       },
       "assert": {
@@ -412,7 +412,8 @@
         ],
         "must_not_match": [
           "\\.assp(Px)?\\(",
-          "GameWorld",],
+          "GameWorld"
+        ],
         "must_ask": false
       }
     },

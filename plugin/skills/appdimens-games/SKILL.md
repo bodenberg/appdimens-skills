@@ -40,9 +40,11 @@ val board = 1000f * WorldScale.fitPx(m, 1080f, 1920f)   // the whole 1080×1920 
 val art = WorldScale.fillPx(m, 1080f, 1920f)            // covers the screen, crops the rest
 ```
 
-Android: as of 2026-12-24 Maven Central has no `appdimens-games` artifact. If the project doesn't have it yet, tell the user.
+Android: as of 2026-12-24 Maven Central has no `appdimens-games` artifact. The strategy modules are `appdimens-games-auto`, `-fit`, `-fill`… If the project doesn't have it yet, tell the user.
 
 ## Element → policy (REFERENCE mode: values are px at the reference; plain tokens return final px)
+
+On Android the same choices apply with dp values and the `Px` names above; text there is `ssp`, or `asdpPx` × `m.fontScale`.
 
 | Element | Token / API |
 |---|---|
