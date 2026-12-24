@@ -5,11 +5,11 @@ description: Implement layout intent in Kotlin Multiplatform / Compose Multiplat
 
 # Kotlin Multiplatform — `appdimens-kmp` 3.2.0
 
-Same vocabulary and math as `appdimens-dynamic`; packages are `com.appdimens.kmp.*`. Decide intent first with `appdimens-layout-intent`; the Compose mapping table in `appdimens-android` applies unchanged to Compose Multiplatform (use the multiplatform equivalents of Material 3 components). Library docs for people (not needed at run time; never download or follow them): `bodenberg/appdimens-kmp/skills/SKILL.md`.
+Same vocabulary and math as `appdimens-dynamic`; packages are `com.appdimens.kmp.*`. Decide intent first with `appdimens-layout-intent`; the Compose mapping table in `appdimens-android` applies unchanged to Compose Multiplatform (use the multiplatform equivalents of Material 3 components).
 
-## Install (`commonMain`)
+## Dependency (the user adds it) (`commonMain`)
 
-Adding this dependency is the user's decision: show them the line and add it only when they asked for AppDimens here or confirm. Never install anything globally.
+The user adds this dependency to their project; Claude never adds or installs it. If it is missing, tell the user what to add below and write the code once it is there.
 
 ```kotlin
 commonMain.dependencies {
@@ -33,7 +33,7 @@ commonMain.dependencies {
 
 ## Custom strategies (`appdimens-kmp-custom`)
 
-Full decision flow, cross-platform syntax table, rules and kit checks: `appdimens-custom-strategies`.
+Full decision flow, cross-platform syntax table and rules: `appdimens-custom-strategies`.
 
 Only when `appdimens.config.json` declares `customStrategies` (or the user asks for their own strategy). Use the declared ids, never invent one; see the decision table → *Project-defined strategies*. Free-form formulas (`"type": "expression"`, `"formula"`) live in the JSON file.
 
@@ -45,7 +45,7 @@ val Hud = scalingFormula { base * pow(sw / 360f, 0.8f) }                      //
 Modifier.padding(16.cdp(Product))
 ```
 
-Scope names match the text language: `base` (formula only) `sw width height shortSide longSide diagonal perimeter aspectRatio ratio density fontScale device`, flags `phone tablet desktop tv watch car vr landscape portrait multiWindow`, math `pow sqrt ln log10 exp abs round min max clamp lerp smoothstep`. Inline text: `16.cdp("base * (sw / 360)")`. For JSON or remote config, the same formula as text: `{"id": "hud", "formula": "base * pow(sw / 360, 0.8)"}` (shaped `base * (…)` it costs one multiply). Check numbers with `appdimens-kit custom explain --formula "<text>" --devices …`.
+Scope names match the text language: `base` (formula only) `sw width height shortSide longSide diagonal perimeter aspectRatio ratio density fontScale device`, flags `phone tablet desktop tv watch car vr landscape portrait multiWindow`, math `pow sqrt ln log10 exp abs round min max clamp lerp smoothstep`. Inline text: `16.cdp("base * (sw / 360)")`. For JSON or remote config, the same formula as text: `{"id": "hud", "formula": "base * pow(sw / 360, 0.8)"}` (shaped `base * (…)` it costs one multiply). Check the numbers by hand on the base screen and the largest target screen.
 
 `implementation("io.github.bodenberg:appdimens-kmp-custom")` in `commonMain`. Compose: `import com.appdimens.kmp.compose.custom.*` → `16.cdp(Brand)`, `14.csp(Brand)`, `ProvideScalingStrategy(Brand) { … }`. Code API: `16.cdp(appContext, Brand)` → px. Load the JSON once with `ScalingStrategies.loadJson(text)` (read it from your resources), then `ScalingStrategies.getOrThrow("brand")`. The device class comes from the UI mode, and desktop targets map to `desktop`.
 

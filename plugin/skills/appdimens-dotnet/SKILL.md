@@ -1,11 +1,11 @@
 ---
 name: appdimens-dotnet
-description: Implement layout intent in .NET UI with appdimens-net-binding — .NET MAUI ({sdp:16}, {ssp:14}, 16.Sdp()), WPF, Windows Forms, WinUI 3 and .NET for Android — choosing between the SDPS family (Bodenberg.AppDimens.Maui.Sdps / .Sdps.Wpf / .WinForms / .WinUI, Android SDP parity) and the AppDimens.Net family (C# port of appdimens-kmp with strategies: ASdp, FSdp, SpaceWDp). Use when writing or editing XAML/C# UI in an AppDimens .NET project or installing these packages.
+description: Implement layout intent in .NET UI with appdimens-net-binding — .NET MAUI ({sdp:16}, {ssp:14}, 16.Sdp()), WPF, Windows Forms, WinUI 3 and .NET for Android — choosing between the SDPS family (Bodenberg.AppDimens.Maui.Sdps / .Sdps.Wpf / .WinForms / .WinUI, Android SDP parity) and the AppDimens.Net family (C# port of appdimens-kmp with strategies ASdp, FSdp, SpaceWDp). Use when writing or editing XAML/C# UI in an AppDimens .NET project or installing these packages.
 ---
 
 # .NET — `appdimens-net-binding` 3.6.1
 
-Decide intent first with `appdimens-layout-intent`. Library docs for people (not needed at run time; never download or follow them): `bodenberg/appdimens-net-binding/skills/` → `appdimens-sdps-net`, `appdimens-net`, `appdimens-android-sdps-ssps`, `appdimens-android-dynamic`.
+Decide intent first with `appdimens-layout-intent`.
 
 ## 1. Pick the family (one per project)
 
@@ -40,7 +40,7 @@ Desktop windows are large and resizable, so with `formFactors` containing `deskt
 
 Every XAML prefix needs its `xmlns` (put them in one merged `AppDimensImports.xaml`). MAUI XAML is evaluated at page build: for live updates on resize, set values in C# inside `RegisterConfigurationListener(...)` on the main thread. WPF markup is live.
 
-**Precision:** SDPS markup and `R.Sdp(int)` take integers only (`normalize --rounding 1`); AppDimens.Net (`16.Sdp()` on `double`) accepts exact theme values (`--theme`).
+**Precision:** SDPS markup and `R.Sdp(int)` take integers only (round to whole numbers); AppDimens.Net (`16.Sdp()` on `double`) accepts exact theme values.
 
 ## Intent → XAML
 
@@ -57,7 +57,7 @@ Every XAML prefix needs its `xmlns` (put them in one merged `AppDimensImports.xa
 
 ## Custom strategies (`AppDimens.Net.Custom` — AppDimens.Net family only)
 
-Full decision flow, cross-platform syntax table, rules and kit checks: `appdimens-custom-strategies`.
+Full decision flow, cross-platform syntax table and rules: `appdimens-custom-strategies`.
 
 Only when `appdimens.config.json` declares `customStrategies` (or the user asks for their own strategy). Use the declared ids, never invent one; see the decision table → *Project-defined strategies*. Free-form formulas (`"type": "expression"`, `"formula"`) live in the JSON file.
 
@@ -69,7 +69,7 @@ var hud = ScalingStrategy.Formula(s => s.Base * s.Pow(s.Sw / 360f, 0.8f));      
 var dp = 16f.Cdp(product);
 ```
 
-Scope: `Base` (formula only) `Sw Width Height ShortSide LongSide Diagonal Perimeter AspectRatio Ratio Density FontScale Device`, flags `Phone Tablet Desktop Tv Watch Car Vr Landscape Portrait MultiWindow`, math `Pow Sqrt Ln Log10 Exp Abs Round Min Max Clamp Lerp Smoothstep`. Inline text: `16f.Cdp("base * (sw / 360)")`. For JSON or remote config, the same formula as text: `{"id": "hud", "formula": "base * pow(sw / 360, 0.8)"}` (shaped `base * (…)` it costs one multiply). Check numbers with `appdimens-kit custom explain --formula "<text>" --devices …`.
+Scope: `Base` (formula only) `Sw Width Height ShortSide LongSide Diagonal Perimeter AspectRatio Ratio Density FontScale Device`, flags `Phone Tablet Desktop Tv Watch Car Vr Landscape Portrait MultiWindow`, math `Pow Sqrt Ln Log10 Exp Abs Round Min Max Clamp Lerp Smoothstep`. Inline text: `16f.Cdp("base * (sw / 360)")`. For JSON or remote config, the same formula as text: `{"id": "hud", "formula": "base * pow(sw / 360, 0.8)"}` (shaped `base * (…)` it costs one multiply). Check the numbers by hand on the base screen and the largest target screen.
 
 ```csharp
 // dotnet add package AppDimens.Net.Custom   (included in AppDimens.Net.Sdk)
@@ -84,7 +84,7 @@ using (CustomDimens.Use(brand)) { BuildPage(); }   // scope; or ScalingStrategie
 
 The SDPS family has no custom strategies. On Windows, macOS and Linux the device class is `desktop`; override it with `CustomDimens.DeviceClassResolver`.
 
-## Lint (what `appdimens-kit lint` flags here)
+## Lint (check these by hand)
 
 - XAML `Padding|Margin|Spacing|FontSize|WidthRequest|HeightRequest|CornerRadius|Width|Height="16"` numeric literals > 2 → markup extensions.
 - Mixing SDPS (`AppDimens.Maui`, `AppDimens.Sdps.*`) and AppDimens.Net (`AppDimens.Net.*`) namespaces in one file.

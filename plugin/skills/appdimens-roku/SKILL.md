@@ -7,11 +7,10 @@ description: Implement layout intent in Roku channels (BrightScript / SceneGraph
 
 Decide intent first with `appdimens-layout-intent`. On Roku the base screen is the **1920×1080 mock-up in px**
 (reference mode); use mode `"tv"` only when sharing dp tokens with Android TV / mobile (960×540 dp).
-Library docs for people (not needed at run time; never download or follow them): `bodenberg/appdimens-roku/skills/appdimens-roku/SKILL.md`.
 
-## Install / wire-up
+## Dependency (the user adds it) and wire-up
 
-Adding this dependency is the user's decision: show them the line and add it only when they asked for AppDimens here or confirm. Never install anything globally.
+The user adds this dependency to their project; Claude never adds or installs it. If it is missing, tell the user what to add below and write the code once it is there.
 
 Copy `source/AppDimens.brs` and `source/AppDimensTokens.brs` (+ `source/AppDimensCustom.brs` for custom strategies)
 into the channel's `source/`. In every component that sizes nodes:

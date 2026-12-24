@@ -7,9 +7,9 @@ description: Implement layout intent in Android XML layouts with appdimens-sdps 
 
 Decide intent first with `appdimens-layout-intent`. Pre-generated `@dimen` resources; nothing is computed at runtime; no setup.
 
-## Install
+## Dependency (the user adds it)
 
-Adding this dependency is the user's decision: show them the line and add it only when they asked for AppDimens here or confirm. Never install anything globally.
+The user adds this dependency to their project; Claude never adds or installs it. If it is missing, tell the user what to add below and write the code once it is there.
 
 ```kotlin
 dependencies {
@@ -29,12 +29,9 @@ Ship as AAB so Play strips unused resources. Both libraries also expose Compose 
 | fixed | plain `1dp` + `<!-- ad:fixed hairline -->` |
 | adaptive / bounded / fraction / others | **not available in XML.** Use `appdimens-android` code APIs (`16.asdp(ctx)`, px) from the View/Fragment, or resource qualifiers (`values-sw600dp/dimens.xml`) pointing at different `_Nsdp` values for an `adapt` rule |
 
-**Integers only, bucketed.** XML offers only the scaled strategy, resource names are integers, and Android resolves them through discrete folders (`values-swN` / `-hN` / `-wN`, mostly 15 dp steps plus common device widths): the factor is the **floor bucket ÷ 300** (a 914-tall base reads `values-h900dp`, ×3.00). Always convert with `--xml`, which rounds to integers and uses the bucket:
+**Integers only, bucketed.** XML offers only the scaled strategy, resource names are integers, and Android resolves them through discrete folders (`values-swN` / `-hN` / `-wN`, mostly 15 dp steps plus common device widths): the factor is the **floor bucket ÷ 300** (a 914-tall base reads `values-h900dp`, ×3.00). Always convert to integers with the bucket factor:
 
-```bash
-node <package>/tools/appdimens-kit/cli.mjs normalize --device medium-phone --xml 16 24      # → @dimen/_12sdp, _18sdp
-node <package>/tools/appdimens-kit/cli.mjs normalize --device medium-phone --xml --axis h 220  # → @dimen/_73hdp (bucket h900)
-```
+_Work these out by hand: `base = (value ÷ density) ÷ factor`, with the factor table in `appdimens-layout-intent` → `references/base-screen.md`. Example: 16 dp on a Medium Phone (411 × 914 dp) with `scaled` or `auto` → factor 411 ÷ 300 = 1.37 → `11.68.sdp` / `11.68.asdp`; Android XML uses the floor bucket (h900 → ×3.00) and whole numbers._
 
 Mixed Compose + XML apps: keep `dimens.xml` as the single source and read it from Compose with `dimensionResource(R.dimen.space_md)`, so both render identical values.
 
@@ -72,11 +69,11 @@ Mixed Compose + XML apps: keep `dimens.xml` as the single source and read it fro
 
 ## Custom strategies
 
-Full decision flow, cross-platform syntax table, rules and kit checks: `appdimens-custom-strategies`.
+Full decision flow, cross-platform syntax table and rules: `appdimens-custom-strategies`.
 
 XML resources are pre-computed for the **scaled** strategy only: `@dimen/_16sdp` cannot follow a project-defined strategy (`custom:<id>`). Keep XML on scaled. Screens that need the custom strategy set values from code with `appdimens-dynamic-custom` (`16.cdp(context, Brand)` → px), or move to Compose.
 
-## Lint (what `appdimens-kit lint` flags here)
+## Lint (check these by hand)
 
 - `android:padding*|layout_margin*|layout_width|layout_height|textSize|…="16dp"` / `"14sp"` literals above 2 → `@dimen/_16sdp` / `@dimen/_14ssp`. `0dp`, `match_parent`, `wrap_content` are fine.
 - Out-of-range resources (`_700sdp`, `_0ssp`) and decimal names (`_13.5sdp`), which don't exist.

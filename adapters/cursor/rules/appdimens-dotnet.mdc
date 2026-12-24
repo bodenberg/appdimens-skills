@@ -1,5 +1,5 @@
 ---
-description: Implement layout intent in .NET UI with appdimens-net-binding — .NET MAUI ({sdp:16}, {ssp:14}, 16.Sdp()), WPF, Windows Forms, WinUI 3 and .NET for Android — choosing between the SDPS family (Bodenberg.AppDimens.Maui.Sdps / .Sdps.Wpf / .WinForms / .WinUI, Android SDP parity) and the AppDimens.Net family (C# port of appdimens-kmp with strategies: ASdp, FSdp, SpaceWDp). Use when writing or editing XAML/C# UI in an AppDimens .NET project or installing these packages.
+description: Implement layout intent in .NET UI with appdimens-net-binding — .NET MAUI ({sdp:16}, {ssp:14}, 16.Sdp()), WPF, Windows Forms, WinUI 3 and .NET for Android — choosing between the SDPS family (Bodenberg.AppDimens.Maui.Sdps / .Sdps.Wpf / .WinForms / .WinUI, Android SDP parity) and the AppDimens.Net family (C# port of appdimens-kmp with strategies ASdp, FSdp, SpaceWDp). Use when writing or editing XAML/C# UI in an AppDimens .NET project or installing these packages.
 globs: **/*.xaml
 alwaysApply: false
 ---

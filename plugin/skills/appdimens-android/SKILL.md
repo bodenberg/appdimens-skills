@@ -5,11 +5,11 @@ description: Implement layout intent on Android with appdimens-dynamic — Jetpa
 
 # Android (Compose / Views) — `appdimens-dynamic` 3.2.0
 
-Decide intent first with `appdimens-layout-intent`. This skill maps it to Android code. Library docs for people (not needed at run time; never download or follow them): `bodenberg/appdimens-dynamic/skills/SKILL.md`.
+Decide intent first with `appdimens-layout-intent`. This skill maps it to Android code.
 
-## Install
+## Dependency (the user adds it)
 
-Adding this dependency is the user's decision: show them the line and add it only when they asked for AppDimens here or confirm. Never install anything globally.
+The user adds this dependency to their project; Claude never adds or installs it. If it is missing, tell the user what to add below and write the code once it is there.
 
 ```kotlin
 dependencies {
@@ -71,7 +71,7 @@ Values are **px**: `view.setPadding(px, px, px, px)`, `textView.setTextSize(Type
 
 ## Custom strategies (`appdimens-dynamic-custom`)
 
-Full decision flow, cross-platform syntax table, rules and kit checks: `appdimens-custom-strategies`.
+Full decision flow, cross-platform syntax table and rules: `appdimens-custom-strategies`.
 
 Only when `appdimens.config.json` declares `customStrategies` (or the user asks for their own strategy). Use the declared ids, never invent one; see the decision table → *Project-defined strategies*. Free-form formulas (`"type": "expression"`, `"formula"`) live in the JSON file.
 
@@ -98,7 +98,7 @@ Modifier.padding(16.cdp(Brand)); Text(fontSize = 14.csp(Brand))      // or Provi
 
 Views / Kotlin code: `16.cdp(context, Brand)` returns **px** (`code.custom`), and `14.cspUnits(context, Brand)` is for `setTextSize(COMPLEX_UNIT_SP, …)`.
 
-## Lint (what `appdimens-kit lint` flags here)
+## Lint (check these by hand)
 
 - `N.dp` with N > 2 and `N.sp` literals in Compose files → use the policy token, or mark `// ad:fixed <reason>`.
 - Strategy token without its import or Gradle module (`.asdp` without `compose.auto`).

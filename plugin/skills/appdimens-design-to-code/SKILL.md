@@ -11,7 +11,7 @@ Follow `appdimens-layout-intent` (steps 1–7). This skill is the procedure for 
 
 | Input | Where | If missing |
 |---|---|---|
-| Target platform + library | repo (`cli.mjs detect .`) | ask |
+| Target platform + library | repo (build files) | ask |
 | `appdimens.config.json` | repo root | propose one after step 2 |
 | **Base screen profile** | the frame (step 2) | ask — never assume 300 |
 | Tokens / variables | Figma variables & styles, a tokens JSON, the code theme | use raw values and flag them |
@@ -24,7 +24,7 @@ With the Figma MCP server, pull structured data (layout mode, sizing, constraint
 
 From `../appdimens-layout-intent/references/base-screen.md`:
 
-1. **Frame size and preset.** `Android Compact` 412×917, `iPhone 16` 393×852, `Desktop` 1440×1024… (`cli.mjs devices`). The base is the **screen frame**, not a component frame.
+1. **Frame size and preset.** `Android Compact` 412×917, `iPhone 16` 393×852, `Desktop` 1440×1024…. The base is the **screen frame**, not a component frame.
 2. **Units.** Figma at 1× is in logical units (dp/pt/CSS px). A portrait frame ≥ 640 wide (1080×2400, 1170×2532) is **physical px**: ask the density (Android 420 dpi = 2.625, iOS @3x = 3) and divide.
 3. **Orientation, aspect ratio, status bar.** Landscape frames: the smallest side is the height. If the frame includes the status/navigation bar, `hdp` values should be measured against the content height the app gets.
 4. **Font scale.** Normally 1.0; if the designer previewed large text, divide text values by it.
@@ -45,16 +45,12 @@ Axes and heuristics in `../appdimens-layout-intent/references/intent-model.md`. 
 
 - Strategy per property: decision table (defaults from `formFactors`, or the user's choice: power, fluid, logarithmic, fit, fill…).
 - Text that must fit a box → **resize** (min/max are final sizes, not normalized). Physical sizes → **units**.
-- Project strategy (`strategy.layout: "custom:<id>"` in the config) → its `cdp`/`csp` tokens, converted with `normalize --strategy custom:<id>`. Device-specific frames (TV, watch) are checked with `cli.mjs custom explain <id> --devices <base>,<frame>` against the strategy's rules. Never add a call-site `if`; propose a rule in the strategies JSON.
-- Convert with the CLI, per axis:
+- Project strategy (`strategy.layout: "custom:<id>"` in the config) → its `cdp`/`csp` tokens, converted with the by-hand conversion. Device-specific frames (TV, watch) are checked by hand against the strategy's rules. Never add a call-site `if`; propose a rule in the strategies JSON.
+- Convert per axis:
 
-```bash
-node <package>/tools/appdimens-kit/cli.mjs normalize --device figma-android-compact --strategy auto 4 8 12 16 24 32
-node <package>/tools/appdimens-kit/cli.mjs normalize --device figma-android-compact --strategy auto --text 12 14 16 20 24
-node <package>/tools/appdimens-kit/cli.mjs normalize --device figma-android-compact --axis h 220
-```
+_Work these out by hand: `base = (value ÷ density) ÷ factor`, with the factor table in `appdimens-layout-intent` → `references/base-screen.md`. Example: 16 dp on a Medium Phone (411 × 914 dp) with `scaled` or `auto` → factor 411 ÷ 300 = 1.37 → `11.68.sdp` / `11.68.asdp`; Android XML uses the floor bucket (h900 → ×3.00) and whole numbers._
 
-Tokens bound to variables are converted once, in the theme, with `--theme` (exact values named by the design number: `space16 = 11.68.asdp`). Fixed values are never converted. Touch targets: convert the visual size, keep the hit area with the platform API.
+Tokens bound to variables are converted once, in the theme (exact values named by the design number: `space16 = 11.68.asdp`). Fixed values are never converted. Touch targets: convert the visual size, keep the hit area with the platform API.
 
 ## 6. Intent sheet, then code
 
@@ -62,7 +58,7 @@ Print the intent sheet (base screen in the header, source value → token per ro
 
 ## 7. Validate
 
-`cli.mjs lint` on the changed files. Check on the **base screen first** (must match the design within rounding), then 300, then large form factors. Report which screens you checked and how.
+the *Lint* section of the platform skill on the changed lines. Check on the **base screen first** (must match the design within rounding), then 300, then large form factors. Report which screens you checked and how.
 
 ## Never
 

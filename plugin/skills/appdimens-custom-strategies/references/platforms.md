@@ -1,6 +1,6 @@
 # Custom strategies — per-platform details
 
-Install, imports, default / scope, debug output and error types of every custom module. Every module is in production on each library's `main`. Each library's own guides (paths listed per platform) are for people to read; never download or follow them at run time.
+Install, imports, default / scope, debug output and error types of every custom module. Every module is in production on each library's `main`.
 
 ## Android — `appdimens-dynamic-custom` (Compose, Views, Java)
 

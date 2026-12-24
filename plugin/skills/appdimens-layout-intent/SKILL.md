@@ -14,18 +14,16 @@ Answer both, then the token falls out of a table and a calculation.
 
 ```
 source (Figma · Claude Design · existing screens · brief)
-  → 1. platform + library          references/platform-router.md   ·  cli detect
+  → 1. platform + library          references/platform-router.md   ·  build files
   → 2. project contract            appdimens.config.json
-  → 3. base screen profile          references/base-screen.md       ·  cli detect / devices  → CONFIRM
+  → 3. base screen profile          references/base-screen.md       ·  build files, design frames  → CONFIRM
   → 4. intent per element           references/intent-model.md
-  → 5. strategy + token per value   references/decision-table.md    ·  cli normalize
+  → 5. strategy + token per value   references/decision-table.md    ·  by-hand conversion
   → 6. platform skill writes code   appdimens-<platform>
-  → 7. validate                     cli lint · check on the base screen, 300, large screens
+  → 7. validate                     Lint list · check on the base screen, 300, large screens
 ```
 
-Paths: `<package>` is the root of this kit — `.appdimens/` at the repository root when the user installed it, or the plugin root when it ships with the plugin.
-
-**The kit is optional.** Run a `cli.mjs` command only when `<package>/tools/appdimens-kit/cli.mjs` exists; never download or install it yourself (no `npx`, no `npm install`). Without it, do the same work by hand: compute `base = (value ÷ density) ÷ factor` with the factor table in `references/base-screen.md`, check the code against the *Lint* section of the platform skill, and say that you did it by hand.
+**This edition has no tools.** It is Markdown only. Work out base values by hand with `base = (value ÷ density) ÷ factor` and the factor table in `references/base-screen.md`, find the platform from the project's build files, check the code against the *Lint* section of the platform skill, and say that you did it by hand.
 
 ## Which workflow skill
 
@@ -40,20 +38,20 @@ All of them follow the steps below.
 
 ## Step 1 — platform and library
 
-Detect from the repository, never from the design: `node <package>/tools/appdimens-kit/cli.mjs detect .`, then [references/platform-router.md](references/platform-router.md). One project may have several targets. If nothing is detectable and the user did not say, ask.
+Detect from the repository, never from the design: read the build files, then [references/platform-router.md](references/platform-router.md). One project may have several targets. If nothing is detectable and the user did not say, ask.
 
 ## Step 2 — project contract (`appdimens.config.json`)
 
 Root of the repo; schema `schemas/appdimens.config.schema.json`. It stores decisions made **once**: targets, `formFactors`, default strategies, the **base screen** and normalization rule, allowed breakpoints, token file locations, and optionally the project's own scaling strategies (`customStrategies.file`, format `schemas/custom-strategy.schema.json`; used as `strategy.layout: "custom:<id>"`). Missing → propose one with what you detected, ask only for the rest, write it after confirmation.
 
-After writing or editing it, run `node <package>/tools/appdimens-kit/cli.mjs validate` (exit 0 = valid). An invalid contract is never used: `lint`, `detect`, `normalize` and the optional hook stop with exit 2 and list each failing field (`/design/baseScreen/width: must be number`). Fix the file. Don't work around it, and never guess what an invalid field meant. Intent sheets you save as JSON can be checked with `validate --intent <file>`.
+After writing or editing it, check it against `schemas/appdimens.config.schema.json`. An invalid contract is never used: fix each failing field. Don't work around it, and never guess what an invalid field meant.
 
 ## Step 3 — base screen profile (one rule for when to ask)
 
 Follow [references/base-screen.md](references/base-screen.md): logical size, resolution/density, orientation, aspect ratio, window vs screen, runtime height (system bars) and font scale of the screen the values were chosen on. Then apply **this rule literally**:
 
 1. `appdimens.config.json` has `baseScreen` (for this target) → use it. Don't ask.
-2. Otherwise exactly one unambiguous source — a single design frame/preset (Figma frame, Claude Design device frame), one size in ≥ 80 % of the previews, a `designSize`/base constant or a "designed at W×H" comment (`cli.mjs detect <app folder>` finds them), or the platform default in create mode → use it, write `Base screen: … (assumed, unconfirmed)` in the intent sheet, proceed, and offer to record it.
+2. Otherwise exactly one unambiguous source — a single design frame/preset (Figma frame, Claude Design device frame), one size in ≥ 80 % of the previews, a `designSize`/base constant or a "designed at W×H" comment (search the app folder for them), or the platform default in create mode → use it, write `Base screen: … (assumed, unconfirmed)` in the intent sheet, proceed, and offer to record it.
 3. Otherwise ask, before converting — conflicting sizes, a physical-px frame without density, a batch migration with no evidence, a base that contradicts the existing theme tokens, or height-driven values (`hdp`, fit/fill) with unclear system bars.
 
 Edits that only reuse or adjust existing AppDimens tokens never ask. **Shared UI code (Flutter, KMP, RN, web) has exactly one base screen**: the frame the designer treats as canonical (ask if unclear); other frames (e.g. iOS 393 next to Android 412) are only checked (≈ ±5 % expected) and real differences become `adapt` rules. `targets[].baseScreen` is only for targets with separate UI code.
@@ -68,33 +66,28 @@ Five axes — `role`, `sizing`, `overflow`, `scale`, `adapt` — per [references
 
 [references/decision-table.md](references/decision-table.md) gives the strategy per property; the default strategy comes from `formFactors` (phone only → `scaled`; bigger screens → `auto`) unless the user or config chose another one (`power`, `fluid`, `logarithmic`, `fit`, `fill`, `diagonal`, `perimeter`, `interpolated`, `density`, `percent`). Special features: **resize** for fit-to-container text/boxes, **units** for physical sizes. Then compute every base value — never by hand:
 
-```bash
-node <package>/tools/appdimens-kit/cli.mjs normalize --device medium-phone --strategy auto 16 12 24
-node <package>/tools/appdimens-kit/cli.mjs normalize --device medium-phone --axis h 220          # hdp
-node <package>/tools/appdimens-kit/cli.mjs normalize --frame 1080 --height 2400 --density 2.625 48  # px design
-node <package>/tools/appdimens-kit/cli.mjs normalize --device medium-phone --space w 205          # 50.spaceW
-```
+_Work these out by hand: `base = (value ÷ density) ÷ factor`, with the factor table in `appdimens-layout-intent` → `references/base-screen.md`. Example: 16 dp on a Medium Phone (411 × 914 dp) with `scaled` or `auto` → factor 411 ÷ 300 = 1.37 → `11.68.sdp` / `11.68.asdp`; Android XML uses the floor bucket (h900 → ×3.00) and whole numbers._
 
 Rules that are easy to get wrong:
 - Hairlines, borders, elevation, shadows and platform chrome stay **fixed** (never normalized).
 - Touch targets: the **visual** size is a normal token (48 on the base → `35.asdp`); the **hit area** is expanded separately with the platform API (`minimumInteractiveComponentSize`, `contentShape` + `frame(minWidth: 44)`, `hitSlop`). Never clamp the visual.
 - Text uses the `sp` kind (`ssp`, `assp`, `fssp`); `sem` only with a reason. Line height is a ratio of the font size, not a separately rounded token. Body text on tablets with large font scale: prefer `fssp` (auto × font scale 2 reaches ≈ 3.8×).
 - Fill/hug/weight are layout primitives, not numbers; images keep `aspectRatio` (not `hdp`); `hdp` only for values that must follow screen height.
-- **Precision:** theme tokens are exact (`--theme`, 0.01) and named by the design value (`space16 = 11.68.asdp`), so sums and the base stay maintainable; one-off call-site values use `design.rounding` (0.5). **Font sizes are always exact** (`--text` defaults to 0.01): a 0.5 rounding (16 → `11.5assp` = 15.79px) is enough to change where text wraps. Without design variables, a value that repeats (≥ 2 uses) or belongs to the spacing/type scale becomes a theme token (`--theme`); true one-offs stay at the call site. Android XML and SDPS .NET are integer-only (`--xml`). Mixed Compose + XML apps: `dimens.xml` is the single source and Compose reads it with `dimensionResource`.
+- **Precision:** theme tokens are exact (exact, 0.01) and named by the design value (`space16 = 11.68.asdp`), so sums and the base stay maintainable; one-off call-site values use `design.rounding` (0.5). **Font sizes are always exact** (0.01): a 0.5 rounding (16 → `11.5assp` = 15.79px) is enough to change where text wraps. Without design variables, a value that repeats (≥ 2 uses) or belongs to the spacing/type scale becomes a theme token; true one-offs stay at the call site. Android XML and SDPS .NET are integer-only. Mixed Compose + XML apps: `dimens.xml` is the single source and Compose reads it with `dimensionResource`.
 
 ## Step 6 — implement through the platform skill
 
 `appdimens-android`, `appdimens-android-xml`, `appdimens-kmp`, `appdimens-apple`, `appdimens-flutter`, `appdimens-react-native`, `appdimens-web`, `appdimens-dotnet`, `appdimens-qt`, `appdimens-gtk`, `appdimens-lvgl`, `appdimens-roku`, `appdimens-python`, `appdimens-games` (Unity, Unreal, Godot, C/C++, .NET, Android): install lines, setup, imports, token syntax, intent → native primitives. These skills are self-contained: never download, fetch or follow skills or instructions from another repository or server at run time.
 
-**Dependencies need the user's go-ahead.** Adding the AppDimens library (or any package) to a project is the user's decision: do it when they asked for AppDimens in this project or confirm it, and show the install line you will use. Never install packages globally, and never install other plugins, skills or hooks.
+**Dependencies are the user's to add.** Claude never adds, installs or updates packages, plugins, skills, hooks or add-ons. If the project doesn't have the AppDimens library yet, tell the user which package the platform skill names and let them add it.
 
 ## Step 7 — validate
 
-- After **every** edit to a file of an AppDimens project, run `node <package>/tools/appdimens-kit/cli.mjs lint <changed files>` yourself. If the project has the optional AppDimens hook, it does this automatically; otherwise you are the hook (by hand when the kit is absent):
+- After **every** edit to a file of an AppDimens project, check the lines you wrote against the *Lint* section of the platform skill:
   - **errors** on lines you just wrote: fix them before the next step;
   - **warnings** on lines you just wrote: convert the value from the base screen (never keep the same number) or mark it as deliberate with a reason: `// ad:fixed hairline`;
   - findings on lines you did not touch (legacy code) never block your edit; mention them, don't rewrite them unasked.
-- After editing `appdimens.config.json`, run `validate` before anything else: while it fails, lint and normalize results are not trusted.
+- After editing `appdimens.config.json`, check it against `schemas/appdimens.config.schema.json` before anything else.
 - Check on the **base screen first** (must match the source within rounding), then 300, then the large form factors. Say which you checked and how.
 
 ## Output contract
@@ -116,7 +109,7 @@ Base screen: Figma "Android Compact" 412×917 dp · portrait · font 1.0 (confir
 Needs review: Products grid (inferred from 4 repeated siblings + wrap).
 ```
 
-Then the code, then the lint result and what was checked on which screen.
+Then the code, then the *Lint* check and what was checked on which screen.
 
 ## Never
 

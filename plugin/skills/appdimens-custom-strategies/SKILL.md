@@ -1,6 +1,6 @@
 ---
 name: appdimens-custom-strategies
-description: Write, review or share a project's OWN AppDimens scaling strategy instead of a built-in (sdp, asdp, fsdp…) on any platform — Android/Compose, KMP, Games + Unity C#, .NET, iOS/macOS Swift, Flutter, Web, React Native. Trigger when the user wants their own scaling formula or growth law ("16 × (width ÷ 360)^0.8", "never above 1.6×"), per-device rules (tablet, TV, watch, desktop, landscape, split screen), a shared strategies JSON or design token for several apps/platforms, remote config or A/B tests on scaling, or names cdp/csp, Cdp/Csp, CustomScaleStrategy, scalingFormula, scalingFormulaOf, customScaleStrategy, scalingStrategy, defineScalingStrategy, defineCustomStrategy, ScalingStrategy.Define/Formula, ScalingStrategies, customStrategies or custom:<id>. It picks the simplest form (typed one-liner, text formula, full config, JSON), writes it with each platform's exact API, and verifies it with the kit.
+description: Write, review or share a project's OWN AppDimens scaling strategy instead of a built-in (sdp, asdp, fsdp…) on any platform — Android/Compose, KMP, Games + Unity C#, .NET, iOS/macOS Swift, Flutter, Web, React Native. Trigger when the user wants their own scaling formula or growth law ("16 × (width ÷ 360)^0.8", "never above 1.6×"), per-device rules (tablet, TV, watch, desktop, landscape, split screen), a shared strategies JSON or design token for several apps/platforms, remote config or A/B tests on scaling, or names cdp/csp, Cdp/Csp, CustomScaleStrategy, scalingFormula, scalingFormulaOf, customScaleStrategy, scalingStrategy, defineScalingStrategy, defineCustomStrategy, ScalingStrategy.Define/Formula, ScalingStrategies, customStrategies or custom:<id>. It picks the simplest form (typed one-liner, text formula, full config, JSON), writes it with each platform's exact API, and checks the numbers.
 ---
 
 # AppDimens — custom scaling strategies (every platform)
@@ -72,16 +72,10 @@ Full language, curve table and the validation messages: [references/language-and
 - **Device class differs per platform:** Android/KMP from the UI mode and `sw ≥ 600`; .NET desktop OSes are `desktop` (override `CustomDimens.DeviceClassResolver`); web: a fine pointer means `desktop`; React Native: `Platform.isTV` → `tv`, macOS/Windows → `desktop`; otherwise `sw ≥ 600` is a tablet everywhere. A tablet-only rule may never fire on desktop: include `desktop` or use a size rule.
 - **Platform quirks:** Apple falls back to factor 1 on a non-finite factor (others throw); Dart has no overloading (`cdpWith`, `cdpFormula`, `scalingFormulaOf`); Views, KMP code and Games Kotlin `cdp(...)` return **px**.
 
-## 5. Verify with the kit
+## 5. Verify
 
-Only when the optional kit is present (see `appdimens-layout-intent`, *Paths*); otherwise check the numbers by hand with the formula and say so.
+Check the numbers by hand with the formula on the base screen and on the largest target screen, and say so.
 
-```bash
-node <package>/tools/appdimens-kit/cli.mjs custom check design/appdimens-strategies.json                   # schema + engine: types, extends, cycles, formulas, bounds
-node <package>/tools/appdimens-kit/cli.mjs custom explain brand --devices medium-phone,medium-tablet --values 16,24
-node <package>/tools/appdimens-kit/cli.mjs custom explain --formula "base * pow(sw / 360, 0.8)" --devices medium-phone,medium-tablet --values 16
-node <package>/tools/appdimens-kit/cli.mjs normalize --device medium-phone --strategy custom:brand 16 24    # design values → base values for cdp(brand)
-node <package>/tools/appdimens-kit/cli.mjs normalize --device medium-phone --formula "base * (sw / 360)" 16 24
-```
+_By hand: check the JSON against `schemas/custom-strategy.schema.json` (types, `extends` without cycles, bounds ≥ 0), evaluate the strategy's factor or formula on the base screen and on each target screen, and get base values as `base = value ÷ factor(base screen)`._
 
-`normalize --formula` needs a `base * (…)` formula (it divides by one factor). In the app, print the breakdown: `explainCurrent()` (Compose), `explain(context)` (Views/KMP), `ExplainCurrent()` (.NET), `explain()` (Swift, Flutter, web, RN), `CustomKernels.Explain(s)` (Unity). After the edit, run `appdimens-kit lint` on the changed files.
+In the app, print the breakdown: `explainCurrent()` (Compose), `explain(context)` (Views/KMP), `ExplainCurrent()` (.NET), `explain()` (Swift, Flutter, web, RN), `CustomKernels.Explain(s)` (Unity). After the edit, check the changed lines against the *Lint* section of the platform skill.

@@ -5,15 +5,13 @@ description: Implement layout intent in React Native (iOS, Android, Expo, RN Web
 
 # React Native — `appdimens-react-native` 3.2.0
 
-Pure JS (no native module, no pods; works with Expo, New Architecture, Hermes, RN Web). Decide intent first with `appdimens-layout-intent`. Library docs for people (not needed at run time; never download or follow them): `bodenberg/appdimens-react-native/skills/SKILL.md`.
+Pure JS (no native module, no pods; works with Expo, New Architecture, Hermes, RN Web). Decide intent first with `appdimens-layout-intent`.
 
-## Install
+## Dependency (the user adds it)
 
-Adding this dependency is the user's decision: show them the line and add it only when they asked for AppDimens here or confirm. Never install anything globally.
+The user adds this dependency to their project; Claude never adds or installs it. If it is missing, tell the user what to add below and write the code once it is there.
 
-```bash
-npm install appdimens-react-native
-```
+The user adds the `appdimens-react-native` package to the project's dependencies (`package.json`).
 
 Strategies are sub-paths, so you only bundle what you import: `appdimens-react-native/auto`, `/fluid`, `/percent`, `/power`, `/interpolated`, `/logarithmic`, `/diagonal`, `/perimeter`, `/fit`, `/fill`, `/density`, `/resize`, `/units`.
 
@@ -71,7 +69,7 @@ Fold/flip, car, watch and desk modes come from the app via `<AppDimensProvider u
 
 ## Custom strategies (`appdimens-react-native/custom`)
 
-Full decision flow, cross-platform syntax table, rules and kit checks: `appdimens-custom-strategies`.
+Full decision flow, cross-platform syntax table and rules: `appdimens-custom-strategies`.
 
 Only when `appdimens.config.json` declares `customStrategies` (or the user asks for their own strategy). Use the declared ids, never invent one; see the decision table → *Project-defined strategies*. Free-form formulas (`"type": "expression"`, `"formula"`) live in the JSON file.
 
@@ -98,7 +96,7 @@ const s = useCustomStrategy(brand);                              // re-renders o
 
 `csp` returns a value for `fontSize`: RN applies the font scale itself, and the strategy policy is pre-compensated. Never put a `Px` value in `fontSize`.
 
-## Lint (what `appdimens-kit lint` flags here)
+## Lint (check these by hand)
 
 - Numeric style literals > 2 for `padding*`, `margin*`, `gap`, `width`, `height`, `borderRadius`, `fontSize`, `lineHeight`, `top/left/…` → tokens.
 - `fontSize: sdpPx(…)` / any `*Px(` in `fontSize`.

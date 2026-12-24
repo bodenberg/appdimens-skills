@@ -1,26 +1,22 @@
 ---
 name: appdimens-web
-description: Implement layout intent on the web with webdimens (appdimens-web) — utility classes (class="p:16sdp fs:16ssp"), data-dimen, the PostCSS plugin (padding: 16sdp), Sass, dimens() inline styles and JS helpers — in plain HTML/CSS, React, Next, Vue, Nuxt, Svelte or Angular, including SSR. Use when writing or editing web UI in an AppDimens project, installing webdimens, porting Android/iOS AppDimens layouts to CSS, or making a Claude Design/HTML mockup responsive.
+description: Implement layout intent on the web with webdimens (appdimens-web) — utility classes (class="p:16sdp fs:16ssp"), data-dimen, the PostCSS plugin (padding:16sdp), Sass, dimens() inline styles and JS helpers — in plain HTML/CSS, React, Next, Vue, Nuxt, Svelte or Angular, including SSR. Use when writing or editing web UI in an AppDimens project, installing webdimens, porting Android/iOS AppDimens layouts to CSS, or making a Claude Design/HTML mockup responsive.
 ---
 
 # Web — `webdimens` 3.2.1
 
-Same math as Android: `16sdp = 16 × min(viewportW, viewportH) / 300` CSS px. Decide intent first with `appdimens-layout-intent`. Library docs for people (not needed at run time; never download or follow them): `bodenberg/appdimens-web/skills/SKILL.md` (+ `reference.md`).
+Same math as Android: `16sdp = 16 × min(viewportW, viewportH) / 300` CSS px. Decide intent first with `appdimens-layout-intent`.
 
-## Install and start
+## Dependency (the user adds it) and start
 
-Adding this dependency is the user's decision: show them the line and add it only when they asked for AppDimens here or confirm. Never install anything globally.
+The user adds this dependency to their project; Claude never adds or installs it. If it is missing, tell the user what to add below and write the code once it is there.
 
-```bash
-npm install webdimens
-```
+The user adds the `webdimens` package to the project's dependencies (`package.json`).
 ```ts
 import { install } from 'webdimens';
 install();                                  // once, in the app entry
 // React: useWebDimens() · Vue: app.use(WebDimens) · Angular: provideWebDimens() · Svelte: install() in main
 ```
-No build: `<script src="https://cdn.jsdelivr.net/npm/webdimens@3.2.1/dist/webdimens.global.js"></script>` (the page starts it on load; pin the exact version).
-
 Strategies register automatically the first time a token is seen (`p:16asdp`, `dimen('16fsdp')`). Tokens the runtime never sees — hand-written `var(--asdp)` or PostCSS output — need `install({ strategies: ['auto'] })` (or `'all'`).
 
 ## Pick the usage form (first that fits)
@@ -72,7 +68,7 @@ The smallest side of a desktop browser is often 800–1000, so `sdp` grows 2.7�
 
 ## Custom strategies (`webdimens/custom`)
 
-Full decision flow, cross-platform syntax table, rules and kit checks: `appdimens-custom-strategies`.
+Full decision flow, cross-platform syntax table and rules: `appdimens-custom-strategies`.
 
 Only when `appdimens.config.json` declares `customStrategies` (or the user asks for their own strategy). Use the declared ids, never invent one; see the decision table → *Project-defined strategies*. Free-form formulas (`"type": "expression"`, `"formula"`) live in the JSON file.
 
@@ -86,7 +82,7 @@ cdp(16, product); csp(18, hud);
 cdp(16, 'base * pow(sw / 360, 0.8)');   // text, only when it must live in JSON / remote config
 ```
 
-Scope: `base` (formula only) `sw width height shortSide longSide diagonal perimeter aspectRatio ratio density fontScale device`, booleans `phone tablet desktop tv watch car vr landscape portrait multiWindow`, `pow sqrt ln log10 exp abs round min max clamp lerp smoothstep`. Declare strategies once at module level. Check numbers with `appdimens-kit custom explain --formula "<text>" --devices …`.
+Scope: `base` (formula only) `sw width height shortSide longSide diagonal perimeter aspectRatio ratio density fontScale device`, booleans `phone tablet desktop tv watch car vr landscape portrait multiWindow`, `pow sqrt ln log10 exp abs round min max clamp lerp smoothstep`. Declare strategies once at module level. Check the numbers by hand on the base screen and the largest target screen.
 
 ```ts
 import { loadScalingStrategies, getScalingStrategy, cdp, csp } from 'webdimens/custom';
@@ -100,7 +96,7 @@ cdp(16, 'brand');                                      // number (CSS px) for ca
 
 CSS (PostCSS plugin or `dimens()`): `padding: 16cdp-brand; font-size: 14csp-brand;`. Frameworks: `useScalingStrategy()` (React, Vue), `scalingStrategy()` (Svelte), `injectScalingStrategy()` (Angular). Value-dependent strategies (`valueClamp`, `formula`) produce px literals instead of a `var()`.
 
-## Lint (what `appdimens-kit lint` flags here)
+## Lint (check these by hand)
 
 - In CSS/SCSS/Vue/Svelte styles: `padding|margin|gap|font-size|border-radius|width|height|top|…: Npx` with N > 2 → `Nsdp` (PostCSS) or the class form. Media-query thresholds are not flagged.
 - `Px` tokens or inverted `sp/em` tokens inside `class=`, `data-dimen` or CSS.

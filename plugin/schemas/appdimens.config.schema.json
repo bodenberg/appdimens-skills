@@ -344,7 +344,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "description": "Catalog id from `appdimens-kit devices` (e.g. medium-phone, iphone-15, figma-android-compact).",
+          "description": "Device catalog id (e.g. medium-phone, iphone-15, figma-android-compact).",
           "examples": [
             "medium-phone"
           ]

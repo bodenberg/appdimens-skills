@@ -123,4 +123,4 @@ Any error rejects the whole document; nothing is registered and the previous def
 | `"default": "missing"` | `No scaling strategy 'missing'. Registered: […]` |
 | duplicate id · cycle · unknown parent | `Duplicate strategy id 'brand'` · `Cyclic 'extends': …` · `'x' extends unknown strategy 'y'` |
 
-The exception type is the platform's own (see [platforms.md](platforms.md)). Run `appdimens-kit custom check <file>` before shipping a file.
+The exception type is the platform's own (see [platforms.md](platforms.md)). Check the file against `schemas/custom-strategy.schema.json` before shipping it.

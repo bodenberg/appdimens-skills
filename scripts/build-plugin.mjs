@@ -8,6 +8,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statS
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
+import { FORBIDDEN as FORBIDDEN_TEXT, directoryEdition } from './directory-edition.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const check = process.argv.includes('--check');
@@ -24,9 +25,13 @@ Multiplatform, SwiftUI / UIKit, Flutter, React Native, Web, .NET, Qt, GTK, LVGL,
 Included skills: layout intent and the decision table, design-to-code (Figma, screenshots, specs), Claude Design,
 editing existing screens, creating new screens, custom scaling strategies, and one skill per AppDimens library.
 
-The skills are plain Markdown. This plugin has no hooks, scripts or MCP servers: it does not run, download or
-install anything, and it sends no data anywhere. Claude adds an AppDimens library to a project only when you ask for
-it or confirm it. Source: https://github.com/bodenberg/appdimens-skills.
+What the plugin does: it contains only Markdown skills and the JSON schemas they describe. It has no hooks, scripts,
+commands, agents or MCP servers. It does not run, download, fetch or install anything, sends no data anywhere and
+reads no credentials. When you ask for a layout, Claude reads and edits the files of your project like any code
+change, works out the AppDimens values by hand from the formulas in the skills, and never adds packages for you: if
+your project doesn't have the AppDimens library yet, Claude tells you which one to add.
+
+Source: https://github.com/bodenberg/appdimens-skills.
 
 License: Apache-2.0.
 `;
@@ -38,6 +43,11 @@ function build(out) {
   writeFileSync(join(out, '.claude-plugin', 'plugin.json'), JSON.stringify(m, null, 2) + '\n');
   cpSync(join(root, '.claude-plugin', 'icon.png'), join(out, '.claude-plugin', 'icon.png'));
   cpSync(join(root, 'skills'), join(out, 'skills'), { recursive: true });
+  for (const f of files(join(out, 'skills'))) {
+    if (!f.endsWith('.md')) continue;
+    const p = join(out, 'skills', f);
+    writeFileSync(p, directoryEdition(readFileSync(p, 'utf8')));
+  }
   cpSync(join(root, 'schemas'), join(out, 'schemas'), { recursive: true });
   cpSync(join(root, 'LICENSE'), join(out, 'LICENSE.txt'));
   writeFileSync(join(out, 'README.md'), README);
@@ -75,6 +85,21 @@ function policy(dir) {
     if (FORBIDDEN.test(p)) problems.push(`${p}: not accepted by the directory`);
     if (p.includes('.claude-plugin/') && !p.startsWith('.claude-plugin/')) problems.push(`${p}: nested .claude-plugin`);
     if (!IMAGE_EXT.test(p)) textBytes += statSync(join(dir, f)).size;
+    if (p.endsWith('SKILL.md')) {
+      const fm = readFileSync(join(dir, f), 'utf8').match(/^---\n([\s\S]*?)\n---\n/);
+      if (!fm) problems.push(`${p}: no YAML front matter`);
+      else for (const line of fm[1].split('\n')) {
+        const v = line.slice(line.indexOf(':') + 1).trim();
+        // plain YAML scalars can't hold ": " or " #", nor start with a YAML indicator
+        if (!/^(name|description):/.test(line) || /: | #/.test(v) || /^[-?:,\[\]{}#&*!|>'"%@`]/.test(v)) problems.push(`${p}: front matter line is not valid plain YAML: ${line.slice(0, 80)}`);
+      }
+    }
+    if (p.endsWith('.md') || p.endsWith('.json')) {
+      readFileSync(join(dir, f), 'utf8').split('\n').forEach((line, i) => {
+        const m = line.match(FORBIDDEN_TEXT);
+        if (m) problems.push(`${p}:${i + 1}: "${m[0]}" (runs, installs or fetches something): ${line.trim().slice(0, 100)}`);
+      });
+    }
   }
   if (textBytes > 500 * 1024) problems.push(`non-image files hold ${textBytes} bytes (max 500 KiB)`);
   const m = JSON.parse(readFileSync(join(dir, '.claude-plugin', 'plugin.json'), 'utf8'));

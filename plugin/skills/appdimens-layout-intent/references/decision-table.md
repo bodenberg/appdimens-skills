@@ -24,7 +24,7 @@ Keep one layout policy per screen. A different policy for one element needs a re
 | 5 | Max readable content width on large screens | `fixed` or `adaptive` cap | `widthIn(max = 600.dp)` `// ad:fixed max-content-width` | A constraint, not a visual size. |
 | 6 | Literal share of the window (`fraction` sizing) | `fraction` | `50.spaceW`, `40.spaceH` (percent module) | Not `wdp`: `wdp` is proportional growth, not a share. |
 | 7 | Media (image/video/map) | `ratio` | width fill + `aspectRatio(4f/3f)` | Height never `hdp`. |
-| 8 | Full-bleed hero/banner height | `height` or `fraction` | `72.hdp` (220 on a 914-tall base) or `24.spaceH` | Only when the design says it tracks screen height. Always `normalize --axis h`. |
+| 8 | Full-bleed hero/banner height | `height` or `fraction` | `72.hdp` (220 on a 914-tall base) or `24.spaceH` | Only when the design says it tracks screen height. Always the by-hand conversion. |
 | 9 | Touch target (button, icon-button, chip, list row tap area) | visual: `L`; hit area: fixed platform minimum | visual `size(35.asdp)` (48 on a 411 base) + hit area `Modifier.minimumInteractiveComponentSize()` | Never clamp the visual. Hit-area APIs: Compose `minimumInteractiveComponentSize()` (48 dp) · SwiftUI `.contentShape(Rectangle())` + outer `.frame(minWidth: 44, minHeight: 44)` · RN `hitSlop` · web padding / `::before` (24 CSS px WCAG minimum, 44 recommended) · Windows 40 epx. |
 | 10 | Control height (button, input, chip) | `L` | `48.sdp` / `48.asdp` | Prefer hug + vertical padding when the design system does. |
 | 11 | Spacing: padding, margin, gap, spacer | `L` | `16.sdp` / `16.asdp` | Prefer the parent's gap over spacer elements. |
@@ -51,25 +51,25 @@ The defaults above are a starting point. When the user or the config picks anoth
 
 | Strategy | Pick it when | Base value from the base screen |
 |---|---|---|
-| `scaled` / `auto` | default phone-only / phone + bigger screens | `normalize --strategy scaled|auto` |
-| `power` | linear growth feels too big on large phones/tablets | `--strategy power` |
-| `fluid` | text/spacing must stay within 0.8×–1.2× | `--strategy fluid` |
-| `interpolated` | half of scaled growth | `--strategy interpolated` |
-| `logarithmic` | TV, dashboards, dense desktop UIs | `--strategy logarithmic` |
-| `diagonal` / `perimeter` | size must not change with rotation | `--strategy diagonal|perimeter` (reads both sides) |
-| `fit` / `fill` | contain / cover (boards, canvases, hero art) | `--strategy fit|fill` (reads both sides) |
-| `density` | pixel-density alignment (games, AR) | `--strategy density --dpi <dpi>` |
-| `percent` | literal share of the window | `--space w|h|sw` → `50.spaceW` |
-| `a` suffix | very tall/wide screens need correction | add `--aspect` |
-| `custom:<id>` | the project defines its own growth law (`customStrategies` in `appdimens.config.json`) | `normalize --strategy custom:<id>` (the strategy owns its axis, aspect ratio and font-scale policy) |
+| `scaled` / `auto` | default phone-only / phone + bigger screens | the by-hand conversion |
+| `power` | linear growth feels too big on large phones/tablets | factor of `power` (base-screen table) |
+| `fluid` | text/spacing must stay within 0.8×–1.2× | factor of `fluid` (base-screen table) |
+| `interpolated` | half of scaled growth | factor of `interpolated` (base-screen table) |
+| `logarithmic` | TV, dashboards, dense desktop UIs | factor of `logarithmic` (base-screen table) |
+| `diagonal` / `perimeter` | size must not change with rotation | factor of `diagonal|perimeter` (base-screen table) (reads both sides) |
+| `fit` / `fill` | contain / cover (boards, canvases, hero art) | factor of `fit|fill` (base-screen table) (reads both sides) |
+| `density` | pixel-density alignment (games, AR) | factor of `density` (base-screen table) |
+| `percent` | literal share of the window | p % of the axis → `50.spaceW` |
+| `a` suffix | very tall/wide screens need correction | apply the `a` factor (base-screen table) |
+| `custom:<id>` | the project defines its own growth law (`customStrategies` in `appdimens.config.json`) | the by-hand conversion (the strategy owns its axis, aspect ratio and font-scale policy) |
 | **resize** | text/box must fit a container | not normalized: `min`/`max` are final sizes from the design intent |
 | **units** | real-world size (mm/cm/in) | not normalized: physical; accuracy depends on reported dpi |
 
-Rules: one strategy per screen; every non-scaled strategy needs its module/package/import (except web, where tokens self-register); the `hdp`/`wdp` variants of the single-axis strategies (scaled, auto, percent, power, fluid, interpolated, logarithmic) read that axis of the base screen (`--axis h|w`); diagonal, perimeter, fit, fill and density read the whole screen, so their `hdp`/`wdp` variants equal `sdp`.
+Rules: one strategy per screen; every non-scaled strategy needs its module/package/import (except web, where tokens self-register); the `hdp`/`wdp` variants of the single-axis strategies (scaled, auto, percent, power, fluid, interpolated, logarithmic) read that axis of the base screen; diagonal, perimeter, fit, fill and density read the whole screen, so their `hdp`/`wdp` variants equal `sdp`.
 
 ## Project-defined strategies (`custom:<id>`)
 
-Writing, choosing the form of, or sharing a custom strategy: follow `appdimens-custom-strategies` (decision flow, per-platform syntax, rules, kit checks). The summary below is what every workflow must respect.
+Writing, choosing the form of, or sharing a custom strategy: follow `appdimens-custom-strategies` (decision flow, per-platform syntax, rules). The summary below is what every workflow must respect.
 
 Some projects define their own strategies (reference frame, axis, curve or free-form formula, bounds, font-scale policy, rules per device class) in one JSON file: [`schemas/custom-strategy.schema.json`](../../../schemas/custom-strategy.schema.json), declared as `customStrategies.file` in `appdimens.config.json`. Every AppDimens platform reads the same file and produces the same numbers.
 
@@ -77,9 +77,9 @@ Some projects define their own strategies (reference frame, axis, curve or free-
 - The token is `cdp` / `csp` with the strategy (`16.cdp(Brand)`, `cdp(16, brand)`, `16cdp-brand`, `16.Cdp(brand)`). `strategy.layout: "custom:<id>"` makes it the default `L`/`T`.
 - The property rules above still apply: fixed stays fixed, text uses `csp`, counts switch at breakpoints, media keeps its ratio.
 - Device and screen differences belong in the strategy's `rules`, not in call-site `if`s. If a rule is missing, propose the JSON change to the user.
-- Base values come from `normalize --strategy custom:<id>`. Check the strategy on the target screens with `appdimens-kit custom explain <id> --devices <base>,<tablet>,…`.
-- **Simplest form, when the user just wants to write the math:** on every platform, one typed code line whose scope has the same names as the text language (autocompleted, typos fail to compile): a factor (`CustomScaleStrategy { (width / 360f).coerceIn(0.85f, 1.8f) }`, `customScaleStrategy(({ width, clamp }) => clamp(width / 360, 0.85, 1.8))`) or a final value (`scalingFormula { base * pow(sw / 360f, 0.8f) }`, `scalingFormula(({ base, sw, pow }) => base * pow(sw / 360, 0.8))`). When the formula must be shared through JSON or remote config, write it as text: `{"id": "hud", "formula": "base * pow(sw / 360, 0.8)"}` or inline `16.cdp("…")` / `cdp(16, '…')`. Text shaped `base * (…)` (no `base` inside the parentheses) costs one multiply per value. Check the numbers with `appdimens-kit custom explain --formula "<text>" --devices …` and convert design values with `normalize --formula "<text>"`.
-- When no built-in curve fits, a strategy can carry a free-form formula as text: `"curve": {"type": "expression", "expression": "pow(ratio, 0.8) * (tablet ? 0.9 : 1)"}` (factor) or `"formula": "max(scaled, base)"` (per value). Prefer these over code lambdas, because they work in JSON and on every platform. `appdimens-kit custom check` validates them.
+- Base values come from the by-hand conversion. Check the strategy on the target screens by hand.
+- **Simplest form, when the user just wants to write the math:** on every platform, one typed code line whose scope has the same names as the text language (autocompleted, typos fail to compile): a factor (`CustomScaleStrategy { (width / 360f).coerceIn(0.85f, 1.8f) }`, `customScaleStrategy(({ width, clamp }) => clamp(width / 360, 0.85, 1.8))`) or a final value (`scalingFormula { base * pow(sw / 360f, 0.8f) }`, `scalingFormula(({ base, sw, pow }) => base * pow(sw / 360, 0.8))`). When the formula must be shared through JSON or remote config, write it as text: `{"id": "hud", "formula": "base * pow(sw / 360, 0.8)"}` or inline `16.cdp("…")` / `cdp(16, '…')`. Text shaped `base * (…)` (no `base` inside the parentheses) costs one multiply per value. Check the numbers by hand on the base screen and the largest target screen.
+- When no built-in curve fits, a strategy can carry a free-form formula as text: `"curve": {"type": "expression", "expression": "pow(ratio, 0.8) * (tablet ? 0.9 : 1)"}` (factor) or `"formula": "max(scaled, base)"` (per value). Prefer these over code lambdas, because they work in JSON and on every platform. Check them against `schemas/custom-strategy.schema.json`.
 
 ## From design value to base value
 
@@ -89,11 +89,9 @@ AppDimens' reference is **300 wide**; design frames and preview devices are usua
 base = (value ÷ density) ÷ factor(strategy, base screen [, axis, aspect])
 ```
 
-```bash
-node <package>/tools/appdimens-kit/cli.mjs normalize --device medium-phone --strategy auto 16 12 24
-```
+_Work these out by hand: `base = (value ÷ density) ÷ factor`, with the factor table in `appdimens-layout-intent` → `references/base-screen.md`. Example: 16 dp on a Medium Phone (411 × 914 dp) with `scaled` or `auto` → factor 411 ÷ 300 = 1.37 → `11.68.sdp` / `11.68.asdp`; Android XML uses the floor bucket (h900 → ×3.00) and whole numbers._
 
-Token columns in the tables above show syntax. Real base values come from `normalize` against the base screen (e.g. a 220 dp hero on a 914-tall Medium Phone is `72.hdp`, not `220.hdp`, which would be ≈ 670 dp there).
+Token columns in the tables above show syntax. Real base values come from the by-hand conversion against the base screen (e.g. a 220 dp hero on a 914-tall Medium Phone is `72.hdp`, not `220.hdp`, which would be ≈ 670 dp there).
 
 Additional rules:
 - Fixed-policy values (rules 1–3 and touch minimums) are never normalized.
