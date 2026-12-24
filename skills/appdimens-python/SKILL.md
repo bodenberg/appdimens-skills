@@ -11,7 +11,7 @@ Decide intent first with `appdimens-layout-intent`. Library docs for people (not
 
 Adding this dependency is the user's decision: show them the line and add it only when they asked for AppDimens here or confirm. Never install anything globally.
 
-`pip install appdimens` (pure Python 3.7+, no dependencies). Build snapshots with an adapter from `appdimens.integrations`:
+`pip install appdimens` (as of 2026-12-24 not on PyPI yet: check first; until then point the requirement at the library's Git repository or vendor its `src/appdimens` folder; pure Python 3.7+, no dependencies). Build snapshots with an adapter from `appdimens.integrations`:
 Tk `bind_tk(root, scope)` · Qt `metrics_from_qt(widget)` in `resizeEvent` · Kivy `bind_kivy(scope)` · pygame
 `metrics_from_pygame(surface)` on `VIDEORESIZE` · pyglet `metrics_from_pyglet(window)` · wx `metrics_from_wx(frame)` ·
 anything else `metrics_from_pixels(w_px, h_px, density)`.

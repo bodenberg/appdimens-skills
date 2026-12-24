@@ -1,6 +1,6 @@
 # Evals
 
-Two layers of checks keep the skills honest.
+Four layers of checks keep the skills honest.
 
 ## 1. Deterministic: `npm test`
 
@@ -24,8 +24,16 @@ claude -p "<case input>" --output-format text > out.txt        # or: codex exec 
 node evals/score.mjs <case-id> out.txt [--asked yes|no]       # exit 0 only on a perfect score
 ```
 
+Wrong tokens (`must_not_match`) only count inside fenced code: explaining the old value is fine. A question counts as *asking* when no code came with it (or when the case expects one).
+
+Last run: 0.4.0, 2026-12-24, Claude Sonnet, each of the 26 cases has a full score, over three rounds: the cases that failed for a missing fact in a skill, or in the case itself, were fixed and run again. It was not one single run of the final text.
+
 Keep a results table per agent and skill version; a drop on a case after editing a skill means the edit made the model worse at that decision. Add a case whenever an agent gets something wrong in real use.
 
-## 3. Visual: `visual/`
+## 3. Real toolkits: `../device-tests/`
+
+Screens from these cases, drawn on emulators, simulators and desktop windows and measured. See [device-tests/README.md](../device-tests/README.md).
+
+## 4. Visual: `visual/`
 
 Screens built by blind agents from a Figma frame, a Claude Design prototype and an existing responsive page, compared by screenshot against their references on the base screen. See [visual/README.md](visual/README.md).

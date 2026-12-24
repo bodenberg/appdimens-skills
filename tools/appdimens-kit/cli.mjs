@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // appdimens-kit — helpers for AI agents (and humans) implementing AppDimens layouts.
 import { formatText, lintFiles } from './lib/lint.mjs';
-import { AXIS_STRATEGIES, PREFIX, compareOverride, normalize, percentOf, resolveStrategy, themeScale } from './lib/factors.mjs';
-import { detectTargets, findProject } from './lib/project.mjs';
+import { AXIS_STRATEGIES, PREFIX, STRATEGIES, compareOverride, factorFor, normalize, percentOf, resolveStrategy, themeScale } from './lib/factors.mjs';
+import { detectDesignSources, detectTargets, findProject } from './lib/project.mjs';
 import { ConfigError, loadConfig, validateIntents } from './lib/config.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { devices, findDevice, looksLikePhysicalPx, parseSize } from './lib/devices.mjs';
 import { scanBaseHints, summarizeHints } from './lib/basehints.mjs';
+import { nameFor, readTokens } from './lib/tokens.mjs';
 import { FORMULA_ID, formulaConfigs, isCustom, isValueDependent, loadStrategiesFile, projectStrategies, resolveCustom } from './lib/custom.mjs';
 
 const USAGE = `appdimens-kit
@@ -15,7 +16,8 @@ const USAGE = `appdimens-kit
   detect [dir] [--json]
       Platform targets + AppDimens library per target, and evidence of the BASE SCREEN the
       existing screens were built/previewed on (Compose @Preview devices, SwiftUI preview
-      devices, flutter_screenutil designSize, design-width constants, test viewports).
+      devices, flutter_screenutil designSize, design-width constants, test viewports, Figma /
+      Pencil frames), and the design and token files in the project.
 
   devices [--platform android|apple|web] [--json]
       Base-screen catalog (logical size in dp / pt / CSS px, density).
@@ -26,6 +28,7 @@ const USAGE = `appdimens-kit
       code was tuned with) into AppDimens base values that look the same on that screen:
         base = (value ÷ density) ÷ factor(strategy, base screen)
       <screen>    --device <id|WxH>  or  --frame <w> --height <h>
+                  (default: base screen and strategy of appdimens.config.json)
                   --runtime-height <h>  height the platform reports to the library (system bars)
                   --density <d>  the screen is in PHYSICAL px (1080×2400 at 2.625 → 411×914 dp)
                   --logical      the screen is already logical (silences the px check)
@@ -46,6 +49,18 @@ const USAGE = `appdimens-kit
       --space     literal percentages instead (spaceW / spaceH / spaceSw)
       --syntax    output syntax: kotlin|swift|dart (16.sdp, default) · web (16sdp) · rn (sdp(16));
                   defaults to the platform of appdimens.config.json found from the current folder
+
+  tokens <file> [<screen>] [--strategy <name>] [--text-strategy <name>] [--mode <name>]
+         [--rem 16] [--syntax kotlin|web|rn|xml] [--json]
+      Converts a whole design-token file into theme values for the base screen. Reads W3C design
+      tokens (DTCG), Tokens Studio / Style Dictionary JSON, Figma variables (REST response),
+      Pencil .pen variables, CSS / SCSS custom properties (Tailwind v4 @theme) and plain JSON
+      scales. Borders, shadows and pill radii stay fixed; line heights, weights, opacity and
+      breakpoints are listed as skipped, each with the reason. Strategies default to the config.
+
+  vectors [--devices <id|WxH>,…] [--json]
+      Factor of every strategy on several screens: the numbers a port of the formulas to another
+      language must reproduce (appdimens-any-platform).
 
   compare --device <phone> --tablet <id|WxH> --phone-value <v> --tablet-value <v>
           [--strategy <name>] [--axis s|h|w] [--xml]
@@ -106,11 +121,21 @@ function screenFrom(flags, flag = 'device') {
     return { width: d.width, height: d.height, name: d.name, density: d.density, device: classOf(d) };
   }
   if (flag !== 'device') return null;
+  if (!flags.frame) {
+    const config = projectConfig(process.cwd());
+    const b = config?.targets?.[0]?.baseScreen ?? config?.design?.baseScreen;
+    if (b?.unit === 'px') fail(`the base screen of appdimens.config.json is a reference resolution (${b.width}×${b.height} px).\n` +
+      'In games REFERENCE mode the design value is already the token value: sdp(48), no conversion.\n' +
+      'For dp tokens (Android, Compose HUD) pass the phone the game is tuned on: --device <id|WxH in dp>.');
+    // height = what the library reads at run time, when the contract states it
+    if (b) return { width: b.width, height: b.runtimeHeight ?? b.height, name: `${b.name ?? b.id ?? 'appdimens.config.json'} (config)`, density: b.density ?? (b.dpi ? b.dpi / 160 : undefined), fromConfig: true, device: classOf(b) };
+  }
   return { width: Number(flags.frame), height: flags.height ? Number(flags.height) : undefined, name: null };
 }
 
 /** Device class a catalog screen stands for (custom strategy rules). */
 function classOf(d) {
+  if (d.class) return d.class;
   const id = String(d.id ?? d.name ?? '');
   if (/desktop|laptop|web-1366|web-fhd/.test(id)) return 'desktop';
   return Math.min(d.width, d.height ?? d.width) >= 600 ? 'tablet' : 'phone';
@@ -144,10 +169,20 @@ function projectConfig(dir) {
   return p.config;
 }
 
+/** Without a screen flag the contract decides everything: its base screen and its strategy. */
+function contractStrategy(flags, screen) {
+  if (!screen.fromConfig || flags.xml || flags.space) return undefined;
+  const { strategy: s, formFactors = [] } = projectConfig(process.cwd());
+  // No strategy in the contract: the core skill's rule, auto as soon as the app isn't phone-only.
+  return (flags.text ? s?.text : undefined) ?? s?.layout ?? (formFactors.some((f) => f !== 'phone') ? 'auto' : undefined);
+}
+
+const syntaxOf = (p) => (/^(web|css)$/.test(p) ? 'web' : /^(rn|react-native)$/.test(p) ? 'rn' : 'dot');
+
 const [command, ...args] = process.argv.slice(2);
 const { flags, rest } = parseFlags(args);
 
-if (!command || command === 'help' || flags.help) {
+if (!command || command === 'help' || command === '--help' || flags.help) {
   process.stdout.write(USAGE);
   process.exit(0);
 }
@@ -181,7 +216,7 @@ if (command === 'devices') {
 if (command === 'normalize') {
   const screen = screenFrom(flags);
   if (flags.formula !== undefined && flags.strategy) fail('normalize: pass --formula or --strategy, not both.');
-  const strategy = flags.formula !== undefined ? `custom:${FORMULA_ID}` : resolveStrategy(flags.strategy || flags.policy || 'scaled');
+  const strategy = flags.formula !== undefined ? `custom:${FORMULA_ID}` : resolveStrategy(flags.strategy || flags.policy || contractStrategy(flags, screen) || 'scaled');
   const custom = isCustom(strategy) ? customStrategiesFor(flags) : undefined;
   if (flags.formula !== undefined && isValueDependent(custom.get(FORMULA_ID)))
     fail(`normalize --formula: "${flags.formula}" depends on the value itself, so it has no single factor to divide by.
@@ -198,11 +233,11 @@ if (command === 'normalize') {
   const fontScale = flags['font-scale'] ? Number(flags['font-scale']) : 1;
   const runtimeHeight = flags['runtime-height'] ? Number(flags['runtime-height']) : undefined;
   const values = rest.map(Number).filter((n) => !Number.isNaN(n));
-  if (!screen.width || !values.length) fail('normalize: --device <id> (or --frame <w> --height <h>) and at least one value are required.');
+  if (!screen.width || !values.length) fail('normalize: at least one value and a base screen are required: --device <id>, --frame <w> --height <h>, or design.baseScreen in appdimens.config.json.');
   if (!['s', 'h', 'w'].includes(axis)) fail('normalize: --axis must be s, h or w.');
 
   // Physical pixels must never produce a usable-looking table.
-  if (density === 1 && !flags.logical && screen.height && looksLikePhysicalPx(screen))
+  if (density === 1 && !flags.logical && !screen.fromConfig && screen.height && looksLikePhysicalPx(screen))
     fail(`normalize: ${screen.width}×${screen.height} looks like PHYSICAL PIXELS (resolution), not dp/pt.\n` +
       'Pass --density (Android 420 dpi = 2.625, 480 dpi = 3, iOS @2x = 2, @3x = 3), or --logical if it really is logical.');
 
@@ -241,7 +276,7 @@ if (command === 'normalize') {
   const unit = custom ? (flags.text ? 'csp' : 'cdp') : `${PREFIX[strategy]}${kind}${flags.aspect ? 'a' : ''}`;
   const xmlName = (b) => `@dimen/_${b < 0 ? `minus${fmt(-b)}` : fmt(b)}${kind}`;
   const platform = flags.syntax || projectConfig(process.cwd())?.targets?.[0]?.platform;
-  const syntax = /^(web|css)$/.test(platform) ? 'web' : /^(rn|react-native)$/.test(platform) ? 'rn' : 'dot';
+  const syntax = syntaxOf(platform);
   const quoted = flags.formula !== undefined ? (syntax === 'dot' ? JSON.stringify(flags.formula) : `'${String(flags.formula).replace(/'/g, "\\'")}'`) : '';
   const tok = (b) => flags.formula !== undefined
     ? (syntax === 'dot' ? `${fmt(b)}.${unit}(${quoted})` : `${unit}(${fmt(b)}, ${quoted})`)
@@ -283,6 +318,92 @@ if (command === 'normalize') {
   process.exit(0);
 }
 
+if (command === 'tokens') {
+  const file = rest[0];
+  if (!file) fail('tokens: pass a design-token file (.json, .tokens, .pen, .css, .scss).');
+  const config = projectConfig(process.cwd());
+  const screen = screenFrom(flags);
+  if (!screen.width) fail('tokens: --device <id|WxH> (or --frame <w> --height <h>) is required when appdimens.config.json has no baseScreen.');
+  const density = flags.density ? Number(flags.density) : 1;
+  if (density === 1 && !flags.logical && !screen.fromConfig && screen.height && looksLikePhysicalPx(screen)) fail(`tokens: ${screen.width}×${screen.height} looks like PHYSICAL PIXELS. Pass --density, or --logical if it really is logical.`);
+  const rem = flags.rem ? Number(flags.rem) : 16;
+  if (!(rem > 0)) fail('tokens: --rem must be a positive number (px of 1rem).');
+  let parsed;
+  try {
+    parsed = readTokens(file, { mode: flags.mode, rem });
+  } catch (e) {
+    fail(`tokens: ${file}: ${e.code === 'ENOENT' ? 'file not found' : e.message}`);
+  }
+  if (flags.mode && !parsed.modes.some((m) => m.toLowerCase() === flags.mode.toLowerCase())) fail(`tokens: no mode "${flags.mode}" in ${file}${parsed.modes.length ? ` (has: ${parsed.modes.join(', ')})` : ` (${parsed.format} has no modes)`}.`);
+  const target = flags.syntax || config?.targets?.[0]?.platform;
+  const xml = !!flags.xml || /^(xml|android-xml)$/.test(target);
+  const syntax = xml ? 'xml' : syntaxOf(target);
+  const layout = resolveStrategy(flags.strategy || (xml ? 'scaled' : config?.strategy?.layout) || 'scaled');
+  const text = resolveStrategy(flags['text-strategy'] || flags.strategy || (xml ? 'scaled' : config?.strategy?.text || config?.strategy?.layout) || 'scaled');
+  const convert = (t) => {
+    const strategy = t.kind === 'text' ? text : layout;
+    const custom = isCustom(strategy) ? customStrategiesFor(flags) : undefined;
+    const r = normalize([t.value], { frame: screen.width, height: screen.height, strategy, rounding: xml ? 1 : 0.01, density, dpi: flags.dpi ? Number(flags.dpi) : screen.density ? screen.density * 160 : undefined, xml, custom, device: flags.class || screen.device }).rows[0];
+    const kind = t.kind === 'text' ? 'ssp' : 'sdp';
+    const id = custom ? strategy.slice('custom:'.length) : null;
+    const unit = custom ? (t.kind === 'text' ? 'csp' : 'cdp') : `${PREFIX[strategy]}${kind}`;
+    const b = fmt(r.base);
+    const token = xml ? `@dimen/_${r.base < 0 ? `minus${fmt(-r.base)}` : b}${kind}`
+      : syntax === 'web' ? `${b}${unit}${id ? `-${id}` : ''}`
+      : syntax === 'rn' ? `${unit}(${b}${id ? `, ${id}` : ''})`
+      : `${b}.${unit}${id ? `(${id})` : ''}`;
+    return { base: r.base, token, resultOnFrame: r.resultOnFrame };
+  };
+  let rows;
+  try {
+    rows = parsed.tokens.map((t) => {
+      const value = t.value / density;
+      const zero = value === 0;
+      return { ...t, value, id: nameFor(t.name, syntax), ...(t.kind === 'fixed' || zero ? { kind: 'fixed', reason: t.reason ?? 'zero' } : convert(t)) };
+    });
+  } catch (e) {
+    fail(`tokens: ${e.message}`);
+  }
+  if (xml)
+    rows = rows.filter((r) => {
+      const ok = r.kind === 'fixed' || (r.base >= (r.kind === 'text' ? 1 : -300) && r.base <= 600 && Math.round(r.base) !== 0);
+      if (!ok) parsed.skipped.push({ name: r.name, reason: `${fmt(r.base)} is not an existing @dimen resource (ssp 1…600, sdp -300…600, no 0)` });
+      return ok;
+    });
+  const clashes = rows.filter((r, i) => rows.findIndex((x) => x.id === r.id) !== i).map((r) => r.id);
+  if (flags.json) {
+    out(JSON.stringify({ file, format: parsed.format, modes: parsed.modes, baseScreen: { width: screen.width / density, height: screen.height ? screen.height / density : undefined }, strategy: { layout, text }, tokens: rows, skipped: parsed.skipped, clashes }, null, 2));
+    process.exit(0);
+  }
+  out(`${file} (${parsed.format}) · base screen ${fmt(screen.width / density)}×${fmt(screen.height ? screen.height / density : undefined)} · layout ${layout} · text ${text}${parsed.modes.length > 1 ? ` · mode ${flags.mode ?? 'default'} of ${parsed.modes.join(', ')}` : ''}\n`);
+  if (!rows.length) out('no sizes found.');
+  for (const r of rows) {
+    const fixed = r.kind === 'fixed';
+    if (syntax === 'xml') out(fixed ? `<!-- ${r.id}: ${fmt(r.value)} fixed (${r.reason}) -->` : `<dimen name="${r.id}">${r.token}</dimen>  <!-- ${fmt(r.value)} on base → ${fmt(r.resultOnFrame)} -->`);
+    else if (syntax === 'web') out(fixed ? `${r.id}: ${fmt(r.value)}px;   /* ad:fixed ${r.reason} */` : `${r.id}: ${r.token};   /* ${fmt(r.value)} on base screen → ${fmt(r.resultOnFrame)} */`);
+    else out(fixed ? `${r.id} = ${fmt(r.value)}   // ad:fixed ${r.reason}` : `${r.id} = ${r.token}   // ${fmt(r.value)} on base screen → ${fmt(r.resultOnFrame)}`);
+  }
+  if (clashes.length) out(`\n⚠ same name after conversion, rename one: ${[...new Set(clashes)].join(', ')}`);
+  if (parsed.skipped.length) out(`\nSkipped\n${parsed.skipped.map((k) => `  ${k.name}: ${k.reason}`).join('\n')}`);
+  process.exit(0);
+}
+
+if (command === 'vectors') {
+  const screens = String(flags.devices ?? 'appdimens-reference,320x568,medium-phone,iphone-15,compose-foldable,medium-tablet,android-tv,web-desktop').split(',').map((q) => {
+    const d = findDevice(q.trim()) || parseSize(q.trim());
+    if (!d) fail(`unknown screen "${q}". Run "devices" for the list, or pass WxH.`);
+    const s = { width: d.width, height: d.height, dpi: (d.density ?? 1) * 160 };
+    return { ...s, factors: Object.fromEntries(STRATEGIES.map((n) => [n, factorFor(n, s)])), hdp: factorFor('scaled', s, { axis: 'h' }), wdp: factorFor('scaled', s, { axis: 'w' }), sdpa: factorFor('scaled', s, { aspect: true }), asdpa: factorFor('auto', s, { aspect: true }) };
+  });
+  if (flags.json) out(JSON.stringify(screens, null, 2));
+  else {
+    const cols = [...STRATEGIES.filter((n) => n !== 'percent'), 'hdp', 'wdp', 'sdpa', 'asdpa'];
+    out(`| screen (dpi) | ${cols.join(' | ')} |\n|---|${cols.map(() => '---:').join('|')}|`);
+    for (const s of screens) out(`| ${s.width}×${s.height} (${s.dpi}) | ${cols.map((c) => (s.factors[c] ?? s[c]).toFixed(4)).join(' | ')} |`);
+  }
+  process.exit(0);
+}
+
 if (command === 'compare') {
   const phone = screenFrom(flags);
   const tablet = screenFrom(flags, 'tablet');
@@ -312,14 +433,19 @@ if (command === 'detect') {
   const hints = scanBaseHints([dir]);
   const summary = summarizeHints(hints);
   const declared = projectConfig(dir)?.targets || [];
+  const designSources = detectDesignSources(dir);
   if (flags.json) {
-    out(JSON.stringify({ declared, targets, baseScreenHints: summary, hints }, null, 2));
+    out(JSON.stringify({ declared, targets, designSources, baseScreenHints: summary, hints }, null, 2));
     process.exit(0);
   }
   out('Targets');
   for (const t of declared) out(`  ${String(t.platform).padEnd(16)} ${String(t.library).padEnd(40)} declared in appdimens.config.json`);
   if (!targets.length && !declared.length) out('  none detected: ask the user which platform this is for.');
   for (const t of targets) out(`  ${t.platform.padEnd(16)} ${t.library.padEnd(40)} ${t.evidence}`);
+  if (designSources.length) {
+    out('\nDesign sources');
+    for (const d of designSources) out(`  ${d.source.padEnd(16)} ${d.path}  (${d.note})`);
+  }
   out('\nBase screen evidence (screens were built/previewed at)');
   if (!summary.length) out('  none found: use the config, a single unambiguous design frame, or ask.');
   const total = summary.reduce((n, g) => n + g.count, 0);

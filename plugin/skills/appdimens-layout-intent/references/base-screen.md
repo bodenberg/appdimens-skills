@@ -68,6 +68,8 @@ What each library reads at runtime (so you know which height is the base for hei
 |---|---|---|
 | **Figma** | Frame size + name + preset (`Android Compact` 412×917, `iPhone 16` 393×852, `Desktop` 1440×1024), prototype device setting | Frames drawn in **physical px** (1080×2400, 1170×2532): ask the density. A frame that is a component (not a screen) is not the base. Status bar inside the frame → check the height for `hdp`. |
 | **Claude Design** | The device frame / viewport the screens were made in: phone mock wrapper size, root `max-width`, `<meta name="viewport">`, the canvas preset, the size in the brief | CSS px = dp/pt at 1×. Responsive web screens: the mobile layout is the base, larger layouts are `adapt`. |
+| **Other design tools** (Penpot, Sketch, Pencil, Stitch, Zeplin, Framer, Webflow…) | Board, artboard, top-level frame or breakpoint; per tool in `appdimens-design-to-code` → `references/design-tools.md` | Stitch records only a device *type*; Zeplin sizes are divided by the project density; Webflow and Framer usually start from the desktop. |
+| **Design tokens** (DTCG, Tokens Studio, CSS variables) | Not in the file: the frame the tokens are used on. A "Phone / Tablet" mode belongs to its own frame | Never assume 300 because a token file has no size. |
 | **Screenshot / image** | image px ÷ export scale (@2x/@3x, 2.625…) | Ask when the scale is unknown. |
 | **Existing Android** | `@Preview(device = Devices.PHONE)` (411×891), `"id:medium_phone"` (411×914), `"spec:width=…dp,height=…dp,dpi=…"`, `@Preview(widthDp, heightDp, fontScale)` | `values-sw600dp` folders are `adapt` overrides, not the base. Tuned on a physical device not in the catalog: `adb shell wm size` and `wm density` → width_px ÷ (density ÷ 160). |
 | **Existing Apple** | `.previewDevice("iPhone 15")`, `.previewLayout(.fixed(width:height:))`, scheme simulator | Dynamic Type size used in previews (= font scale). |
@@ -101,7 +103,7 @@ Example of the one-line statement (case 2) or question (case 3):
 
 > Base screen: **Medium Phone 411 × 914 dp, 420 dpi, portrait, font scale 1** (from `@Preview(device = "id:medium_phone")` in 14 of 16 screens). `scaled` → ×1.37 for `sdp`, ×3.05 for `hdp` (`auto`: ×1.37 / ×1.96), so `16.dp` → `11.5.sdp`.
 
-Mixed evidence (14 screens previewed on 411, 2 on 360): the app still gets **one** base; report the shift for the other screens (360-previewed screens will look ≈ 12 % larger on their own preview device). Shared UI with Android and iOS frames: one canonical frame, the other only checked.
+Mixed evidence (14 screens previewed on 411, 2 on 360): the app still gets **one** base; report the shift for the other screens (a value that looked right on 360 comes out ≈ 12 % **smaller** there, because its base was computed for 411: 16 dp → 11.68 → 14 dp). Shared UI with Android and iOS frames: one canonical frame, the other only checked.
 
 Recording: `appdimens.config.json → design.baseScreen` (or `targets[].baseScreen` for targets with separate UI code), including `runtimeHeight` when it differs from the frame.
 
@@ -111,7 +113,7 @@ Recording: `appdimens.config.json → design.baseScreen` (or `targets[].baseScre
 |---|---|---|
 | `match-base` (**default**) | `base = (value ÷ density) ÷ factor(strategy, base screen)`. Theme tokens exact (exact, 0.01, named by the design value); one-off values rounded to `design.rounding` (0.5); **Android XML / SDPS .NET: integers, XML with the bucket factor** | The build must look like the design / like today **on the base screen**, and grow from there. |
 | `design-at-300` | Values are already relative to the 300 reference | Design systems defined for AppDimens (frames 300 wide). |
-| `as-is` | Same number (`16.dp` → `16.sdp`) | The team knowingly accepts everything ~20–47 % larger on phones. Say the % out loud. |
+| `as-is` | Same number (`16.dp` → `16.sdp`) | The team knowingly accepts everything ~20–47 % larger on phones. Say the % out loud, and that fewer items fit (a carousel that showed 3½ cards shows fewer). |
 
 `as-is` effect on the same screen (scaled): 360 → +20 %, 393 → +31 %, 411 → +37 %, 440 → +47 %.
 

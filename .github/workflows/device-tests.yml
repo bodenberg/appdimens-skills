@@ -1,0 +1,154 @@
+name: device-tests
+# Runs code written with the skills on real toolkits and compares the measured sizes with the kit.
+# See device-tests/README.md.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - device-tests/**
+      - tools/appdimens-kit/lib/factors.mjs
+      - scripts/verify-registries.mjs
+      - .github/workflows/device-tests.yml
+permissions:
+  contents: read
+concurrency:
+  group: device-tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  registries:
+    name: Packages the skills name
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node scripts/verify-registries.mjs > registries.log || code=$?
+          sed 's/^/::notice::/' registries.log
+          exit ${code:-0}
+  android:
+    name: Android emulator (Compose, Views, XML)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.5.0
+      - &kvm
+        name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Publish the modules that aren't on Maven Central to the local repository
+        run: |
+          publish() { # <repository> <folder> <modules…>
+            git clone -q --depth 1 "https://github.com/bodenberg/$1" "$RUNNER_TEMP/$1"
+            local dir="$RUNNER_TEMP/$1/$2"; shift 2
+            # Without this rule R8 drops @Composable from cdp/csp and the app crashes with NoSuchMethodError.
+            [ ! -f "$dir/library-custom/proguard-rules.pro" ] || printf '\n-keepattributes RuntimeInvisibleAnnotations\n' >> "$dir/library-custom/proguard-rules.pro"
+            gradle -p "$dir" "${@/%/:publishToMavenLocal}" --console=plain > publish.log 2>&1 || {
+              grep -E "^e: |error:|^> [^T]|^  +> " publish.log | head -20 | sed 's/^/::error::/'; exit 1; }
+          }
+          publish appdimens-dynamic . :library :library-custom
+          publish appdimens-games android :library :library-auto :library-fit :library-fill
+      - name: Build
+        working-directory: device-tests/android
+        run: |
+          set -o pipefail
+          { gradle :app:assembleDebugAndroidTest --console=plain && gradle -PfromSource :app:assembleDebugAndroidTest --console=plain; } 2>&1 | tee build.log || {
+            grep -E "^e: |error:|^> [^T]|^  +> " build.log | head -30 | sed 's/^/::error::/'; exit 1; }
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          # Everything from Maven Central first; then only the modules that exist in source, with the core they need.
+          script: |
+            device-tests/android/run.sh
+            device-tests/android/run.sh -PfromSource -Pandroid.testInstrumentationRunnerArguments.class=dev.appdimens.devicetests.FromSourceTest
+      - if: failure()
+        run: |
+          find device-tests/android/app/build/outputs/androidTest-results -name '*.xml' -exec grep -hA4 "<failure" {} + | head -20 | sed 's/^/::error::/'
+
+  flutter:
+    name: Flutter (host and Android emulator)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - *kvm
+      - name: Host widget tests
+        working-directory: device-tests/flutter
+        run: |
+          set -o pipefail
+          flutter create --platforms android --project-name device_tests . > /dev/null
+          rm -f test/widget_test.dart
+          flutter analyze --no-fatal-infos --no-fatal-warnings
+          flutter test | tee host.log
+          node ../check.mjs host.log
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          script: device-tests/flutter/run.sh
+      - if: failure()
+        run: |
+          grep -vE "ADRESULT|^[0-9:]+ \+[0-9]+: loading" device-tests/flutter/results.log | grep -v '^$' | tail -9 | cut -c1-300 | sed 's/^/::error::/'
+
+  compose-desktop:
+    name: Compose Desktop (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.5.0
+      - working-directory: device-tests/compose-desktop
+        run: |
+          xvfb-run -a -s "-screen 0 1600x1200x24" gradle test --console=plain > desktop.log 2>&1 || {
+            grep -E "^e: |error:|^> [^T]|^  +> |Exception|FAILED" desktop.log | head -30 | sed 's/^/::error::/'; exit 1; }
+          node ../check.mjs desktop.log
+
+  wpf:
+    name: Windows (WPF)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: device-tests/wpf
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: |
+          set -o pipefail
+          dotnet build -c Release -o out 2>&1 | tee build.log || { grep -E "error" build.log | sort -u | head -20 | sed 's/^/::error::/'; exit 1; }
+          ./out/DeviceTests.exe > wpf.log 2>&1 || { head -20 wpf.log | sed 's/^/::error::/'; exit 1; }
+          node ../check.mjs wpf.log

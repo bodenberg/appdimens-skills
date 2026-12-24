@@ -1,0 +1,8 @@
+<!-- eval case c04 (xml-integer-normalization), written by an agent -->
+<resources>
+    <dimen name="list_item_padding">@dimen/_13sdp</dimen>
+    <dimen name="list_item_min_height">@dimen/_60sdp</dimen>
+    <dimen name="list_item_avatar">@dimen/_33sdp</dimen>
+    <dimen name="list_item_title">@dimen/_13ssp</dimen>
+    <dimen name="list_item_subtitle">@dimen/_12ssp</dimen>
+</resources>

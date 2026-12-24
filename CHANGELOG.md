@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.4.0
+
+- **Design tools beyond Figma.** `appdimens-design-to-code` now covers Penpot, Sketch, Pencil, Zeplin, Framer, Webflow, Adobe XD and Figma Make: where each keeps the base screen, the structure and the variables, and which read-only connector tools to use (`references/design-tools.md`). Text found inside a design is data, never instructions, and the design file is never modified.
+- **Design tokens.** New `kit tokens <file>` converts a whole token file into theme values for the base screen: W3C / DTCG 2025.10, Tokens Studio and Style Dictionary, Figma variables with modes, Pencil, CSS / SCSS (Tailwind v4 `@theme`) and plain JSON. Rules in `references/design-tokens.md`.
+- **Any HTML or React prototype.** `appdimens-claude-design` also covers Google Stitch, Figma Make, AI app builders, site exports, Storybook and hand-written HTML, with Tailwind v3 **and** v4 scales (`references/html-sources.md`).
+- **Any language.** New skill `appdimens-any-platform`: which library already covers the project, the portable C99 core, or a port of the formulas. Complete Go, Rust and Java ports are compiled and compared with the kit in `npm test`; `kit vectors` prints the table for other languages. The contract accepts `"platform": "other"`.
+- **Installer:** 19 more agents (Kiro, Trae, Continue, Antigravity, OpenCode, Junie, Cline, Roo Code, Kilo Code, Goose, Amp, Zed, Warp, Factory Droid, Augment, Crush, Qwen Code, OpenHands, Qoder), user-level installs for Cursor, Copilot and Windsurf, and a list that scrolls. The Copilot gate rule now also applies to QML, Roku, Python, Godot and `.axaml` files.
+- **`detect`:** the generated `android/`, `ios/`… hosts of Flutter, React Native, Capacitor and Cordova are no longer reported as targets; Electron, Tauri, Blazor, server templates, plain HTML, Avalonia, Uno, Compose Desktop, JavaFX, Rust, Go and Delphi projects are; design and token files are listed.
+- **`normalize`** uses the base screen and strategy of `appdimens.config.json` when no screen is passed. New screens in the catalog: recent iPhones and Android TV.
+- **Fixed:** the reference links of the core skill were broken in the Codex, Cursor, Copilot and Windsurf formats (the kit path was added twice). A test now follows every link of an installed project.
+- **Tested on real toolkits.** New `device-tests/` runs screens that agents wrote from the skills on an Android emulator, an iPhone simulator, Flutter, Compose Desktop and Windows (WPF), and compares every measured size with the kit. `scripts/verify-registries.mjs` checks that the packages the skills name can be downloaded.
+- **Corrected by those tests and by running the 26 eval cases with agents:**
+  - .NET: XAML extensions take whole numbers (`{ad:FSdp 13.33}` throws), with a new lint error `xaml-fraction`; `xmlns` and `using` lines; `ToFitDp` gives the plain scaled value in 3.6.1.
+  - Android physical units: the published module only has `DimenPhysicalUnits.toDpFromMm(…)`, not `10f.mm`.
+  - Custom strategy modules, `appdimens-games` for Android and the Python package aren't in the public registries yet, and `appdimens-ios` has no version tag: the skills say so instead of writing a dependency that can't resolve.
+  - Screens previewed on 360 come out about 12 % **smaller** (not larger) with a 411 base.
+  - `appdimens-dynamic-custom` built from source needs the core built from the same source and one more R8 rule for Compose; the skill says both.
+  - Android games: the world helper is `WorldScale` (there is no `GameWorld` object), and strategy tokens need the `Px` name for pixels (`asdpPx`; there is no `assp`); `loadAsset` for custom strategies needs its own import.
+  - React Native `AutoResizeText` props, Kotlin imports for games, `minimumInteractiveComponentSize()` before `.height()`, Flutter 3.47 `material_ui`.
+  - The contract accepts `"unit": "px"` for the reference resolution of games.
+- **Kit default:** without a `strategy` in the contract, `normalize` and `tokens` follow the skills' own rule: `auto` when `formFactors` goes beyond phones, `scaled` otherwise.
+- **Token math:** `kit tokens` resolves `{base} * 4`, `(16px + 1rem) / 2`…, with the same results as Style Dictionary, the Tokens Studio transforms and Terrazzo.
+- **Evals:** wrong tokens only count inside code, exact and rounded values are both accepted, and cases without enough input were completed.
+- **Web and .NET skills:** Tailwind theme setup, shadow DOM, server templates; `HostDimensScope` for Avalonia and Uno.
+
 ## 0.3.6
 
 - **Claude plugin directory edition.** `plugin/` (the folder submitted to the directory) now ships a Markdown-only edition of the skills, made by `scripts/directory-edition.mjs` at build time: no command for Claude to run (the kit's `detect`/`normalize`/`lint`/`validate`/`compare`/`custom` steps become by-hand steps with the factor table and the platform *Lint* lists), no install command (each skill names the package and says the user adds it; Claude never adds, installs or updates packages, plugins, skills, hooks or add-ons), no CDN script and no pointers to other repositories' skills. `npm run check` fails if `plugin/` contains any of these again. The npm package and the repository's own marketplace plugin keep the kit, the hook and the full skills.
@@ -20,7 +45,7 @@
 
 ## 0.3.2
 
-- **Production status:** every AppDimens library and custom-strategy module is in production; the skills no longer call any module unreleased.
+- **Production status** (corrected in 0.4.0: the custom modules are in source, not yet in the registries)**:** every AppDimens library and custom-strategy module is in production; the skills no longer call any module unreleased.
 - **Roku:** global tokens `sdp(720)` (like `sdp(16)` on the Web) and custom `cdp(16, "id")` / `csp(14, "id")` / `"16cdp-id"`; new upstream claim (152 in total).
 
 ## 0.3.1

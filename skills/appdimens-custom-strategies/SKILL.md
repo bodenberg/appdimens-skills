@@ -5,7 +5,9 @@ description: Write, review or share a project's OWN AppDimens scaling strategy i
 
 # AppDimens — custom scaling strategies (every platform)
 
-A custom strategy is the project's own growth law for `cdp` (dimensions) and `csp` (text). Every platform ships the same engine: the **text language and the JSON format are identical**, and a shared 540-case fixture keeps the numbers the same on Android, KMP, Games + Unity, Apple, Flutter, React Native, Web and .NET. The modules are in production on each library's `main`; add the dependency.
+A custom strategy is the project's own growth law for `cdp` (dimensions) and `csp` (text). Every platform ships the same engine: the **text language and the JSON format are identical**, and a shared 540-case fixture keeps the numbers the same on Android, KMP, Games + Unity, Apple, Flutter, React Native, Web and .NET.
+
+**Availability:** the custom modules are in each library's source, but as of 2026-12-24 the registries don't serve them yet: Maven `appdimens-dynamic-custom`, `appdimens-kmp-custom` and `appdimens-games-custom`, pub.dev `appdimens_custom`, NuGet `AppDimens.Net.Custom`, and the `/custom` path of `webdimens` 3.2.1 and `appdimens-react-native` 3.2.0. Check the registry page or the installed package before writing the dependency. If the module isn't there, say so and offer the choice: build it from the library's source, or use the closest built-in strategy. Never write a dependency line that can't resolve. When you build the Android module (`appdimens-dynamic-custom`) from source, build the core `appdimens-dynamic` from the same source too (the published 3.2.0 core lacks a method it calls). For Compose, also add `-keepattributes RuntimeInvisibleAnnotations` to its `proguard-rules.pro`, or turn off its `isMinifyEnabled`: otherwise `16.cdp(strategy)` compiles but crashes with `NoSuchMethodError`.
 
 Base screen and intent still come first (`appdimens-layout-intent`); this skill only decides **how the strategy is written**. The platform skill (`appdimens-android`, `appdimens-dotnet`, …) owns install and setup.
 

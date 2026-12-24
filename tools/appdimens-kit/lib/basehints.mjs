@@ -112,6 +112,18 @@ const RULES = [
   },
 ];
 
+/** Screen frames of a Pencil .pen document: top-level frames that are not reusable components. */
+function penFrames(text) {
+  let doc;
+  try {
+    doc = JSON.parse(text);
+  } catch {
+    return [];
+  }
+  const tops = (Array.isArray(doc.children) ? doc.children : []).flatMap((n) => (n?.type === 'page' ? n.children ?? [] : [n]));
+  return tops.filter((n) => n?.type === 'frame' && !n.reusable && typeof n.width === 'number' && n.width >= 280).map((n) => ({ width: n.width, height: typeof n.height === 'number' ? n.height : undefined }));
+}
+
 const lineOf = (text, index) => text.slice(0, index).split('\n').length;
 
 export function scanBaseHints(paths) {
@@ -119,13 +131,14 @@ export function scanBaseHints(paths) {
   for (const file of collectFiles(paths)) {
     const ext = extname(file).toLowerCase();
     const rules = RULES.filter((r) => r.exts.includes(ext));
-    if (!rules.length) continue;
+    if (!rules.length && ext !== '.pen') continue;
     let text;
     try {
       text = readFileSync(file, 'utf8');
     } catch {
       continue;
     }
+    if (ext === '.pen') for (const size of penFrames(text)) hints.push({ file, line: 1, kind: 'pencil-frame', ...size });
     for (const r of rules) {
       r.re.lastIndex = 0;
       let m;

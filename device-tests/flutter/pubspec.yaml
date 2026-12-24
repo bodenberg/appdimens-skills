@@ -1,0 +1,24 @@
+name: device_tests
+publish_to: none
+environment:
+  sdk: ^3.6.0
+dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter:
+    sdk: flutter
+  appdimens_flutter: ^3.2.0
+  appdimens_auto: ^3.2.0
+  appdimens_density: ^3.2.0
+  appdimens_diagonal: ^3.2.0
+  appdimens_fill: ^3.2.0
+  appdimens_fit: ^3.2.0
+  appdimens_fluid: ^3.2.0
+  appdimens_interpolated: ^3.2.0
+  appdimens_logarithmic: ^3.2.0
+  appdimens_percent: ^3.2.0
+  appdimens_perimeter: ^3.2.0
+  appdimens_power: ^3.2.0
+dev_dependencies:
+  integration_test:
+    sdk: flutter

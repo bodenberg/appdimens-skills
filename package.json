@@ -1,7 +1,7 @@
 {
   "name": "appdimens-skills",
-  "version": "0.3.6",
-  "description": "Skills for AI coding agents (Claude Code, Codex, Gemini CLI, OpenClaw, Hermes, Cursor, Copilot, Windsurf) that implement layouts with AppDimens: base screen, layout intent, every AppDimens library, and a validation CLI.",
+  "version": "0.4.0",
+  "description": "Skills for AI coding agents (Claude Code, Codex, Gemini CLI, Cursor, Copilot, Windsurf, Kiro and 20 more) that implement layouts with AppDimens from any design tool, HTML prototype or token file: base screen, layout intent, every AppDimens library, and a validation CLI.",
   "keywords": [
     "appdimens",
     "agent-skills",
@@ -19,6 +19,11 @@
     "ssp",
     "figma",
     "design-to-code",
+    "design-tokens",
+    "penpot",
+    "sketch",
+    "tailwindcss",
+    "html",
     "qt",
     "gtk",
     "lvgl",

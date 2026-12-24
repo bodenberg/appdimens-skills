@@ -1,10 +1,11 @@
 # Custom strategies — per-platform details
 
-Install, imports, default / scope, debug output and error types of every custom module. Every module is in production on each library's `main`.
+Install, imports, default / scope, debug output and error types of every custom module. Every module is in its library's source; check that your registry serves it first (SKILL.md → *Availability*).
 
 ## Android — `appdimens-dynamic-custom` (Compose, Views, Java)
 
 ```kotlin
+// Only once Maven serves it (see Availability in SKILL.md)
 implementation("io.github.bodenberg:appdimens-dynamic-custom")
 import com.appdimens.dynamic.custom.*            // CustomScaleStrategy, scalingFormula, scalingStrategy, ScalingStrategies, CustomPresets
 import com.appdimens.dynamic.compose.custom.*    // 16.cdp(s): Dp · 14.csp(s): TextUnit · cdpPx / cspPx · ProvideScalingStrategy
@@ -20,6 +21,7 @@ import com.appdimens.dynamic.code.custom.*       // 16.cdp(context, s): px · cd
 ## KMP — `appdimens-kmp-custom`
 
 ```kotlin
+// Only once Maven serves it (see Availability in SKILL.md)
 implementation("io.github.bodenberg:appdimens-kmp-custom")      // commonMain
 import com.appdimens.kmp.custom.*            // strategies
 import com.appdimens.kmp.compose.custom.*    // 16.cdp(s): Dp · 14.csp(s): TextUnit · ProvideScalingStrategy
@@ -48,7 +50,7 @@ float px = 64f.Cdp(hud);                      // CustomKernels.Cdp(64f, hud); Cd
 ScalingStrategies.LoadJson(json); var brand = ScalingStrategies.Require("brand");
 ```
 
-- `CustomPresets.GAME_HUD` / `CustomPresets.GameHud` is the usual parent. HUD only: world and gameplay sizes stay on `GameWorld` / fit / fill.
+- `CustomPresets.GAME_HUD` / `CustomPresets.GameHud` is the usual parent. HUD only: world and gameplay sizes stay on `WorldScale` / fit / fill.
 - Debug: `strategy.explain()` (Kotlin code), `explainCurrent()` (Compose), `CustomKernels.Explain(s)` (C#).
 - Errors: Kotlin `IllegalArgumentException`; C# `ArgumentException` / `KeyNotFoundException` / `InvalidOperationException` (same engine as .NET).
 - Docs: `appdimens-games/DOCUMENTATION/strategies/custom/`.
@@ -56,7 +58,7 @@ ScalingStrategies.LoadJson(json); var brand = ScalingStrategies.Require("brand")
 ## .NET — `AppDimens.Net.Custom` (MAUI, WPF, WinForms, WinUI, any host)
 
 ```csharp
-// dotnet add package AppDimens.Net.Custom   (included in AppDimens.Net.Sdk)
+// package: AppDimens.Net.Custom
 using AppDimens.Net.Custom;
 public static readonly ScalingStrategy Product = CustomScaleStrategy.Create(s => s.Clamp(s.Width / 360f, 0.85f, 1.8f));
 float pad = 16.Cdp(Product);                 // dp · CdpPx px · Csp sp units · CspDp / CspPx final size

@@ -1,0 +1,32 @@
+<Window x:Class="DeviceTests.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ad="clr-namespace:AppDimens.Net.Wpf;assembly=AppDimens.Net.Wpf"
+        Title="Settings">
+    <!-- Eval case c07 (dotnet-family), written by an agent; x:Name added, base values rounded (XAML takes whole numbers). -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Border x:Name="Card" Padding="{ad:FSdp 20}">
+            <Grid x:Name="Body" MaxWidth="720"> <!-- ad:fixed max-content-width -->
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="{ad:FSdp 13}" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0">
+                    <Label x:Name="NameLabel" Content="_Display name" Padding="0"
+                           Target="{Binding ElementName=NameBox}"
+                           FontSize="{ad:FSdp 12}" />
+                    <TextBox x:Name="NameBox" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="2">
+                    <Label Content="_Language" Padding="0"
+                           Target="{Binding ElementName=LanguageBox}"
+                           FontSize="{ad:FSdp 12}" />
+                    <ComboBox x:Name="LanguageBox" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </ScrollViewer>
+</Window>

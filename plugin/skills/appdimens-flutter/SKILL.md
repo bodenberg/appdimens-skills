@@ -17,6 +17,8 @@ Satellites: `appdimens_auto`, `appdimens_fluid`, `appdimens_percent`, `appdimens
 
 ## Setup
 
+Flutter 3.47+ deprecates `package:flutter/material.dart` in favor of `package:material_ui/material_ui.dart`: use whichever the project already imports.
+
 Wrap once: `runApp(AppDimensApp(child: MaterialApp(...)))`, or `AppDimensScopeBinder` inside `MaterialApp.builder`. Without a provider the getters resolve against the 300×533 baseline (`16.sdp == 16`): good for tests, wrong at runtime. Code that runs before the first frame or in isolates uses the explicit-context API (`16.sdpOf(context)`).
 
 ## Imports and tokens
@@ -27,7 +29,7 @@ Wrap once: `runApp(AppDimensApp(child: MaterialApp(...)))`, or `AppDimensScopeBi
 | adaptive | `package:appdimens_auto/appdimens_auto.dart` | `16.asdp` `16.assp` |
 | bounded | `package:appdimens_fluid/appdimens_fluid.dart` | `16.fsdp` `16.fssp` |
 | fraction | `package:appdimens_percent/appdimens_percent.dart` | `50.spaceW` `50.psdp` |
-| fit-text | `package:appdimens_resize/appdimens_resize.dart` | `AutoResizeText`, `AutoResizeSquare` |
+| fit-text | `package:appdimens_resize/appdimens_resize.dart` | `AutoResizeText(title, minSp: 12, maxSp: 28, maxLines: 2)`, `AutoResizeSquare` |
 
 ## Intent → widgets
 

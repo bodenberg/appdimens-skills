@@ -80,6 +80,7 @@ test('web css and markup', () => {
 
 test('dotnet', () => {
   assert.deepEqual(rulesAt(fx('dotnet', 'MainPage.xaml')), ['1:raw-unit:warning', '2:raw-unit:warning']);
+  assert.deepEqual(rulesAt(fx('dotnet', 'Fractions.xaml')), ['2:xaml-fraction:error', '3:xaml-fraction:error', '4:xaml-fraction:error']);
   assert.deepEqual(rulesAt(fx('dotnet', 'Mixed.cs')), ['1:dotnet-family-mix:error']);
 });
 

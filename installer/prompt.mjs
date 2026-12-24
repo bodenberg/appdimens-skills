@@ -47,12 +47,17 @@ export function multiselect(title, items) {
   return withKeys(
     (final) => {
       if (final) return `${c.green('✔')} ${c.bold(title)} ${c.dim(state.filter((s) => s.checked).map((s) => s.short ?? s.label).join(', ') || 'none')}`;
-      const rows = state.map((s, i) => {
+      // Long lists scroll: redrawing more lines than the terminal has would leave garbage behind.
+      const size = Math.max(5, (process.stdout.rows || 24) - 4);
+      const from = Math.max(0, Math.min(cursor - Math.floor(size / 2), state.length - size));
+      const rows = state.slice(from, from + size).map((s, n) => {
+        const i = from + n;
         const box = s.locked ? c.dim('■') : s.checked ? c.green('◼') : '◻';
         const label = i === cursor ? c.cyan(s.label) : s.label;
         return `${i === cursor ? c.cyan('›') : ' '} ${box} ${label}${s.hint ? ' ' + c.dim(s.hint) : ''}`;
       });
-      return `${c.bold('?')} ${c.bold(title)} ${c.dim('(↑/↓ move · space toggle · a all · enter confirm)')}\n${rows.join('\n')}`;
+      const more = state.length > size ? ` ${from + 1}–${Math.min(from + size, state.length)} of ${state.length}` : '';
+      return `${c.bold('?')} ${c.bold(title)} ${c.dim(`(↑/↓ move · space toggle · a all · enter confirm)${more}`)}\n${rows.join('\n')}`;
     },
     (press) => {
       if (press.name === 'up') cursor = (cursor - 1 + state.length) % state.length;

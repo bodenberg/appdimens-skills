@@ -60,8 +60,17 @@ Três templates (frame Figma 412×917, protótipo Claude Design 390×844, págin
   - regra única para overrides de containers de tablet;
   - quando valores repetidos viram tokens de tema.
 
+## Revisão 0.4.0 — outras ferramentas, linguagens e agentes
+
+- **Fontes conferidas:** as ferramentas de design, os formatos de token, as escalas do Tailwind e as pastas de skills de cada agente foram verificados na documentação oficial. O exemplo de Tailwind v4 com `webdimens` foi compilado e medido no Chromium: `p-4` dá 16px em 390 × 844.
+- **Ports:** Go, Rust e Java são compilados e comparados com a CLI em todas as estratégias, eixos e sufixo `a`, em 6 telas.
+- **Erros antigos corrigidos:** links de referência quebrados na skill central (formatos Codex, Cursor, Copilot e Windsurf); hosts `android/` e `ios/` gerados por Flutter, React Native e Capacitor apareciam como plataformas do projeto.
+- **Avaliações com agentes:** os 26 casos foram executados por agentes que receberam só as skills. 1ª rodada: os erros vieram de textos incompletos, entradas insuficientes e verificações rígidas demais. Depois das correções, os casos afetados foram refeitos (3 rodadas no total) e cada um dos 26 passa no `evals/score.mjs`; não houve uma rodada única com o texto final.
+- **Servidores oficiais ao vivo:** Penpot 2.18 completo (criar, ler, exportar e converter tokens); lista real de ferramentas do Zeplin e do Webflow; Figma, Framer e Webflow conferidos no registro oficial de conectores. O conversor de tokens dá os mesmos números que Style Dictionary, Tokens Studio e Terrazzo.
+- **Instrumentação:** ver `device-tests/README.md`. Achou três defeitos nas bibliotecas publicadas: `appdimens-dynamic-units` 3.2.0 saiu sem a parte Compose (a regra do R8 protege o pacote `compose.units`, mas o objeto está em `compose`); as extensões XAML do .NET só aceitam inteiros; `ToFitDp` do .NET devolve o valor de `scaled`. E um quarto antes da publicação: `appdimens-dynamic-custom` compilado do código perde o `@Composable` no R8 e quebra com `NoSuchMethodError` (corrige com `-keepattributes RuntimeInvisibleAnnotations`) e chama `DimenCache.buildCustomKey`, que não existe no núcleo 3.2.0 publicado: precisa sair junto com uma versão nova do núcleo.
+- **Não testado:** Figma, Framer, Webflow, Zeplin, Stitch e Pencil com um arquivo real (exigem conta), Sketch (exige Mac), Unity, Unreal, Godot, Roku, LVGL e aparelhos físicos.
+
 ## O que ainda não foi feito
 
-- Rodar os 18 casos de `evals/` com Claude Code, Codex e Cursor e registrar a pontuação. O script `evals/score.mjs` está pronto.
-- Teste visual em Compose/SwiftUI/Flutter reais (só a web pôde ser renderizada no container).
+- Repetir os 26 casos de `evals/` com Codex e Cursor (até aqui, só Claude).
 - Confirmar em aparelho real a altura que o Android reporta conforme o targetSdk. Por isso o kit pede `--runtime-height` em vez de assumir um valor.

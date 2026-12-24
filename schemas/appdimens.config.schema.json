@@ -41,8 +41,10 @@
               "lvgl",
               "roku",
               "python",
-              "games"
-            ]
+              "games",
+              "other"
+            ],
+            "description": "other: a stack without an AppDimens library (see the appdimens-any-platform skill)."
           },
           "library": {
             "enum": [
@@ -62,8 +64,10 @@
               "appdimens-lvgl",
               "appdimens-roku",
               "appdimens-py",
-              "appdimens-games"
-            ]
+              "appdimens-games",
+              "port"
+            ],
+            "description": "port: the AppDimens formulas ported to the project's language (platform other only)."
           },
           "version": {
             "type": "string",
@@ -226,9 +230,19 @@
         "source": {
           "enum": [
             "figma",
+            "figma-make",
             "claude-design",
             "sketch",
             "penpot",
+            "pencil",
+            "stitch",
+            "framer",
+            "webflow",
+            "zeplin",
+            "adobe-xd",
+            "html",
+            "ai-builder",
+            "tokens",
             "screenshot",
             "spec",
             "other"
@@ -369,9 +383,11 @@
           "enum": [
             "dp",
             "pt",
-            "css-px"
+            "css-px",
+            "px"
           ],
-          "default": "dp"
+          "default": "dp",
+          "description": "Logical unit of width and height. px is only for games: the reference resolution (1920×1080) of REFERENCE mode, where tokens take the design value as it is."
         },
         "density": {
           "type": "number",

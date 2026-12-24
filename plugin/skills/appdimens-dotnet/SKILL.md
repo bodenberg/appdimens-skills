@@ -1,6 +1,6 @@
 ---
 name: appdimens-dotnet
-description: Implement layout intent in .NET UI with appdimens-net-binding — .NET MAUI ({sdp:16}, {ssp:14}, 16.Sdp()), WPF, Windows Forms, WinUI 3 and .NET for Android — choosing between the SDPS family (Bodenberg.AppDimens.Maui.Sdps / .Sdps.Wpf / .WinForms / .WinUI, Android SDP parity) and the AppDimens.Net family (C# port of appdimens-kmp with strategies ASdp, FSdp, SpaceWDp). Use when writing or editing XAML/C# UI in an AppDimens .NET project or installing these packages.
+description: Implement layout intent in .NET UI with appdimens-net-binding — .NET MAUI ({sdp:16}, {ssp:14}, 16.Sdp()), WPF, Windows Forms, WinUI 3, .NET for Android, and Avalonia, Uno or any other host through HostDimensScope — choosing between the SDPS family (Bodenberg.AppDimens.Maui.Sdps / .Sdps.Wpf / .WinForms / .WinUI, Android SDP parity) and the AppDimens.Net family (C# port of appdimens-kmp with strategies ASdp, FSdp, SpaceWDp). Use when writing or editing XAML/C# UI in an AppDimens .NET project or installing these packages.
 ---
 
 # .NET — `appdimens-net-binding` 3.6.1
@@ -16,7 +16,7 @@ Decide intent first with `appdimens-layout-intent`.
 | .NET for Android with XML `@dimen/_16sdp` | Android bindings | `Bodenberg.AppDimens.Sdps` (sizes), `Bodenberg.AppDimens.Ssps` (text) |
 | .NET for Android, code only, every strategy | Android binding | `Bodenberg.AppDimens.Dynamic` (`DimenSdp.Sdp(this, 16)` → px) |
 
-Desktop windows are large and resizable, so with `formFactors` containing `desktop`, prefer **AppDimens.Net** with `ASdp` (layout) or `FSdp` (bounded).
+Desktop windows are large and resizable, so with `formFactors` containing `desktop`, prefer **AppDimens.Net** with `ASdp` (layout, from C# only: it has no XAML extension) or `FSdp` (bounded, XAML and C#).
 
 ## 2. Setup (required; without it metrics are zero or calls throw)
 
@@ -26,7 +26,10 @@ Desktop windows are large and resizable, so with `formFactors` containing `deskt
 | WPF | `AppDimensWpf.Initialize(this)` **before** `InitializeComponent()` | same call, `AppDimens.Net.Wpf` |
 | WinForms | `AppDimensWinForms.Initialize(this)` **after** `InitializeComponent()`; sizing inside `AppDimensWinForms.Apply(this, () => …)`; `AutoScaleMode = None` | same |
 | WinUI 3 | `AppDimensWinUI.Initialize(window)` in `OnLaunched` before `Activate()` | same |
-| other / tests | — | `AppDimensHost.Activate(new HostDimensScope { … })` / `FakeAppDimensContext` |
+| Avalonia, Uno, console, game loop, other | — | `var scope = AppDimensHost.Activate(new HostDimensScope());` then `scope.Update(widthDp, heightDp, density)` on start and on every resize or DPI change; set sizes in C# and re-apply them after `Update` |
+| tests | — | `FakeAppDimensContext` |
+
+**Blazor** (Server, WebAssembly, Hybrid) draws HTML: use `appdimens-web`, not these packages.
 
 ## 3. Tokens
 
@@ -36,11 +39,24 @@ Desktop windows are large and resizable, so with `formFactors` containing `deskt
 | adaptive | — | — | `16.ASdp()` (dp-only; text stays `Ssp`) | C# only |
 | bounded | — | — | `24.FSdp()` | `{ad:Fsdp 24}` (MAUI) / `{ad:FSdp 24}` (WPF) |
 | fraction | — | — | `50.SpaceWDp(ctx)` | `{ad:SpaceW 50}` (WPF) |
+| fit (never overflow) | — | — | `24 * Math.Min(sw / 300.0, longSide / 533.0)` from `ctx.Configuration`: in 3.6.1 `ToFitDp` gives the plain scaled value | — |
 | px (WinForms, canvas) | — | `120.SdpPx()`, `14.SspPt()` | `DimenPx.ToPx(120.Sdp())`, `DimenPx.ToPt(14.Ssp())` | — |
 
-Every XAML prefix needs its `xmlns` (put them in one merged `AppDimensImports.xaml`). MAUI XAML is evaluated at page build: for live updates on resize, set values in C# inside `RegisterConfigurationListener(...)` on the main thread. WPF markup is live.
+Every XAML prefix needs its `xmlns` on the root element:
 
-**Precision:** SDPS markup and `R.Sdp(int)` take integers only (round to whole numbers); AppDimens.Net (`16.Sdp()` on `double`) accepts exact theme values.
+| UI | `xmlns` |
+|---|---|
+| MAUI, SDPS | `xmlns:sdp="clr-namespace:AppDimens.Maui.Markup;assembly=AppDimens.Maui.Markup"`; the same value for each prefix used (`ssp`, `hdp`, `scaled`…) |
+| MAUI, AppDimens.Net | `xmlns:ad="clr-namespace:AppDimens.Net.Maui.Xaml;assembly=AppDimens.Net.Maui"` |
+| WPF | `xmlns:ad="clr-namespace:AppDimens.Net.Wpf;assembly=AppDimens.Net.Wpf"` · `xmlns:sdps="clr-namespace:AppDimens.Sdps.Wpf;assembly=AppDimens.Sdps.Wpf"` |
+| WinUI | `xmlns:ad="using:AppDimens.Net.WinUI"` · `xmlns:sdps="using:AppDimens.Sdps.WinUI"` |
+
+In WPF one token also fills a `Thickness`, `CornerRadius` or `GridLength`: `Padding="{ad:FSdp 20}"`. There is no bounded text token: bounded text is `{ad:FSdp 18}` on `FontSize` (it ignores the user's text scale), otherwise `{ad:Ssp 14}`.
+ MAUI XAML is evaluated at page build: for live updates on resize, set values in C# inside `RegisterConfigurationListener(...)` on the main thread. WPF markup is live.
+
+C# tokens live in one namespace per strategy: `using AppDimens.Net.Code.Scaled;` `.Auto;` `.Fluid;` `.Percent;` `.Power;`… (`ctx` = `AppDimensWpf.Scope`, the scope of your host).
+
+**Precision:** SDPS markup and `R.Sdp(int)` take integers only (round to whole numbers); in AppDimens.Net **every XAML extension takes a whole number too** (`{ad:FSdp 13.33}` throws in WPF and WinUI, and MAUI drops the decimals), and so do the C# tokens except `11.68.Sdp()`. Round the base values for all of them. For an exact value in C#: `11.68.ToAutoDp(ctx)`, `11.68.ToFluidDp(ctx)`, `ToDynamicScaledDp`.
 
 ## Intent → XAML
 
@@ -72,7 +88,7 @@ var dp = 16f.Cdp(product);
 Scope: `Base` (formula only) `Sw Width Height ShortSide LongSide Diagonal Perimeter AspectRatio Ratio Density FontScale Device`, flags `Phone Tablet Desktop Tv Watch Car Vr Landscape Portrait MultiWindow`, math `Pow Sqrt Ln Log10 Exp Abs Round Min Max Clamp Lerp Smoothstep`. Inline text: `16f.Cdp("base * (sw / 360)")`. For JSON or remote config, the same formula as text: `{"id": "hud", "formula": "base * pow(sw / 360, 0.8)"}` (shaped `base * (…)` it costs one multiply). Check the numbers by hand on the base screen and the largest target screen.
 
 ```csharp
-// dotnet add package AppDimens.Net.Custom   (included in AppDimens.Net.Sdk)
+// package: AppDimens.Net.Custom (see Availability in appdimens-custom-strategies)
 using AppDimens.Net.Custom;
 
 ScalingStrategies.LoadJson(File.ReadAllText("appdimens-strategies.json"));   // once

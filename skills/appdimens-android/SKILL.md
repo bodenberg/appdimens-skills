@@ -37,7 +37,7 @@ The library declares Compose as `compileOnly`: the app's own Compose BOM is the 
 | bounded | `com.appdimens.dynamic.compose.fluid.*` | `16.fsdp` `16.fssp` | `16.fssp(ctx)` |
 | fraction | `com.appdimens.dynamic.compose.percent.*` | `50.spaceW` `40.spaceH` `psdp` | `50.spaceW(ctx)` |
 | fit / fill / damped | `compose.fit` / `compose.fill` / `compose.logarithmic` / `compose.power` | `ftsdp` `flsdp` `logsdp` `pwsdp` | same names with `(ctx)` |
-| physical | `com.appdimens.dynamic.compose.mm` / `.cm` / `.inch` (module `-units`) | `10f.mm.dp` (`.mm` returns a dp-equivalent `Float`; add `.dp`) | `DimenPhysicalUnits` |
+| physical | `com.appdimens.dynamic.code.units.DimenPhysicalUnits` (module `-units`) | `DimenPhysicalUnits.toDpFromMm(85.6f, LocalResources.current).dp`; also `toDpFromCm`, `toDpFromInch`. The `10f.mm` form exists in the source but not in the published 3.2.0 artifact | `toPxFromMm(85.6f, resources)` |
 | fit-text | `com.appdimens.dynamic.compose.resize.autoResizeTextSp` | inside `BoxWithConstraints` | `code.resize.DimenResize` |
 
 Strategies do not cross-import. Never mix `compose.auto` and `compose.fluid` tokens in one component without a reason.
@@ -59,7 +59,7 @@ Strategies do not cross-import. Never mix `compose.auto` and `compose.fluid` tok
 | `sizing: clamp` | `Modifier.widthIn(min = 280.dp, max = 600.dp)` `// ad:fixed clamp` |
 | `overflow: truncate` | `Text(maxLines = 2, overflow = TextOverflow.Ellipsis)` |
 | `divider` | `HorizontalDivider(thickness = 1.dp)` `// ad:fixed hairline` |
-| touch target | visual size as a token (`Modifier.size(35.asdp)` for 48 on a 411 base) + hit area `Modifier.minimumInteractiveComponentSize()` (Material components already do it) — never clamp the visual |
+| touch target | visual size as a token (`Modifier.size(35.asdp)` for 48 on a 411 base) + hit area `Modifier.minimumInteractiveComponentSize()` **before** `.height()` / `.size()` in the chain (Material components do it by themselves only while you don't set a smaller height) — never clamp the visual |
 | `adapt` (value at breakpoint) | `16.sdpQualifier(24, DpQualifier.SMALL_WIDTH, 600)` or `16.scaledDp().screen(DpQualifier.SMALL_WIDTH, 600, 24).sdp` |
 | `adapt` (structure at breakpoint) | `currentWindowAdaptiveInfo().windowSizeClass` or `LocalConfiguration.current.smallestScreenWidthDp >= 600` → different composable |
 
@@ -87,9 +87,11 @@ Modifier.padding(16.cdp(Product)); Text(fontSize = 18.csp(Hud))
 Scope: `base` (formula only) `sw width height shortSide longSide diagonal perimeter aspectRatio ratio density fontScale device screen`, Booleans `phone tablet desktop tv watch car vr landscape portrait multiWindow`, `pow sqrt ln log10 exp abs round min max clamp lerp smoothstep`. Declare strategies once as top-level `val`s, not inside composables.
 
 ```kotlin
+// Not on Maven Central on 2026-12-24: check the registry first; until it is there, build the module from source
 implementation("io.github.bodenberg:appdimens-dynamic-custom")
 import com.appdimens.dynamic.custom.*            // ScalingStrategies, scalingStrategy { }, CustomPresets
 import com.appdimens.dynamic.compose.custom.*    // cdp / csp / ProvideScalingStrategy
+import com.appdimens.dynamic.code.custom.loadAsset   // the asset loader is an extension
 
 ScalingStrategies.loadAsset(context, "appdimens-strategies.json")   // once (Application)
 val Brand = ScalingStrategies.getOrThrow("brand")

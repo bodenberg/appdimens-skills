@@ -13,7 +13,7 @@ The user adds this dependency to their project; Claude never adds or installs it
 
 ```swift
 // Package.swift
-.package(url: "https://github.com/bodenberg/appdimens-ios", from: "3.2.0"),
+.package(url: "https://github.com/bodenberg/appdimens-ios", branch: "main"),   // from: "3.2.0" only once the repository has that tag
 // target:
 .product(name: "AppDimensDynamic", package: "appdimens-ios")   // core + Strategies + Auto + Resize + Units + Metal
 // other strategies are separate products: AppDimensFluid, AppDimensPercent, AppDimensPower,

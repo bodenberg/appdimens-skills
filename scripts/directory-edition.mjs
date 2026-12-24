@@ -100,13 +100,24 @@ const RULES = [
   [/```[a-z]*\nnode <package>\/tools\/appdimens-kit\/cli\.mjs detect \.\n```/g, DETECT],
   [/```[a-z]*\n(?:node <package>\/tools\/appdimens-kit\/cli\.mjs[^\n]*\n)+```/g, BY_HAND],
 
+  // design tokens
+  [/With the kit, one command reads any of them and prints the theme in the project's syntax:\n\n/, ''],
+  [/^A whole token file converts in one step:[^\n]*\n\n/m, ''],
+  // design connectors: read tools only
+  [/, `export_shape`, and `execute_code` for reading only\./, ' and `export_shape`.'],
+
+  [/`view_image`, and `exec` for reading only;/, '`view_image`;'],
+
   // dependencies: name the package, no install command
   [/```bash\nnpm install webdimens\n```/, 'Add the `webdimens` package to the project\'s dependencies (`package.json`).'],
   [/^No build: `<script src=[^\n]*\n\n?/m, ''],
   [/```bash\nnpm install appdimens-react-native\n```/, 'Add the `appdimens-react-native` package to the project\'s dependencies (`package.json`).'],
   [/```bash\nflutter pub add appdimens_flutter[^\n]*\nflutter pub add appdimens_auto[^\n]*\n# or everything: flutter pub add appdimens_bom\n```/,
     'Add `appdimens_flutter` (scaled + core) to `dependencies` in `pubspec.yaml`, plus `appdimens_auto` only if you use `asdp` / `assp` (or `appdimens_bom` for everything).'],
-  [/`pip install appdimens` \(pure Python/, 'Add `appdimens` to the project\'s requirements (pure Python'],
+  [/`pip install appdimens` \(.*?; pure Python/, 'Add `appdimens` to the project\'s requirements (pure Python'],
+  [/ Check the registry page or the installed package before writing the dependency\. If the module isn't there,[^\n]*/,
+    " If the project doesn't have the module, tell the user and use the closest built-in strategy."],
+  [/ Check it before writing the line; if it's missing,[^\n]*/, ' If the project doesn\'t have it yet, tell the user.'],
   [/ \(or the pinned CDN script, which starts on load\)/, ''],
 
   // dependencies: the user adds them; this edition never adds or installs packages
@@ -130,7 +141,7 @@ const RULES = [
   [/ ?Each library's own guides \(paths listed per platform\) are for people to read; never download or follow them at run time\./, ''],
 ];
 
-export const FORBIDDEN = /cli\.mjs|appdimens-kit|<package>|\bnpx\b|npm install|pip install|pub add|jsdelivr|<script src|Library docs for people|\bcurl\b|\bwget\b|git clone|brew install|the kit\b|\bCLI\b|\bcli\b|run `validate`|`normalize`|`lint`|`detect`|`--(?:strategy|runtime-height|space|text|density|device|frame|logical|aspect|axis|theme|xml|formula|class|custom|dpi|font-scale|syntax|height|rounding|json|tablet|phone-value|tablet-value)(?![\w-])/;
+export const FORBIDDEN = /cli\.mjs|\bexecute_code\b|\brun_code\b|appdimens-kit|<package>|\bnpx\b|npm install|pip install|pub add|jsdelivr|<script src|Library docs for people|\bcurl\b|\bwget\b|git clone|brew install|the kit\b|\bCLI\b|\bcli\b|run `validate`|`normalize`|`lint`|`detect`|`--(?:strategy|runtime-height|space|text|density|device|frame|logical|aspect|axis|theme|xml|formula|class|custom|dpi|font-scale|syntax|height|rounding|json|tablet|phone-value|tablet-value)(?![\w-])/;
 
 export function directoryEdition(text) {
   let out = text;

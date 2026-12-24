@@ -45,6 +45,13 @@ test('project install for every agent, idempotent, then clean uninstall', () => 
   assert.equal(validated.status, 0, validated.stdout + validated.stderr);
   const skill = readFileSync(join(app, '.claude/skills/appdimens-layout-intent/SKILL.md'), 'utf8');
   assert.ok(!skill.includes('<package>') && skill.includes('.appdimens/tools/appdimens-kit/cli.mjs'));
+  // every link and kit path in the single-file formats resolves from the project root
+  const rules = ['.cursor/rules', '.github/instructions', '.windsurf/rules'].flatMap((d) => readdirSync(join(app, d)).map((f) => join(d, f)));
+  for (const f of ['AGENTS.md', ...rules]) {
+    const text = readFileSync(join(app, f), 'utf8');
+    for (const [, link] of text.matchAll(/\]\((?!https?:|#)([^)\s]+)\)/g)) assert.ok(existsSync(join(app, link)), `${f}: broken link ${link}`);
+    for (const [path] of text.matchAll(/\.appdimens\/skills\/[\w./-]+\.md/g)) assert.ok(existsSync(join(app, path)), `${f}: missing ${path}`);
+  }
   assert.equal(run(app, home, 'uninstall').status, 0);
   assert.deepEqual(readdirSync(app).sort(), ['AGENTS.md', 'appdimens.config.json', 'package.json']);
   assert.equal(readFileSync(join(app, 'AGENTS.md'), 'utf8'), '# Team rules\n');
@@ -60,6 +67,28 @@ test('global install keeps user settings and uninstalls cleanly', () => {
   assert.equal(run(app, home, 'uninstall', '--global').status, 0);
   assert.deepEqual(JSON.parse(readFileSync(join(home, '.claude', 'settings.json'), 'utf8')), { theme: 'dark' });
   assert.ok(!existsSync(join(home, '.appdimens')));
+});
+
+test('every agent: a user install writes skills to its own folder and uninstalls them', () => {
+  const { app, home } = sandbox();
+  assert.equal(run(app, home, 'install', '--global', '--agents', 'all', '--skills', 'web', '--yes').status, 0);
+  for (const p of ['.claude/skills', '.agents/skills', '.copilot/skills', '.codeium/windsurf/skills', '.kiro/skills', '.trae/skills', '.continue/skills', '.gemini/config/skills'])
+    assert.ok(existsSync(join(home, p, 'appdimens-web', 'SKILL.md')), p);
+  assert.equal(run(app, home, 'uninstall', '--global').status, 0);
+  for (const p of ['.agents/skills', '.copilot/skills', '.codeium/windsurf/skills', '.kiro/skills']) assert.ok(!existsSync(join(home, p, 'appdimens-web')), p);
+});
+
+test('agents with their own project folder, and a project with no AppDimens library', () => {
+  const { app, home } = sandbox();
+  writeFileSync(join(app, 'package.json'), '{}');
+  writeFileSync(join(app, 'go.mod'), 'module x\nrequire fyne.io/fyne/v2 v2.5.0\n');
+  assert.equal(run(app, home, 'install', '--agents', 'kiro,zed', '--skills', 'detected', '--yes').status, 0);
+  assert.ok(existsSync(join(app, '.kiro/skills/appdimens-any-platform/SKILL.md')));
+  assert.ok(existsSync(join(app, '.agents/skills/appdimens-any-platform/references/ports.md')));
+  const config = JSON.parse(readFileSync(join(app, 'appdimens.config.json'), 'utf8'));
+  assert.deepEqual(config.targets.map((t) => [t.platform, t.library]), [['other', 'port']]);
+  const validated = spawnSync(process.execPath, [join(app, '.appdimens/tools/appdimens-kit/cli.mjs'), 'validate'], { cwd: app, encoding: 'utf8' });
+  assert.equal(validated.status, 0, validated.stdout + validated.stderr);
 });
 
 test('kit passthrough and unknown ids', () => {
