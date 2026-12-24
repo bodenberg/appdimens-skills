@@ -16,7 +16,7 @@
   - Android physical units: the published module only has `DimenPhysicalUnits.toDpFromMm(…)`, not `10f.mm`.
   - Custom strategy modules, `appdimens-games` for Android and the Python package aren't in the public registries yet, and `appdimens-ios` has no version tag: the skills say so instead of writing a dependency that can't resolve.
   - Screens previewed on 360 come out about 12 % **smaller** (not larger) with a 411 base.
-  - `appdimens-dynamic-custom` built from source needs one more R8 rule for Compose; the skill gives it.
+  - `appdimens-dynamic-custom` built from source needs the core built from the same source and one more R8 rule for Compose; the skill says both.
   - Android games: the world helper is `WorldScale` (there is no `GameWorld` object); `loadAsset` for custom strategies needs its own import.
   - React Native `AutoResizeText` props, Kotlin imports for games, `minimumInteractiveComponentSize()` before `.height()`, Flutter 3.47 `material_ui`.
   - The contract accepts `"unit": "px"` for the reference resolution of games.
