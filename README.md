@@ -9,7 +9,7 @@ Before writing any size, the agent identifies **the base screen the values were 
 
 **From any source:** Figma, Penpot, Sketch, Pencil, Google Stitch, Zeplin, Framer, Webflow, Claude Design, any HTML / React / Tailwind prototype, design-token files, screenshots, a brief or your existing screens. **To any platform:** every AppDimens library, plus a portable C core and tested ports for languages without one.
 
-Works with **Claude Code, OpenAI Codex, Gemini CLI, Cursor, GitHub Copilot, Windsurf, Kiro, Trae, Continue, Antigravity, OpenCode, Junie, Cline, Roo Code, Zed, OpenClaw, Hermes Agent** and more (28 choices in the installer), and any agent that reads the Agent Skills standard (`.agents/skills`).
+Works with **Claude Code, OpenAI Codex, Gemini CLI, Cursor, GitHub Copilot, Windsurf, Kiro, Trae, Continue, Antigravity, OpenCode, Junie, Cline, Roo Code, Zed, OpenClaw, Hermes Agent** and more (29 choices in the installer), and any agent that reads the Agent Skills standard (`.agents/skills`).
 
 🇧🇷 [Resumo em português](#-resumo-em-português) · 📄 [Conceito (PT-BR)](docs/CONCEPT.md) · 🔍 [Revisão e testes (PT-BR)](docs/REVIEW.md)
 
@@ -63,6 +63,7 @@ npx appdimens-skills uninstall     # removes exactly what was installed (manifes
 | Windsurf / Devin Desktop | `~/.codeium/windsurf`, app | `.windsurf/rules/*.md` | `~/.codeium/windsurf/skills/` |
 | Kiro · Trae · Continue | their folder or command | `.kiro/skills/` · `.trae/skills/` · `.continue/skills/` | the same folder under `~/` |
 | Google Antigravity | `~/.gemini/antigravity` | `.agents/skills/` | `~/.gemini/config/skills/` |
+| Orca (agent IDE) | its data folder, `orca-ide` | `.agents/skills/` | `~/.agents/skills/` |
 | OpenCode, Junie, Cline, Roo Code, Kilo Code, Goose, Amp, Zed, Warp, Factory Droid, Augment, Crush, Qwen Code, OpenHands, Qoder | their folder or command | `.agents/skills/` | `~/.agents/skills/` |
 | Other agents | — | `.agents/skills/` | `~/.agents/skills/` |
 
@@ -74,6 +75,17 @@ Agents that share a folder (`.agents/skills`) get one copy. The CLI, schemas and
 /plugin marketplace add bodenberg/appdimens-skills
 /plugin install appdimens-skills@appdimens
 ```
+
+**Plugins for other agents.** The repository root is also a plugin for these agents, with the same skills and the kit:
+
+| Agent | Install | What it adds |
+|---|---|---|
+| Codex | `codex plugin marketplace add bodenberg/appdimens-skills`, then `codex plugin add appdimens-skills@appdimens` | The skills and the validation hook (Codex asks you to review and trust the hook before it runs) |
+| OpenClaw | `openclaw plugins install git:github.com/bodenberg/appdimens-skills`, then `openclaw gateway restart` | The skills. OpenClaw doesn't run the hook, so the skills ask the agent to run the lint |
+| Hermes Agent | `hermes plugins install bodenberg/appdimens-skills --enable`, then restart Hermes | The skills, as `appdimens-skills:<name>`, and a short note on the first message of a conversation that tells the model they exist |
+| Orca | `orca plugin install bodenberg/appdimens-skills` | A panel that converts design sizes and previews them on other screens, and a template for `appdimens.config.json`. Orca plugins [can't carry agent skills yet](https://github.com/stablyai/orca/blob/main/docs/reference/plugin-manifest.md), so the panel shows the command that installs them for the agents Orca runs |
+
+Use the plugin or `npx appdimens-skills` for one agent, not both, or it sees every skill twice. The manifests are generated: `node scripts/build-agent-plugins.mjs` writes `plugin.json` ([Agent Plugins](https://agent-plugins.org) 1.0.0), `.agents/plugins/marketplace.json`, `openclaw.plugin.json`, `plugin.yaml`, `orca-plugin.json` and `orca/`, and `npm run check` fails when one is stale.
 
 **Claude plugin directory:** the directory listing is built from the `plugin/` folder (submit it with folder `plugin`, not the repository root). It holds only the manifest, the icon, the skills, the schemas, README and LICENSE: no hook, because the directory accepts hooks and scripts only from Verified organizations. Without the hook, the skills tell Claude to run `appdimens-kit lint` on every file it edits. `node scripts/build-plugin.mjs --check` (part of `npm run check`) fails when `plugin/` breaks the directory policy.
 
@@ -174,8 +186,9 @@ The contract is validated before it is used. `appdimens.config.json` is checked 
 Nothing in this plugin uses the network, reads credentials, or sends data anywhere.
 
 - The skills are Markdown instructions. When they say "token" they mean a **design token**, a named size such as `space16 = 11.68.asdp`. When the .NET skill says "host" it means the **UI framework** the app runs in (MAUI, WPF, WinForms, WinUI 3), and `AppDimensHost` is a class of the AppDimens.Net library.
-- The Claude Code hook runs `node ${CLAUDE_PLUGIN_ROOT}/tools/appdimens-kit/hook.mjs` after each edit. It reads the edited file and, inside the project, `appdimens.config.json` and the build files that declare the AppDimens dependency (`build.gradle(.kts)`, `gradle/libs.versions.toml`), and writes its findings to the session. It has no dependencies and makes no network calls.
+- The hook (Claude Code and Codex) runs `node ${CLAUDE_PLUGIN_ROOT}/tools/appdimens-kit/hook.mjs` after each edit. It reads the edited files and, inside the project, `appdimens.config.json` and the build files that declare the AppDimens dependency (`build.gradle(.kts)`, `gradle/libs.versions.toml`), and writes its findings to the session. It has no dependencies and makes no network calls.
 - The kit CLI (`tools/appdimens-kit/cli.mjs`) reads only the files and folders you pass it and prints to the terminal. It reads no environment variables.
+- The Hermes plugin (`__init__.py`) only registers the skill files and the note about them. The Orca panel is one HTML page that does its math locally.
 - The npm installer (`npx appdimens-skills`) is not part of the plugin's runtime. It checks whether folders such as `~/.claude` or `~/.codex` exist to detect installed agents and copies the skills into them; it does not read the files inside them.
 
 ## Quality
@@ -201,7 +214,7 @@ node scripts/verify-registries.mjs        # are the packages the skills name pub
 
 Um **pacote de skills** que ensina agentes de IA a, antes de escrever código, **(1) identificar a tela base** em que os valores foram escolhidos (dimensões, resolução, densidade/pontos, orientação, proporção, escala de fonte) e **(2) interpretar a intenção do layout** (lista, grade, carrossel, card; preenche, abraça, rola ou é fixo). Só então o agente escolhe a **biblioteca AppDimens certa** (todas são cobertas, inclusive .NET e Games), a estratégia (scaled, auto, fluid, power… além de resize e units, ou uma **estratégia própria do projeto**, `custom:<id>`, definida em JSON com fórmulas livres) e o valor base, calculado pela CLI para manter a aparência na tela base.
 
-**Instalação:** `npx appdimens-skills`. O instalador detecta os clientes e IDEs agênticos instalados na máquina (28 opções: Claude Code, Codex, Gemini CLI, Cursor, Copilot, Windsurf, Kiro, Trae, Continue, Antigravity, OpenCode, Junie, Cline, Zed…) e as plataformas do projeto, e você escolhe os agentes, as skills opcionais, o escopo (projeto ou usuário), o hook de validação e a criação do `appdimens.config.json`. Para automação: `--agents`, `--skills`, `--global` e `--yes`. Para remover: `npx appdimens-skills uninstall`.
+**Instalação:** `npx appdimens-skills`. O instalador detecta os clientes e IDEs agênticos instalados na máquina (29 opções: Claude Code, Codex, Gemini CLI, Cursor, Copilot, Windsurf, Kiro, Trae, Continue, Antigravity, OpenCode, Junie, Cline, Zed…) e as plataformas do projeto, e você escolhe os agentes, as skills opcionais, o escopo (projeto ou usuário), o hook de validação e a criação do `appdimens.config.json`. Para automação: `--agents`, `--skills`, `--global` e `--yes`. Para remover: `npx appdimens-skills uninstall`.
 
 **Os quatro fluxos:**
 - implementar a partir do **Figma, Penpot, Sketch, Pencil, Zeplin, Framer, Webflow**, de um **arquivo de tokens**, de imagem ou de especificação;

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://raw.githubusercontent.com/bodenberg/appdimens-skills/main/schemas/appdimens.config.schema.json",
+  "targets": [
+    {
+      "platform": "android-compose",
+      "library": "appdimens-dynamic"
+    }
+  ],
+  "formFactors": [
+    "phone",
+    "tablet"
+  ],
+  "design": {
+    "baseScreen": {
+      "width": 412,
+      "height": 917
+    },
+    "normalization": "match-base"
+  }
+}

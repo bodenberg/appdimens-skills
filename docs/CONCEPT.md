@@ -63,7 +63,7 @@ Todas as estratégias são suportadas quando o usuário escolhe ou o layout pede
   - `custom check` / `custom explain`: valida o JSON de estratégias próprias (`schemas/custom-strategy.schema.json`, incluindo fórmulas livres) e mostra fator, regras e valores em cada tela, com o mesmo motor de todas as plataformas; `custom explain --formula "base * …"` e `normalize --formula "base * (…)"` fazem o mesmo só com a fórmula, a forma mais simples;
   - `lint`: validação do código;
   - `validate`: confere o `appdimens.config.json` com o schema e com os pares plataforma ↔ biblioteca (e, com `--intent`, as fichas de intenção). Se o contrato for inválido, `lint`, `detect`, `normalize` e o hook param com exit 2 e apontam cada campo errado; um contrato inválido nunca é usado.
-- **Instalador npm** (`npx appdimens-skills`) para 28 agentes e IDEs (Claude Code, Codex, Gemini CLI, Cursor, Copilot, Windsurf, Kiro, Trae, Continue, OpenCode, Zed…), mais o **hook** do Claude Code e o plugin. Para o diretório de plugins do Claude, a pasta submetida é `plugin/` (sem hook); `npm run check` falha se ela quebrar a política do diretório.
+- **Instalador npm** (`npx appdimens-skills`) para 29 agentes e IDEs (Claude Code, Codex, Gemini CLI, Cursor, Copilot, Windsurf, Kiro, Trae, Continue, OpenCode, Zed…), mais o **hook** (Claude Code e Codex) e os plugins para Claude Code, Codex, OpenClaw, Hermes e Orca, gerados por `scripts/build-agent-plugins.mjs`. Para o diretório de plugins do Claude, a pasta submetida é `plugin/` (sem hook); `npm run check` falha se ela quebrar a política do diretório.
 - **Evals**: casos-ouro para medir as IAs e um teste visual com agentes cegos (`evals/visual/`).
 
 ## Estratégias próprias do projeto

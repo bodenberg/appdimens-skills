@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AppDimens</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 12px; background: var(--orca-background, Canvas); color: var(--orca-foreground, CanvasText); font: 13px/1.45 var(--orca-font-sans, system-ui, sans-serif); }
+  h1 { font-size: 15px; margin: 0 0 2px; }
+  h2 { font-size: 13px; margin: 20px 0 6px; }
+  p { margin: 0 0 10px; color: var(--orca-muted-foreground, GrayText); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  label { display: grid; gap: 3px; font-size: 12px; min-width: 0; }
+  label.wide { grid-column: 1 / -1; }
+  input, select, button { width: 100%; min-width: 0; font: inherit; color: inherit; background: var(--orca-card, Field); border: 1px solid var(--orca-border, GrayText); border-radius: 6px; padding: 5px 7px; }
+  input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--orca-ring, Highlight); outline-offset: 1px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 4px 6px; border-bottom: 1px solid var(--orca-border, GrayText); }
+  th { font-weight: 600; font-size: 12px; }
+  th:first-child, td:first-child { text-align: left; }
+  code { font: 12px var(--orca-font-mono, ui-monospace, monospace); overflow-wrap: anywhere; user-select: all; }
+  td code { white-space: nowrap; }
+  .cmd { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 6px 8px; margin-bottom: 6px; border: 1px solid var(--orca-border, GrayText); border-radius: 6px; }
+  .cmd button { width: auto; }
+  .bad { color: var(--orca-destructive, #b3261e); }
+  dl { margin: 0; } dt { margin-top: 8px; } dd { margin: 0; color: var(--orca-muted-foreground, GrayText); }
+</style>
+</head>
+<body>
+<h1>AppDimens</h1>
+<p>Turn the sizes of a design into AppDimens base values, and see them on another screen.</p>
+
+<form id="form">
+  <div class="row">
+    <label class="wide">Screen the design was made for<select id="base"></select></label>
+    <label>Width<input id="bw" inputmode="decimal"></label>
+    <label>Height<input id="bh" inputmode="decimal"></label>
+    <label>Strategy<select id="strategy"></select></label>
+    <label>Unit reads<select id="axis"><option value="s">smallest side</option><option value="h">height</option><option value="w">width</option></select></label>
+    <label class="wide">Sizes in the design<input id="values" value="8 12 16 24 48"></label>
+    <label class="wide">Preview on<select id="target"></select></label>
+  </div>
+</form>
+<div id="out" aria-live="polite"></div>
+
+<h2>Skills for the agents Orca runs</h2>
+<p>Orca plugins can't install agent skills yet. Run one of these in an Orca terminal; every agent started after it reads them.</p>
+<div id="commands"></div>
+<details><summary>Included skills (/*COUNT*/)</summary><dl id="skills"></dl></details>
+
+<script>
+const DEVICES = /*DEVICES*/;
+const SKILLS = /*SKILLS*/;
+const COMMANDS = /*COMMANDS*/;
+</script>
+<script>
+/*KERNEL*/
+</script>
+<script>
+const $ = (id) => document.getElementById(id);
+const node = (tag, text, parent) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; parent?.append(e); return e; };
+const show = (n) => String(Math.round(n * 100) / 100);
+
+for (const id of ['base', 'target'])
+  for (const d of DEVICES) node('option', `${d.name} · ${d.width}×${d.height}`, $(id)).value = d.id;
+for (const s of STRATEGIES) if (s !== 'density') node('option', s, $('strategy')).value = s;
+
+function useDevice() {
+  const d = DEVICES.find((x) => x.id === $('base').value);
+  $('bw').value = d.width;
+  $('bh').value = d.height;
+}
+
+function render() {
+  const out = $('out');
+  out.replaceChildren();
+  const strategy = $('strategy').value;
+  $('axis').disabled = !AXIS_STRATEGIES.has(strategy);
+  const axis = $('axis').disabled ? 's' : $('axis').value;
+  const width = Number($('bw').value), height = Number($('bh').value);
+  const values = $('values').value.split(/[\s,;]+/).filter(Boolean).map(Number);
+  if (!(width > 0 && height > 0)) return node('p', 'Type a width and a height greater than 0.', out).classList.add('bad');
+  if (!values.length || values.some((v) => !Number.isFinite(v))) return node('p', 'Type the sizes as numbers separated by spaces.', out).classList.add('bad');
+  const target = DEVICES.find((d) => d.id === $('target').value);
+  const result = normalize(values, { frame: width, height, strategy, axis });
+  const there = factorFor(strategy, target, { axis });
+  const unit = `${PREFIX[strategy]}${AXIS_STRATEGIES.has(strategy) ? axis : 's'}dp`;
+  const table = node('table', undefined, out);
+  const head = node('tr', undefined, node('thead', undefined, table));
+  for (const h of ['Design', 'Base value', 'On design', 'On preview']) node('th', h, head).scope = 'col';
+  const body = node('tbody', undefined, table);
+  for (const r of result.rows) {
+    const tr = node('tr', undefined, body);
+    node('td', show(r.input), tr);
+    node('code', `${show(r.base)}.${unit}`, node('td', undefined, tr));
+    node('td', show(r.resultOnFrame), tr);
+    node('td', show(r.base * there), tr);
+  }
+}
+
+for (const [title, command] of COMMANDS) {
+  node('p', title, $('commands')).style.margin = '8px 0 4px';
+  const box = node('div', undefined, $('commands'));
+  box.className = 'cmd';
+  const code = node('code', command, box);
+  const button = node('button', 'Copy', box);
+  button.type = 'button';
+  button.setAttribute('aria-label', `Copy: ${title}`);
+  button.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(command);
+      button.textContent = 'Copied';
+    } catch {
+      getSelection().selectAllChildren(code); // no clipboard in this frame: leave it selected
+      button.textContent = 'Selected';
+    }
+    setTimeout(() => (button.textContent = 'Copy'), 1500);
+  };
+}
+for (const [name, text] of SKILLS) { node('code', name, node('dt', undefined, $('skills'))); node('dd', text, $('skills')); }
+
+$('form').onsubmit = (e) => e.preventDefault();
+$('base').onchange = () => { useDevice(); render(); };
+for (const id of ['bw', 'bh', 'strategy', 'axis', 'values', 'target']) $(id).oninput = render;
+$('base').value = 'figma-android-compact';
+$('strategy').value = 'auto';
+$('target').value = 'ipad-pro-11';
+useDevice();
+render();
+</script>
+</body>
+</html>

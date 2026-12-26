@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "execution": "sandboxed-ui",
+  "id": "appdimens",
+  "name": "AppDimens",
+  "version": "0.5.0",
+  "description": "Turn design sizes into AppDimens values and preview them on other screens. Includes a project contract template and the commands that install the AppDimens skills for the agents Orca runs.",
+  "author": {
+    "name": "Jean Bodenberg",
+    "url": "https://github.com/bodenberg"
+  },
+  "repository": "https://github.com/bodenberg/appdimens-skills",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/bodenberg/appdimens-skills",
+  "icon": ".claude-plugin/icon.png",
+  "engines": {
+    "orca": ">=1.4.246"
+  },
+  "contributes": {
+    "panels": [
+      {
+        "id": "converter",
+        "title": "AppDimens",
+        "icon": "layers",
+        "entry": "orca/panel.html"
+      }
+    ],
+    "newFiles": [
+      {
+        "id": "contract",
+        "title": "New AppDimens contract (save as appdimens.config.json)",
+        "extension": ".json",
+        "template": "orca/appdimens.config.json"
+      }
+    ]
+  }
+}

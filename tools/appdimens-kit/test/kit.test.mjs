@@ -266,6 +266,25 @@ test('layout-intent validation, including oneOf sizing', () => {
   assert.deepEqual(errs.map((e) => e.path).sort(), ['/1/confidence', '/1/role', '/1/sizing/width']);
 });
 
+test('hook: Codex apply_patch edits are linted file by file, on the added lines only', () => {
+  const run = (command, cwd = join(here, 'fixtures')) =>
+    spawnSync(process.execPath, [join(kit, 'hook.mjs')], { input: JSON.stringify({ tool_name: 'apply_patch', cwd, tool_input: { command } }), encoding: 'utf8' });
+  const dir = mkdtempSync(join(tmpdir(), 'appdimens-patch-'));
+  writeFileSync(join(dir, 'build.gradle.kts'), 'dependencies { implementation("io.github.bodenberg:appdimens-dynamic:3.2.0") }\n');
+  const old = '    Spacer(Modifier.height(20.dp))';
+  const added = '    Box(Modifier.padding(16.dp))';
+  for (const f of ['A.kt', 'B.kt']) writeFileSync(join(dir, f), `@Composable fun Home() {\n${old}\n${added}\n}\n`);
+  const patch = (...files) => `*** Begin Patch\n${files.map((f) => `*** Update File: ${f}\n@@\n ${old}\n+${added}`).join('\n')}\n*** End Patch`;
+  const one = JSON.parse(run(patch('A.kt'), dir).stdout).hookSpecificOutput.additionalContext;
+  assert.match(one, /16\.dp/);
+  assert.doesNotMatch(one, /20\.dp/);
+  const two = JSON.parse(run(patch('A.kt', 'B.kt'), dir).stdout).hookSpecificOutput.additionalContext;
+  assert.match(two, /A\.kt:3/);
+  assert.match(two, /B\.kt:3/);
+  assert.match(JSON.parse(run(`*** Begin Patch\n*** Update File: gone.kt\n*** Move to: B.kt\n@@\n+${added}\n*** End Patch`, dir).stdout).hookSpecificOutput.additionalContext, /B\.kt/);
+  for (const quiet of [`*** Begin Patch\n*** Delete File: A.kt\n*** End Patch`, 'not a patch', '']) assert.deepEqual([run(quiet, dir).status, run(quiet, dir).stdout], [0, '']);
+});
+
 test('an invalid config stops lint, normalize, detect and the hook', () => {
   const dir = mkdtempSync(join(tmpdir(), 'ad-cfg-'));
   mkdirSync(join(dir, '.git'));
