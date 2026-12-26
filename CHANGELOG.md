@@ -4,7 +4,7 @@
 
 - **Plugins for Codex, OpenClaw, Hermes Agent and Orca**, besides Claude Code. The repository root is the plugin for all of them, so skills and kit exist once; `scripts/build-agent-plugins.mjs` writes the manifests and `npm run check` keeps them in sync.
   - Codex: `plugin.json` (Agent Plugins 1.0.0) with the OpenAI listing data and the hook, plus its own marketplace file.
-  - OpenClaw: the same bundle, named by `openclaw.plugin.json`.
+  - OpenClaw: a native plugin (`openclaw.plugin.json`, `openclaw/index.js`) that declares the skills and runs no code. It installs from git, npm or ClawHub; without the entry, OpenClaw 2026.12 refuses git and npm packages.
   - Hermes Agent: `plugin.yaml` and `__init__.py`. Hermes doesn't list plugin skills to the model, so the plugin tells it once per conversation which ones exist.
   - Orca: a panel that converts design sizes with the kit's own formulas, and a contract template. Orca plugins can't carry agent skills yet.
 - **The hook also works in Codex:** it reads `apply_patch` edits, including patches that touch several files.

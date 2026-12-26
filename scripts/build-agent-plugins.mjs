@@ -1,10 +1,10 @@
 // Builds the plugin manifests of the other agents from .claude-plugin/plugin.json and skills/.
 // The repository root is the plugin for all of them, so skills, kit and hook exist only once:
 //   Codex     plugin.json (Agent Plugins 1.0.0 + extensions["com.openai"]), .agents/plugins/marketplace.json, hooks/
-//   OpenClaw  the same bundle; openclaw.plugin.json gives it its name
+//   OpenClaw  openclaw.plugin.json + openclaw/index.js (named in package.json)
 //   Hermes    plugin.yaml + __init__.py (registers the skills)
 //   Orca      orca-plugin.json + orca/ (its plugins can't carry agent skills yet: a panel and a template)
-// `--check` fails when a generated file is stale. __init__.py and scripts/orca-panel.html are written by hand.
+// `--check` fails when a generated file is stale. __init__.py, openclaw/index.js and scripts/orca-panel.html are written by hand.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

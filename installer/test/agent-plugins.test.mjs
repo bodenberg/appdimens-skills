@@ -19,13 +19,19 @@ test('every plugin manifest has the package version and points at files that shi
   for (const v of [json('.claude-plugin/plugin.json'), json('plugin.json'), json('openclaw.plugin.json'), json('orca-plugin.json'), hermes]) assert.equal(v.version, pkg.version);
   const openai = json('plugin.json').extensions['com.openai'];
   const orca = json('orca-plugin.json');
-  const used = [openai.hooks, openai.interface.logo, openai.interface.composerIcon, ...json('openclaw.plugin.json').skills, orca.icon, orca.contributes.panels[0].entry, orca.contributes.newFiles[0].template,
+  const used = [openai.hooks, openai.interface.logo, openai.interface.composerIcon, ...json('openclaw.plugin.json').skills, orca.icon, orca.contributes.panels[0].entry, orca.contributes.newFiles[0].template, ...pkg.openclaw.extensions,
     'plugin.json', 'openclaw.plugin.json', 'plugin.yaml', '__init__.py', 'orca-plugin.json', '.agents/plugins/marketplace.json'].map((f) => f.replace(/^\.\//, ''));
   for (const f of used) {
     assert.ok(existsSync(join(root, f)), f);
     assert.ok(pkg.files.some((p) => p === f || (p.endsWith('/') && `${f}/`.startsWith(p))), `${f} is not in package.json files`);
   }
   assert.equal(json('.agents/plugins/marketplace.json').plugins[0].name, json('plugin.json').name);
+});
+
+test('OpenClaw entry has the id of its manifest', async () => {
+  const { default: entry } = await import(new URL(`../../${pkg.openclaw.extensions[0]}`, import.meta.url));
+  assert.equal(entry.id, json('openclaw.plugin.json').id);
+  assert.equal(typeof entry.register, 'function');
 });
 
 test('Hermes plugin registers every skill and tells the model once', (t) => {

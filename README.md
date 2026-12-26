@@ -188,7 +188,7 @@ Nothing in this plugin uses the network, reads credentials, or sends data anywhe
 - The skills are Markdown instructions. When they say "token" they mean a **design token**, a named size such as `space16 = 11.68.asdp`. When the .NET skill says "host" it means the **UI framework** the app runs in (MAUI, WPF, WinForms, WinUI 3), and `AppDimensHost` is a class of the AppDimens.Net library.
 - The hook (Claude Code and Codex) runs `node ${CLAUDE_PLUGIN_ROOT}/tools/appdimens-kit/hook.mjs` after each edit. It reads the edited files and, inside the project, `appdimens.config.json` and the build files that declare the AppDimens dependency (`build.gradle(.kts)`, `gradle/libs.versions.toml`), and writes its findings to the session. It has no dependencies and makes no network calls.
 - The kit CLI (`tools/appdimens-kit/cli.mjs`) reads only the files and folders you pass it and prints to the terminal. It reads no environment variables.
-- The Hermes plugin (`__init__.py`) only registers the skill files and the note about them. The Orca panel is one HTML page that does its math locally.
+- The Hermes plugin (`__init__.py`) only registers the skill files and the note about them. The OpenClaw entry (`openclaw/index.js`) does nothing. The Orca panel is one HTML page that does its math locally.
 - The npm installer (`npx appdimens-skills`) is not part of the plugin's runtime. It checks whether folders such as `~/.claude` or `~/.codex` exist to detect installed agents and copies the skills into them; it does not read the files inside them.
 
 ## Quality
