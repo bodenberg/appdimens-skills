@@ -1,0 +1,14 @@
+{
+  "id": "appdimens-skills",
+  "name": "AppDimens skills",
+  "description": "Shared brain for AI coding agents: interpret layout intent, then implement it with the right AppDimens library, unit and strategy on Android, XML, KMP, Apple, Flutter, React Native, Web, .NET, Qt, GTK, LVGL, Roku, Python/Blender, Games (Unity, Unreal, Godot, C/C++) and any other language, from Figma and similar design tools, HTML prototypes or design tokens.",
+  "version": "0.5.0",
+  "skills": [
+    "./skills"
+  ],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

@@ -1,6 +1,6 @@
 {
   "name": "appdimens-skills",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Skills for AI coding agents (Claude Code, Codex, Gemini CLI, Cursor, Copilot, Windsurf, Kiro and 20 more) that implement layouts with AppDimens from any design tool, HTML prototype or token file: base screen, layout intent, every AppDimens library, and a validation CLI.",
   "keywords": [
     "appdimens",
@@ -11,6 +11,8 @@
     "gemini-cli",
     "openclaw",
     "hermes",
+    "orca",
+    "agent-plugins",
     "cursor",
     "copilot",
     "windsurf",
@@ -60,6 +62,14 @@
     "schemas/",
     "hooks/",
     ".claude-plugin/",
+    ".agents/plugins/",
+    "plugin.json",
+    "openclaw.plugin.json",
+    "openclaw/",
+    "plugin.yaml",
+    "__init__.py",
+    "orca-plugin.json",
+    "orca/",
     "adapters/",
     "tools/appdimens-kit/*.mjs",
     "tools/appdimens-kit/lib/",
@@ -69,12 +79,24 @@
     "LICENSE",
     "CHANGELOG.md"
   ],
+  "openclaw": {
+    "extensions": [
+      "./openclaw/index.js"
+    ],
+    "compat": {
+      "pluginApi": ">=2026.9.2"
+    },
+    "build": {
+      "openclawVersion": "2026.12.21"
+    }
+  },
   "scripts": {
     "test": "node --test tools/appdimens-kit/test/*.test.mjs installer/test/*.test.mjs",
     "build:adapters": "node scripts/build-adapters.mjs",
-    "check": "node scripts/build-adapters.mjs --check && node scripts/build-plugin.mjs --check && node --test tools/appdimens-kit/test/*.test.mjs installer/test/*.test.mjs",
+    "check": "node scripts/build-adapters.mjs --check && node scripts/build-plugin.mjs --check && node scripts/build-agent-plugins.mjs --check && node --test tools/appdimens-kit/test/*.test.mjs installer/test/*.test.mjs",
     "prepublishOnly": "npm run check",
-    "build:plugin": "node scripts/build-plugin.mjs"
+    "build:plugin": "node scripts/build-plugin.mjs",
+    "build:agent-plugins": "node scripts/build-agent-plugins.mjs"
   },
   "publishConfig": {
     "access": "public"

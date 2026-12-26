@@ -1,0 +1,61 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "appdimens-skills",
+  "version": "0.5.0",
+  "description": "Shared brain for AI coding agents: interpret layout intent, then implement it with the right AppDimens library, unit and strategy on Android, XML, KMP, Apple, Flutter, React Native, Web, .NET, Qt, GTK, LVGL, Roku, Python/Blender, Games (Unity, Unreal, Godot, C/C++) and any other language, from Figma and similar design tools, HTML prototypes or design tokens.",
+  "author": {
+    "name": "Jean Bodenberg",
+    "url": "https://github.com/bodenberg"
+  },
+  "homepage": "https://github.com/bodenberg/appdimens-skills",
+  "repository": "https://github.com/bodenberg/appdimens-skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "appdimens",
+    "responsive",
+    "sdp",
+    "ssp",
+    "layout",
+    "design-to-code",
+    "figma",
+    "design-tokens",
+    "penpot",
+    "sketch",
+    "html",
+    "qt",
+    "gtk",
+    "lvgl",
+    "roku",
+    "python",
+    "blender",
+    "unity",
+    "unreal",
+    "godot",
+    "games"
+  ],
+  "extensions": {
+    "com.openai": {
+      "hooks": "./hooks/hooks.json",
+      "interface": {
+        "displayName": "AppDimens",
+        "shortDescription": "Responsive layouts from any design, in the right AppDimens library, unit and strategy.",
+        "longDescription": "Shared brain for AI coding agents: interpret layout intent, then implement it with the right AppDimens library, unit and strategy on Android, XML, KMP, Apple, Flutter, React Native, Web, .NET, Qt, GTK, LVGL, Roku, Python/Blender, Games (Unity, Unreal, Godot, C/C++) and any other language, from Figma and similar design tools, HTML prototypes or design tokens.",
+        "developerName": "Jean Bodenberg",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://github.com/bodenberg/appdimens-skills",
+        "defaultPrompt": [
+          "Implement this screen with AppDimens, keeping the look of the design.",
+          "Apply AppDimens to this existing screen without changing how it looks.",
+          "Convert these design tokens to an AppDimens theme."
+        ],
+        "brandColor": "#1F74A0",
+        "composerIcon": "./.claude-plugin/icon.png",
+        "logo": "./.claude-plugin/icon.png"
+      }
+    }
+  }
+}

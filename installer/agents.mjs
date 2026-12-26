@@ -135,6 +135,8 @@ export const AGENTS = [
   shared('goose', 'Goose', { dirs: [config('goose')], bins: ['goose'], project: ['.goose', '.goosehints'] }),
   shared('amp', 'Amp', { dirs: [config('amp')], bins: ['amp'] }),
   shared('zed', 'Zed', { dirs: [config('zed'), '/Applications/Zed.app'], bins: ['zed'], project: ['.zed'] }),
+  // Orca launches other agents, which read these folders. The `orca` command is not proof: on Linux it is the GNOME screen reader.
+  shared('orca', 'Orca (agent IDE)', { dirs: [config('orca'), home('Library', 'Application Support', 'orca'), home('AppData', 'Roaming', 'orca'), '/Applications/Orca.app'], bins: ['orca-ide'] }),
   shared('warp', 'Warp', { dirs: [home('.warp')] }),
   shared('droid', 'Factory Droid', { dirs: [home('.factory')], bins: ['droid'], project: ['.factory'] }),
   shared('augment', 'Augment', { dirs: [home('.augment')], bins: ['auggie'], project: ['.augment'] }),
