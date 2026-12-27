@@ -40,7 +40,7 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 9.5.0
+          gradle-version: 9.9.4
       - &kvm
         name: Enable KVM
         run: |
@@ -127,7 +127,7 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 9.5.0
+          gradle-version: 9.9.4
       - working-directory: device-tests/compose-desktop
         run: |
           xvfb-run -a -s "-screen 0 1600x1200x24" gradle test --console=plain > desktop.log 2>&1 || {
