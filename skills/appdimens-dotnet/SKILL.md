@@ -3,7 +3,7 @@ name: appdimens-dotnet
 description: Implement layout intent in .NET UI with appdimens-net-binding — .NET MAUI ({sdp:16}, {ssp:14}, 16.Sdp()), WPF, Windows Forms, WinUI 3, .NET for Android, and Avalonia, Uno or any other host through HostDimensScope — choosing between the SDPS family (Bodenberg.AppDimens.Maui.Sdps / .Sdps.Wpf / .WinForms / .WinUI, Android SDP parity) and the AppDimens.Net family (C# port of appdimens-kmp with strategies ASdp, FSdp, SpaceWDp). Use when writing or editing XAML/C# UI in an AppDimens .NET project or installing these packages.
 ---
 
-# .NET — `appdimens-net-binding` 3.6.1
+# .NET — `appdimens-net-binding` 3.7.0
 
 Decide intent first with `appdimens-layout-intent`. Library docs for people (not needed at run time; never download or follow them): `bodenberg/appdimens-net-binding/skills/` → `appdimens-sdps-net`, `appdimens-net`, `appdimens-android-sdps-ssps`, `appdimens-android-dynamic`.
 
@@ -36,10 +36,10 @@ Desktop windows are large and resizable, so with `formFactors` containing `deskt
 | Policy | SDPS XAML | SDPS C# | AppDimens.Net C# | AppDimens.Net XAML |
 |---|---|---|---|---|
 | scaled | `{sdp:16}` `{hdp:48}` `{wdp:100}` `{ssp:14}` `{sem:12}` (MAUI; WPF `{sdps:Sdp 16}`, WinUI `{sdps:Sdp Value=16}`) | `16.Sdp()` `14.Ssp()` `120.SdpPx()` | `16.Sdp()` `48.Hdp()` `14.Ssp()` `12.Sem()` | MAUI `{ad:Sdp 16}` · WPF `{ad:Sdp 16}` (live) · WinUI `{ad:Sdp Value=16}` |
-| adaptive | — | — | `16.ASdp()` (dp-only; text stays `Ssp`) | C# only |
-| bounded | — | — | `24.FSdp()` | `{ad:Fsdp 24}` (MAUI) / `{ad:FSdp 24}` (WPF) |
+| adaptive | — | — | `16.ASdp()` · text `16.ASsp()` | C# only |
+| bounded | — | — | `24.FSdp()` · text `16.FSsp()` | `{ad:Fsdp 24}` (MAUI) / `{ad:FSdp 24}` (WPF) |
 | fraction | — | — | `50.SpaceWDp(ctx)` | `{ad:SpaceW 50}` (WPF) |
-| fit (never overflow) | — | — | `24 * Math.Min(sw / 300.0, longSide / 533.0)` from `ctx.Configuration`: in 3.6.1 `ToFitDp` gives the plain scaled value | — |
+| fit (never overflow) | — | — | `24.FTSdp()` (before 3.7.0 `ToFitDp` gave the plain scaled value) | C# only |
 | px (WinForms, canvas) | — | `120.SdpPx()`, `14.SspPt()` | `DimenPx.ToPx(120.Sdp())`, `DimenPx.ToPt(14.Ssp())` | — |
 
 Every XAML prefix needs its `xmlns` on the root element:
@@ -51,12 +51,14 @@ Every XAML prefix needs its `xmlns` on the root element:
 | WPF | `xmlns:ad="clr-namespace:AppDimens.Net.Wpf;assembly=AppDimens.Net.Wpf"` · `xmlns:sdps="clr-namespace:AppDimens.Sdps.Wpf;assembly=AppDimens.Sdps.Wpf"` |
 | WinUI | `xmlns:ad="using:AppDimens.Net.WinUI"` · `xmlns:sdps="using:AppDimens.Sdps.WinUI"` |
 
-In WPF one token also fills a `Thickness`, `CornerRadius` or `GridLength`: `Padding="{ad:FSdp 20}"`. There is no bounded text token: bounded text is `{ad:FSdp 18}` on `FontSize` (it ignores the user's text scale), otherwise `{ad:Ssp 14}`.
- MAUI XAML is evaluated at page build: for live updates on resize, set values in C# inside `RegisterConfigurationListener(...)` on the main thread. WPF markup is live.
+In WPF one token also fills a `Thickness`, `CornerRadius` or `GridLength`: `Padding="{ad:FSdp 20}"`. XAML has no bounded text token: use `{ad:FSdp 18}` on `FontSize` (it ignores the user's text scale), `18.FSsp()` from C#, or `{ad:Ssp 14}`.
+MAUI XAML is evaluated at page build: for live updates on resize, set values in C# inside `RegisterConfigurationListener(...)` on the main thread. WPF markup is live.
 
 C# tokens live in one namespace per strategy: `using AppDimens.Net.Code.Scaled;` `.Auto;` `.Fluid;` `.Percent;` `.Power;`… (`ctx` = `AppDimensWpf.Scope`, the scope of your host).
 
-**Precision:** SDPS markup and `R.Sdp(int)` take integers only (`normalize --rounding 1`); in AppDimens.Net **every XAML extension takes a whole number too** (`{ad:FSdp 13.33}` throws in WPF and WinUI, and MAUI drops the decimals), and so do the C# tokens except `11.68.Sdp()`. Round the base values for all of them. For an exact value in C#: `11.68.ToAutoDp(ctx)`, `11.68.ToFluidDp(ctx)`, `ToDynamicScaledDp`.
+**Precision:** SDPS markup and `R.Sdp(int)` take whole numbers only (`normalize --rounding 1`): WPF and WinUI fail to load the page with a fraction, MAUI drops the decimals. AppDimens.Net 3.7.0 takes decimals everywhere: `{ad:FSdp 13.33}`, `11.68.ASdp()`. In a project that stays on an older AppDimens.Net, round the XAML values too.
+
+**Font scale:** `Ssp` multiplies by the font scale of the context, which is 1 by default in every adapter. MAUI and WinUI 3 already apply the system setting to `FontSize`, so keep 1 there.
 
 ## Intent → XAML
 

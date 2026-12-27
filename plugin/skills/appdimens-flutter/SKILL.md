@@ -3,7 +3,7 @@ name: appdimens-flutter
 description: Implement layout intent in Flutter (Android, iOS, web, desktop) with appdimens_flutter — 16.sdp, 16.ssp, EdgeInsets.all(16.sdp), AppDimensApp — and the strategy packages (appdimens_auto, appdimens_fluid, appdimens_percent… or appdimens_bom). Use when writing or editing Flutter widgets in an AppDimens project, adding the package, or mapping a design to Column/Row/ListView/GridView.
 ---
 
-# Flutter — `appdimens_flutter` 3.2.0
+# Flutter — `appdimens_flutter` 3.3.0
 
 Decide intent first with `appdimens-layout-intent`.
 
@@ -13,7 +13,7 @@ The user adds this dependency to their project; Claude never adds or installs it
 
 The user adds `appdimens_flutter` (scaled + core) to `dependencies` in `pubspec.yaml`, plus `appdimens_auto` only if you use `asdp` / `assp` (or `appdimens_bom` for everything).
 
-Satellites: `appdimens_auto`, `appdimens_fluid`, `appdimens_percent`, `appdimens_power`, `appdimens_interpolated`, `appdimens_logarithmic`, `appdimens_diagonal`, `appdimens_perimeter`, `appdimens_fit`, `appdimens_fill`, `appdimens_density`, `appdimens_resize`, `appdimens_units`. Import: `package:appdimens_<name>/appdimens_<name>.dart`.
+Satellites: `appdimens_auto`, `appdimens_fluid`, `appdimens_percent`, `appdimens_power`, `appdimens_interpolated`, `appdimens_logarithmic`, `appdimens_diagonal`, `appdimens_perimeter`, `appdimens_fit`, `appdimens_fill`, `appdimens_density`, `appdimens_resize`, `appdimens_units`, `appdimens_custom` (your own strategies). Import: `package:appdimens_<name>/appdimens_<name>.dart`.
 
 ## Setup
 

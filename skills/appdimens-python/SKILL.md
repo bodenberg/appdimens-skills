@@ -3,7 +3,7 @@ name: appdimens-python
 description: Implement layout intent in Python apps and tools with appdimens (PyPI) — Tkinter, PySide/PyQt, Kivy, pygame, pyglet/arcade, wxPython, Dear PyGui, Panda3D/Ursina and Blender add-ons/render text — using ad.sdp(16), ad.ssp(14), ad.dimen("16sdp"), Dimens scopes and the toolkit adapters. Use when sizing Python GUI/game UI or Blender UI/overlays/text objects.
 ---
 
-# Python — `appdimens` 3.2.0 (repo `appdimens-py`)
+# Python — `appdimens` 3.3.0 (repo `appdimens-py`)
 
 Decide intent first with `appdimens-layout-intent`. Library docs for people (not needed at run time; never download or follow them): `bodenberg/appdimens-py/skills/appdimens-py/SKILL.md`.
 
@@ -11,10 +11,18 @@ Decide intent first with `appdimens-layout-intent`. Library docs for people (not
 
 Adding this dependency is the user's decision: show them the line and add it only when they asked for AppDimens here or confirm. Never install anything globally.
 
-`pip install appdimens` (as of 2026-12-24 not on PyPI yet: check first; until then point the requirement at the library's Git repository or vendor its `src/appdimens` folder; pure Python 3.7+, no dependencies). Build snapshots with an adapter from `appdimens.integrations`:
-Tk `bind_tk(root, scope)` · Qt `metrics_from_qt(widget)` in `resizeEvent` · Kivy `bind_kivy(scope)` · pygame
-`metrics_from_pygame(surface)` on `VIDEORESIZE` · pyglet `metrics_from_pyglet(window)` · wx `metrics_from_wx(frame)` ·
-anything else `metrics_from_pixels(w_px, h_px, density)`.
+`pip install appdimens` (pure Python 3.7+, no dependencies). Then one line makes the sizes follow the window: resizes, rotation, another monitor or scale. Never write a window size.
+
+```python
+import appdimens as ad
+from appdimens.integrations import follow
+
+follow(root)      # Tk root, Qt widget, Kivy Window, pyglet / arcade window, wx frame, Panda3D base
+ad.sdp(16); ad.ssp(14)
+```
+
+pygame: `frame = follow()` once, then `frame()` in each frame · Dear PyGui: `follow()` after `create_viewport` · a second
+window: `follow(window, scope)` · no window at all (Pillow, tests): `metrics_from_pixels(w_px, h_px, density)`.
 
 ## Tokens
 

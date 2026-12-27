@@ -114,10 +114,9 @@ const RULES = [
   [/```bash\nnpm install appdimens-react-native\n```/, 'Add the `appdimens-react-native` package to the project\'s dependencies (`package.json`).'],
   [/```bash\nflutter pub add appdimens_flutter[^\n]*\nflutter pub add appdimens_auto[^\n]*\n# or everything: flutter pub add appdimens_bom\n```/,
     'Add `appdimens_flutter` (scaled + core) to `dependencies` in `pubspec.yaml`, plus `appdimens_auto` only if you use `asdp` / `assp` (or `appdimens_bom` for everything).'],
-  [/`pip install appdimens` \(.*?; pure Python/, 'Add `appdimens` to the project\'s requirements (pure Python'],
-  [/ Check the registry page or the installed package before writing the dependency\. If the module isn't there,[^\n]*/,
-    " If the project doesn't have the module, tell the user and use the closest built-in strategy."],
-  [/ Check it before writing the line; if it's missing,[^\n]*/, ' If the project doesn\'t have it yet, tell the user.'],
+  [/`pip install appdimens` \(pure Python/, 'Add `appdimens` to the project\'s requirements (pure Python'],
+  [/Adding one is the user's decision: name it, and add it only when[^\n]*/, 'The user adds it to their project; Claude never adds or installs it.'],
+  [/: offer to raise \*\*every\*\* AppDimens package together/, ': tell the user to raise **every** AppDimens package together'],
   [/ \(or the pinned CDN script, which starts on load\)/, ''],
 
   // dependencies: the user adds them; this edition never adds or installs packages

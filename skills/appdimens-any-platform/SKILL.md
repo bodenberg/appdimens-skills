@@ -1,6 +1,6 @@
 ---
 name: appdimens-any-platform
-description: Use when a project's language, framework or toolkit has no AppDimens platform skill of its own, or it is unclear which one applies - Electron, Tauri, Capacitor, Ionic, Cordova, server-rendered templates (Rails, Django, Laravel, PHP, ASP.NET, Blazor, htmx), Avalonia, Uno, JavaFX, Swing, Rust (egui, iced, Slint), Go (Fyne, Gio), Delphi/Lazarus, NativeScript, Lua, embedded C/C++ or any in-house engine. Routes to the AppDimens library that already works there, to the portable C99 core, or to a small tested port of the same formulas, and says what must not be scaled at all (email, PDF, print).
+description: Use when a project's language, framework or toolkit has no AppDimens platform skill of its own, or it is unclear which one applies - Electron, Tauri, Capacitor, Ionic, Cordova, server-rendered templates (Rails, Django, Laravel, PHP, ASP.NET, Blazor, htmx), Avalonia, Uno, JavaFX, Swing, Rust (egui, iced, Slint), Go (Fyne, Gio), HarmonyOS (ArkTS), Delphi/Lazarus, NativeScript, Lua, embedded C/C++ or any in-house engine. Routes to the AppDimens library that already works there, to the portable C99 core, or to a small tested port of the same formulas, and says what must not be scaled at all (email, PDF, print).
 ---
 
 # Any language, any platform
@@ -14,7 +14,7 @@ Look at **what draws the UI**, not at the language of the backend or the shell.
 | The project is… | What draws the UI | Use |
 |---|---|---|
 | Electron, Tauri, Wails, Capacitor, Ionic, Cordova, PWA, browser or editor extension, any web view | HTML/CSS | `appdimens-web`. The window is the viewport. Ignore the generated `android/`, `ios/`, `src-tauri/` hosts. |
-| Rails, Django, Laravel, plain PHP, ASP.NET, Blazor, Spring, Phoenix, Go templates, htmx, static site generators | HTML/CSS in the browser | `appdimens-web`: classes or CSS tokens in the templates; the server language never computes sizes |
+| Rails, Django, Laravel, plain PHP, ASP.NET, Blazor, Spring, Phoenix, Go templates, htmx, static site generators | HTML/CSS in the browser | `appdimens-web`: classes or CSS tokens in the templates; the server language never computes sizes. PHP may use the Composer package `bodenberg/appdimens`, which writes the same CSS (Laravel, Symfony, WordPress) |
 | Solid, Preact, Qwik, Lit, Astro, Alpine, Web Components | HTML/CSS | `appdimens-web`, CSS forms. Inside a shadow root the class compiler doesn't scan: use `calc(16 * var(--sdp))` or PostCSS output |
 | Leptos, Yew, Dioxus web, Flutter web, Compose for Web | HTML/CSS for the first three; its own canvas for the others | `appdimens-web` · `appdimens-flutter` · `appdimens-kmp` |
 | Compose Desktop | Compose | `appdimens-kmp` |
@@ -23,8 +23,11 @@ Look at **what draws the UI**, not at the language of the backend or the shell.
 | PySide, PyQt, Kivy, Tkinter, pygame, Blender add-ons | Python toolkits | `appdimens-python` |
 | Android TV, Wear OS, Android Auto; tvOS, watchOS, visionOS | the native toolkit | `appdimens-android` · `appdimens-apple` |
 | Unity, Unreal, Godot, own engine | the engine | `appdimens-games` |
-| C, C++, or a language that can call C (Dear ImGui, SDL, raylib, Zig, Nim, Rust, Go with cgo…) | anything | the **C99 core** (section 2) |
-| JavaFX, Swing, Rust egui / iced / Slint, Go Fyne / Gio, Delphi / Lazarus, NativeScript, LÖVE, Ebitengine, other | its own toolkit | a **port** (section 3) |
+| C, C++, or a language that can call C (Dear ImGui, SDL, raylib, Zig, Nim, D…) | anything | the **C99 core** (section 2) |
+| Rust: egui, iced, Slint, Bevy, winit, wgpu | the toolkit | the `appdimens` crate (below) |
+| Go: Fyne, Gio, Ebitengine | the toolkit | `github.com/bodenberg/appdimens-go` (below) |
+| HarmonyOS: ArkTS, ArkUI | ArkUI | `appdimens` from ohpm (below) |
+| JavaFX, Swing, Delphi / Lazarus, NativeScript, LÖVE, other | its own toolkit | a **port** (section 3) |
 
 Avalonia, Uno and other .NET hosts push the window size themselves:
 
@@ -36,6 +39,16 @@ var scope = AppDimensHost.Activate(new HostDimensScope());
 scope.Update(widthDp: 1280, heightDp: 720, density: 1.5);   // again on every resize / DPI change
 float padding = 16.Sdp();
 ```
+
+Rust, Go and HarmonyOS have their own library, with the names of the family. Adding one is the user's decision: name it, and add it only when they asked for AppDimens here or confirm.
+
+| | Package | Follow the window (once) | Token |
+|---|---|---|---|
+| Rust | crate `appdimens = "3.3"`, plus `appdimens-egui`, `-iced`, `-bevy` or `-winit` | egui `appdimens_egui::sizes(ui.ctx())` · iced `responsive(\|d\| …)` · Bevy `AppDimensPlugin` + `Res<Sizes>` · winit `sizes.on_event(&event)` | `d.sdp(16.0)` `d.ssp(14.0)` `d.asdp(16.0)` |
+| Go | module `github.com/bodenberg/appdimens-go`, plus `/fynedimens`, `/giodimens` or `/ebitendimens` | Fyne `fynedimens.New()` + `sizes.Wrap(content)` · Gio `sizes.Frame(gtx)` in each frame · Ebitengine embed `ebitendimens.Screen` | `d.Sdp(16)` `d.Ssp(14)` `d.Asdp(16)` |
+| HarmonyOS | ohpm `appdimens` | `attachWindow(stage.getMainWindowSync())` in `onWindowStageCreate`, `refresh()` after `loadContent`, `detach()` in `onWindowStageDestroy` | `sdp(16)` `ssp(16)` inside `build()` |
+
+Slint and any other Rust or Go toolkit: keep one `Dimens` per window and give it the logical size and the scale (`Dimens::new(Metrics::new(w, h).with_density(s))`, `appdimens.New(appdimens.Metrics{Width: w, Height: h, Density: s})`), again when they change. In the contract: `{ "platform": "other", "library": "appdimens-rust" }` (`appdimens-go`, `appdimens-harmonyos`).
 
 ## 2. The portable C99 core (`appdimens.h`)
 
@@ -50,7 +63,7 @@ float pad = ad_sdp(&m, 16);
 float gap = ad_asdp(&m, 16);
 ```
 
-The functions are `static inline`, so a language that links to C symbols needs a small `.c` file that exports the ones you use. cgo can call them from its preamble.
+The functions are `static inline`, so a language that links to C symbols needs a small `.c` file that exports the ones you use.
 
 ## 3. A port of the formulas
 

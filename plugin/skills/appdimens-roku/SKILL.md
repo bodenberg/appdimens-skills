@@ -3,7 +3,7 @@ name: appdimens-roku
 description: Implement layout intent in Roku channels (BrightScript / SceneGraph) with appdimens-roku — AppDimens() per component, coordinate space from the manifest's ui_resolutions (FHD/HD/SD), reference / tv modes, ad.sdp / ad.fontSize / ad.safeRect / ad.resolve tokens, custom strategies. Use when sizing SceneGraph nodes for the 10-foot UI or reusing mobile/TV design tokens on Roku.
 ---
 
-# Roku — `appdimens-roku` 3.2.0
+# Roku — `appdimens-roku` 3.3.0
 
 Decide intent first with `appdimens-layout-intent`. On Roku the base screen is the **1920×1080 mock-up in px**
 (reference mode); use mode `"tv"` only when sharing dp tokens with Android TV / mobile (960×540 dp).

@@ -1,6 +1,6 @@
 {
   "name": "appdimens-skills",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Skills for AI coding agents (Claude Code, Codex, Gemini CLI, Cursor, Copilot, Windsurf, Kiro and 20 more) that implement layouts with AppDimens from any design tool, HTML prototype or token file: base screen, layout intent, every AppDimens library, and a validation CLI.",
   "keywords": [
     "appdimens",

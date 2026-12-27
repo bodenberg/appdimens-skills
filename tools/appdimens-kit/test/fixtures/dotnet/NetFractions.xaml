@@ -1,0 +1,3 @@
+<StackPanel Margin="{ad:Sdp 12.5}">
+  <Border Padding="{ad:FSdp 13.33}" Width="{ad:Sdp Value=8.5}" />
+</StackPanel>

@@ -106,22 +106,26 @@ Use the plugin or `npx appdimens-skills` for one agent, not both, or it sees eve
 
 | Library | Version | Skill |
 |---|---|---|
-| [appdimens-dynamic](https://github.com/bodenberg/appdimens-dynamic) (Compose, Kotlin/Java Views) | 3.2.0 | `android` |
-| [appdimens-sdps](https://github.com/bodenberg/appdimens-sdps) + [appdimens-ssps](https://github.com/bodenberg/appdimens-ssps) (XML `@dimen`) | 3.2.0 | `android-xml` |
-| [appdimens-kmp](https://github.com/bodenberg/appdimens-kmp) (Kotlin / Compose Multiplatform) | 3.2.0 | `kmp` |
-| [appdimens-ios](https://github.com/bodenberg/appdimens-ios) (SwiftUI, UIKit, AppKit, Metal) | 3.2.0 | `apple` |
-| [appdimens-flutter](https://github.com/bodenberg/appdimens-flutter) | 3.2.0 | `flutter` |
-| [appdimens-react-native](https://github.com/bodenberg/appdimens-react-native) | 3.2.0 | `react-native` |
-| [appdimens-web](https://github.com/bodenberg/appdimens-web) (`webdimens`) | 3.2.1 | `web` |
-| [appdimens-net-binding](https://github.com/bodenberg/appdimens-net-binding) (MAUI, WPF, WinForms, WinUI, .NET for Android) | 3.6.1 | `dotnet` |
-| [appdimens-qt](https://github.com/bodenberg/appdimens-qt) (Qt 5/6 Widgets, QML) | 3.2.0 | `qt` |
-| [appdimens-gtk](https://github.com/bodenberg/appdimens-gtk) (GTK 3/4, C/C++ core) | 3.2.0 | `gtk` |
-| [appdimens-lvgl](https://github.com/bodenberg/appdimens-lvgl) (LVGL 8/9, MCUs) | 3.2.0 | `lvgl` |
-| [appdimens-roku](https://github.com/bodenberg/appdimens-roku) (Roku BrightScript / SceneGraph) | 3.2.0 | `roku` |
-| [appdimens-py](https://github.com/bodenberg/appdimens-py) (Tkinter, Qt for Python, Kivy, pygame, Blender) | 3.2.0 | `python` |
+| [appdimens-dynamic](https://github.com/bodenberg/appdimens-dynamic) (Compose, Kotlin/Java Views) | 3.3.0 | `android` |
+| [appdimens-sdps](https://github.com/bodenberg/appdimens-sdps) + [appdimens-ssps](https://github.com/bodenberg/appdimens-ssps) (XML `@dimen`) | 3.3.0 | `android-xml` |
+| [appdimens-kmp](https://github.com/bodenberg/appdimens-kmp) (Kotlin / Compose Multiplatform) | 3.3.0 | `kmp` |
+| [appdimens-ios](https://github.com/bodenberg/appdimens-ios) (SwiftUI, UIKit, AppKit, Metal) | 3.3.0 | `apple` |
+| [appdimens-flutter](https://github.com/bodenberg/appdimens-flutter) | 3.3.0 | `flutter` |
+| [appdimens-react-native](https://github.com/bodenberg/appdimens-react-native) | 3.3.0 | `react-native` |
+| [appdimens-web](https://github.com/bodenberg/appdimens-web) (`webdimens`) | 3.3.0 | `web` |
+| [appdimens-net-binding](https://github.com/bodenberg/appdimens-net-binding) (MAUI, WPF, WinForms, WinUI, .NET for Android) | 3.7.0 | `dotnet` |
+| [appdimens-qt](https://github.com/bodenberg/appdimens-qt) (Qt 5/6 Widgets, QML) | 3.3.0 | `qt` |
+| [appdimens-gtk](https://github.com/bodenberg/appdimens-gtk) (GTK 3/4, C/C++ core) | 3.3.0 | `gtk` |
+| [appdimens-lvgl](https://github.com/bodenberg/appdimens-lvgl) (LVGL 8/9, MCUs) | 3.3.0 | `lvgl` |
+| [appdimens-roku](https://github.com/bodenberg/appdimens-roku) (Roku BrightScript / SceneGraph) | 3.3.0 | `roku` |
+| [appdimens-py](https://github.com/bodenberg/appdimens-py) (Tkinter, Qt for Python, Kivy, pygame, Blender) | 3.3.0 | `python` |
+| [appdimens-rust](https://github.com/bodenberg/appdimens-rust) (egui, iced, Bevy, winit, Slint) | 3.3.0 | `any-platform` |
+| [appdimens-go](https://github.com/bodenberg/appdimens-go) (Fyne, Gio, Ebitengine) | 1.0.0 | `any-platform` |
+| [appdimens-php](https://github.com/bodenberg/appdimens-php) (Laravel, Symfony, WordPress) | 3.3.0 | `any-platform` |
+| [appdimens-harmonyos](https://github.com/bodenberg/appdimens-harmonyos) (ArkTS, ArkUI) | 3.3.0 | `any-platform` |
 | [appdimens-games](https://github.com/bodenberg/appdimens-games) (Unity, Unreal, Godot, C/C++, .NET, Android; GL/Vulkan/D3D/Metal; FSR/DLSS/XeSS) | 3.3.0 | `games` |
 
-157 concrete claims of these skills (install lines, versions, packages, imports, setup calls, token and API names) are checked against the library sources with `scripts/verify-upstream.mjs`. The skills own **base screen and intent**; each library's own skill stays the authority on API details.
+168 concrete claims of these skills (install lines, versions, packages, imports, setup calls, token and API names) are checked against the library sources with `scripts/verify-upstream.mjs`. The skills own **base screen and intent**; each library's own skill stays the authority on API details.
 
 ## The project contract
 
@@ -130,7 +134,7 @@ Use the plugin or `npx appdimens-skills` for one agent, not both, or it sees eve
 ```json
 {
   "$schema": "./.appdimens/schemas/appdimens.config.schema.json",
-  "targets": [{ "platform": "android-compose", "library": "appdimens-dynamic", "version": "3.2.0" }],
+  "targets": [{ "platform": "android-compose", "library": "appdimens-dynamic", "version": "3.3.0" }],
   "formFactors": ["phone", "tablet"],
   "design": {
     "source": "figma",

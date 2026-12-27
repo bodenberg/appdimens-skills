@@ -25,15 +25,15 @@ android {
 
 dependencies {
     // The dependency lines the skills write, resolved from Maven Central.
-    implementation(platform("io.github.bodenberg:appdimens-dynamic-bom:3.2.0"))
+    implementation(platform("io.github.bodenberg:appdimens-dynamic-bom:3.3.0"))
     implementation("io.github.bodenberg:appdimens-dynamic")
     for (s in listOf("auto", "percent", "power", "fluid", "interpolated", "logarithmic", "diagonal", "perimeter", "fit", "fill", "density", "resize", "units"))
         implementation("io.github.bodenberg:appdimens-dynamic-$s")
-    implementation("io.github.bodenberg:appdimens-sdps:3.2.0")
-    implementation("io.github.bodenberg:appdimens-ssps:3.2.0")
+    implementation("io.github.bodenberg:appdimens-sdps:3.3.0")
+    implementation("io.github.bodenberg:appdimens-ssps:3.3.0")
 
     if (fromSource) {
-        androidTestImplementation("io.github.bodenberg:appdimens-dynamic-custom:3.2.0")
+        androidTestImplementation("io.github.bodenberg:appdimens-dynamic-custom:3.3.0")
         for (s in listOf("", "-auto", "-fit", "-fill")) androidTestImplementation("io.github.bodenberg:appdimens-games$s:3.3.0")
     }
 

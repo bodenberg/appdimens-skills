@@ -3,7 +3,7 @@ name: appdimens-web
 description: Implement layout intent on the web with webdimens (appdimens-web) — utility classes (class="p:16sdp fs:16ssp"), data-dimen, the PostCSS plugin (padding:16sdp), Sass, dimens() inline styles and JS helpers — in plain HTML/CSS, React, Next, Vue, Nuxt, Svelte, Angular, Astro, Web Components, Tailwind, Electron, Tauri, Capacitor, Blazor or server-rendered templates, including SSR. Use when writing or editing web UI in an AppDimens project, installing webdimens, porting Android/iOS AppDimens layouts to CSS, or making a Claude Design/HTML mockup responsive.
 ---
 
-# Web — `webdimens` 3.2.1
+# Web — `webdimens` 3.3.0
 
 Same math as Android: `16sdp = 16 × min(viewportW, viewportH) / 300` CSS px. Decide intent first with `appdimens-layout-intent`.
 
