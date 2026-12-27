@@ -494,7 +494,7 @@ export function lintText(text, { file, config = null, project = null } = {}) {
     if (lang === 'web-markup') {
       if (/<style\b/i.test(line)) state.inStyle = true;
     }
-    const fixed = FIXED_MARKER.test(line) || (i > 0 && FIXED_MARKER.test(lines[i - 1]) && !/\S/.test(lines[i - 1].replace(/^\s*(\/\/|#|\/\*|<!--|\*).*$/, '')));
+    const fixed = FIXED_MARKER.test(line) || (i > 0 && FIXED_MARKER.test(lines[i - 1]) && !/\S/.test(lines[i - 1].replace(/^\s*(\/\/|#|\/\*|<!--|\*)[\s\S]*$/, '')));
     for (const f of perLine(line, ctx, state)) {
       if (fixed && f.severity === 'warning') continue;
       findings.push({ line: i + 1, ...f });

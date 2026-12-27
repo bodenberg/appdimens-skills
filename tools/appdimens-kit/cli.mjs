@@ -277,7 +277,7 @@ if (command === 'normalize') {
   const xmlName = (b) => `@dimen/_${b < 0 ? `minus${fmt(-b)}` : fmt(b)}${kind}`;
   const platform = flags.syntax || projectConfig(process.cwd())?.targets?.[0]?.platform;
   const syntax = syntaxOf(platform);
-  const quoted = flags.formula !== undefined ? (syntax === 'dot' ? JSON.stringify(flags.formula) : `'${String(flags.formula).replace(/'/g, "\\'")}'`) : '';
+  const quoted = flags.formula !== undefined ? (syntax === 'dot' ? JSON.stringify(flags.formula) : `'${String(flags.formula).replace(/[\\']/g, '\\$&')}'`) : '';
   const tok = (b) => flags.formula !== undefined
     ? (syntax === 'dot' ? `${fmt(b)}.${unit}(${quoted})` : `${unit}(${fmt(b)}, ${quoted})`)
     : custom

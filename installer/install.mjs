@@ -235,7 +235,7 @@ function agentsMdSection(skills, kitRef) {
     '',
     '| When | Read |',
     '|---|---|',
-    ...all.filter((s) => s !== core).map((s) => `| ${s.description.split('. ')[0].replace(/\|/g, '\\|')}. | \`${kitRef}/skills/${s.dir}/SKILL.md\` |`),
+    ...all.filter((s) => s !== core).map((s) => `| ${s.description.split('. ')[0].replace(/[\\|]/g, '\\$&')}. | \`${kitRef}/skills/${s.dir}/SKILL.md\` |`),
     '',
     `Validate every change: \`node ${kitRef}/tools/appdimens-kit/cli.mjs lint <changed files>\`.`,
     '',
