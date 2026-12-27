@@ -50,7 +50,7 @@ function build() {
     '',
     '| When | Read |',
     '|---|---|',
-    ...others.map((s) => `| ${s.description.split('. ')[0].replace(/\|/g, '\\|')}. | \`${INSTALL_DIR}/skills/${s.dir}/SKILL.md\` |`),
+    ...others.map((s) => `| ${s.description.split('. ')[0].replace(/[\\|]/g, '\\$&')}. | \`${INSTALL_DIR}/skills/${s.dir}/SKILL.md\` |`),
     '',
     `Validate every change: \`node ${INSTALL_DIR}/tools/appdimens-kit/cli.mjs lint <changed files>\`.`,
     '',
