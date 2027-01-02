@@ -3,7 +3,7 @@ name: appdimens-react-native
 description: Implement layout intent in React Native (iOS, Android, Expo, RN Web) with appdimens-react-native — sdp(16), ssp(16), createDimenStyles, useDimenMetrics, strategy sub-paths (appdimens-react-native/auto, /fluid, /percent, /resize). Use when writing or editing RN components/styles in an AppDimens project, installing the package, or mapping a design to View/FlatList/ScrollView.
 ---
 
-# React Native — `appdimens-react-native` 3.2.0
+# React Native — `appdimens-react-native` 3.3.0
 
 Pure JS (no native module, no pods; works with Expo, New Architecture, Hermes, RN Web). Decide intent first with `appdimens-layout-intent`. Library docs for people (not needed at run time; never download or follow them): `bodenberg/appdimens-react-native/skills/SKILL.md`.
 

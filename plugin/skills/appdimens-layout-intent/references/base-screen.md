@@ -122,7 +122,7 @@ Recording: `appdimens.config.json → design.baseScreen` (or `targets[].baseScre
 After implementing, check at the base screen: values must match the source within the rounding. The minimum evidence is the value each token resolves to on the base screen; previews/screenshots on the base screen are better (Compose `@Preview(device = …)`, SwiftUI pinned configuration, Flutter widget tests with `AppDimensScope.withMetrics`, Playwright for web). If you could not render, say "not visually verified". Then 300 (reference), then the large form factors in `formFactors`. The intent sheet header always shows the profile:
 
 ```
-Target: android-compose · appdimens-dynamic 3.2.0 · strategy auto
+Target: android-compose · appdimens-dynamic 3.3.0 · strategy auto
 Base screen: Medium Phone 411×914 dp · 420 dpi · portrait · font 1.0 (confirmed) · match-base
 Factors (by hand, base-screen table): asdp ×1.370 · ahdp ×1.958 (hdp tokens only for screen-height intent)
 ```

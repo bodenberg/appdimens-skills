@@ -182,13 +182,14 @@ export function detectTargets(dir) {
         const t = text();
         if (/^\s*(gtk4?|libadwaita|relm4)\s*=/m.test(t)) found.push({ platform: 'gtk', library: 'appdimens-gtk', evidence: p });
         else if (/^\s*(tauri|leptos|yew|dioxus)\s*=/m.test(t)) found.push({ platform: 'web', library: 'webdimens (web view / Wasm UI)', evidence: p });
-        else if (/^\s*(egui|eframe|iced|slint|druid|floem|gpui|bevy)\s*=/m.test(t)) found.push({ platform: 'other', library: OTHER, evidence: p });
+        else if (/^\s*(egui|eframe|iced|slint|druid|floem|gpui|bevy|winit)\s*=/m.test(t)) found.push({ platform: 'other', library: 'appdimens-rust (crate appdimens)', evidence: p });
       } else if (name === 'go.mod') {
         const t = text();
         if (/github\.com\/wailsapp\/wails/.test(t)) found.push({ platform: 'web', library: 'webdimens (web view UI)', evidence: p });
         else if (/gotk[34]/.test(t)) found.push({ platform: 'gtk', library: 'appdimens-gtk', evidence: p });
-        else if (/fyne\.io\/fyne|gioui\.org|ebiten/.test(t)) found.push({ platform: 'other', library: OTHER, evidence: p });
-      } else if ((name === 'pom.xml' && /org\.openjfx/.test(text())) || /\.(dproj|lpi)$/.test(name)) found.push({ platform: 'other', library: OTHER, evidence: p });
+        else if (/fyne\.io\/fyne|gioui\.org|ebiten/.test(t)) found.push({ platform: 'other', library: 'appdimens-go', evidence: p });
+      } else if (name === 'oh-package.json5') found.push({ platform: 'other', library: 'appdimens-harmonyos (ohpm package appdimens)', evidence: p });
+      else if ((name === 'pom.xml' && /org\.openjfx/.test(text())) || /\.(dproj|lpi)$/.test(name)) found.push({ platform: 'other', library: OTHER, evidence: p });
       else if (name === 'Package.swift') found.push({ platform: 'apple', library: 'appdimens-ios', evidence: p });
       else if (name === 'pubspec.yaml' && /^\s*flutter\s*:/m.test(text())) found.push({ platform: 'flutter', library: 'appdimens_flutter', evidence: p });
       else if (name === 'package.json') {

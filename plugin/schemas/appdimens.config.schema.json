@@ -44,7 +44,7 @@
               "games",
               "other"
             ],
-            "description": "other: a stack without an AppDimens library (see the appdimens-any-platform skill)."
+            "description": "other: a stack without an AppDimens skill of its own (see the appdimens-any-platform skill)."
           },
           "library": {
             "enum": [
@@ -65,6 +65,10 @@
               "appdimens-roku",
               "appdimens-py",
               "appdimens-games",
+              "appdimens-rust",
+              "appdimens-go",
+              "appdimens-harmonyos",
+              "appdimens-php",
               "port"
             ],
             "description": "port: the AppDimens formulas ported to the project's language (platform other only)."
@@ -72,9 +76,8 @@
           "version": {
             "type": "string",
             "examples": [
-              "3.2.0",
-              "3.2.1",
-              "3.6.1"
+              "3.3.0",
+              "3.7.0"
             ]
           },
           "paths": {

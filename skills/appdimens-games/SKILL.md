@@ -21,18 +21,18 @@ One folder per platform: `android/` (Gradle: Kotlin, Compose, Java, NDK — `cd 
 | Unity 2019.4+ (all platforms) | UPM `…/appdimens-games.git?path=/engines/unity/com.bodenberg.appdimens.games`; `AppDimensScreen` is automatic; code: `320f.ASdp()`, `24f.FTSdp()`; add `AppDimensCanvasScaler` to Canvases, `AppDimensSafeArea` to the HUD root, `AppDimensCamera` to cameras |
 | Unreal Engine 5 | plugin `engines/unreal/AppDimens`; *User Interface ▸ DPI Scale Rule = Custom → AppDimensDPIScalingRule*; Blueprint `Sdp/ASdp/FTSdp/LOGSsp` (+ `ResolveToken`), `HorizontalFovForAspect`, `ApplyUpscalerPreset` |
 | Godot 4 | addon `engines/godot/addons/appdimens` (autoload `AppDimens`): `AppDimens.asdp(v)` — every family token (`sdpPh`, `logssp`, `ftsdpa` …), `apply_ui_scale()`, `AppDimensGames.configure_3d_scaling(...)` |
-| C / C++ engines (SDL, GLFW, raylib, bgfx, Vulkan/D3D/Metal renderers) | `native/include/appdimens/games.h`: `adg_surface_default` + `adg_metrics_from_surface` on swapchain resize; C ABI `adg_publish_px` + `adg_live_*` across threads; C++ tokens `appdimens::asdp(64)` / `64_asdp` (`tokens.hpp`) |
-| .NET (MonoGame, FNA, Stride, Godot .NET) | `dotnet/AppDimens.Games`: `GameDimens.Publish(new Surface(w, h))`, `64f.ASdp()` (every token as an extension, AppDimens.Net casing), `Live.Current.Resolve("hdpLw", v)` |
-| Android (Compose/Kotlin/Java/NDK) | `implementation(platform("io.github.bodenberg:appdimens-games-bom:3.3.0"))` + `appdimens-games`; `GameScreen.updateFromContext(context)` on resize; `48.sdp(context)` returns px (strategy modules: `48.asdpPx(context)`) |
+| C / C++ engines (SDL, GLFW, raylib, bgfx, Vulkan/D3D/Metal renderers) | `native/include/appdimens/games.h`: with GLFW, SDL 2 / 3 or raylib `appdimens/window.h`: `if (adg_window_follow_glfw(&screen, window)) relayout();` in every frame (also `_sdl`, `_raylib`); another windowing layer: `adg_surface_default` + `adg_metrics_from_surface` on swapchain resize; C ABI `adg_publish_px` + `adg_live_*` across threads; C++ tokens `appdimens::asdp(64)` / `64_asdp` (`tokens.hpp`) |
+| .NET (MonoGame, FNA, Stride, Godot .NET) | `dotnet/AppDimens.Games`: `var screen = new FollowedWindow(() => new WindowReading(w, h));` once and `screen.Follow()` in every frame, then `64f.ASdp()` (every token as an extension, AppDimens.Net casing), `Live.Current.Resolve("hdpLw", v)` |
+| Android (Compose/Kotlin/Java/NDK) | `implementation(platform("io.github.bodenberg:appdimens-games-bom:3.3.0"))` + `appdimens-games`; `GameScreen.follow(activity)` once in `onCreate`; `48.sdp(context)` and `48.asdp(context)` return px |
 
-**Android (Kotlin):** tokens are dp-based like `appdimens-dynamic`. The core ones (`40.sdp(context)`, `16.ssp(context)`) return **px**, but in the strategy modules the plain name returns **dp** and the `…Px` name returns px, so draw with `asdpPx`, `ftsdpPx`, `flsdpPx`. There is no REFERENCE mode, so convert HUD values for a phone in dp (1080 × 1920 px art on a 3x phone → 360 × 640 dp, 144 px → 48 dp).
+**Android (Kotlin):** tokens are dp-based like `appdimens-dynamic`. Every one returns **px**, ready to draw: `40.sdp(context)`, `16.ssp(context)`, `40.asdp(context)`, `16.assp(context)`. (Before 3.3.0 the plain names of the strategy modules returned dp; `asdpPx` returned px and still does.) There is no REFERENCE mode, so convert HUD values for a phone in dp (1080 × 1920 px art on a 3x phone → 360 × 640 dp, 144 px → 48 dp).
 
 ```kotlin
-import com.appdimens.games.core.GameScreen      // GameScreen.updateFromContext(context) in onSizeChanged
+import com.appdimens.games.core.GameScreen      // GameScreen.follow(activity) in onCreate: rotation, folding, split screen
 import com.appdimens.games.code.*               // 40.sdp(context), 16.ssp(context)
-import com.appdimens.games.auto.*               // 40.asdpPx(context), 16.67f.asdpPx(context) (Int or Float; module -auto; no assp: text is ssp, or asdpPx × m.fontScale)
-import com.appdimens.games.fit.*                // 280.ftsdpPx(context) (module -fit)
-import com.appdimens.games.fill.*               // 280.flsdpPx(context) (module -fill)
+import com.appdimens.games.auto.*               // 40.asdp(context), 16.67f.asdp(context), text 16.assp(context) (Int or Float; module -auto)
+import com.appdimens.games.fit.*                // 280.ftsdp(context) (module -fit)
+import com.appdimens.games.fill.*               // 280.flsdp(context) (module -fill)
 import com.appdimens.games.world.WorldScale     // fitPx / fillPx(metrics, designW, designH): px per design unit
 
 val m = GameScreen.updateFromContext(context)
@@ -40,11 +40,11 @@ val board = 1000f * WorldScale.fitPx(m, 1080f, 1920f)   // the whole 1080×1920 
 val art = WorldScale.fillPx(m, 1080f, 1920f)            // covers the screen, crops the rest
 ```
 
-Android: as of 2026-12-24 Maven Central has no `appdimens-games` artifact. The strategy modules are `appdimens-games-auto`, `-fit`, `-fill`… Check it before writing the line; if it's missing, include the `android/` Gradle build from the library's source (or a local Maven publish).
+A custom surface that the activity doesn't describe: `GameScreen.updateFromContext(context)` when it resizes. The strategy modules are `appdimens-games-auto`, `-fit`, `-fill`…; `appdimens-games-graphics` adds upscaling (FSR 1, SGSR), downscaling, frame interpolation and a frame governor on OpenGL ES 3.0+.
 
 ## Element → policy (REFERENCE mode: values are px at the reference; plain tokens return final px)
 
-On Android the same choices apply with dp values and the `Px` names above; text there is `ssp`, or `asdpPx` × `m.fontScale`.
+On Android the same choices apply with dp values.
 
 | Element | Token / API |
 |---|---|

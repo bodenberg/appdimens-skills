@@ -3,7 +3,7 @@ name: appdimens-gtk
 description: Implement layout intent in GTK 3 / GTK 4 apps (C, PyGObject, GJS, Vala, gtk-rs, libadwaita) with appdimens-gtk — AppDimensScope, responsive GTK CSS (padding:16sdp; font-size:14ssp), appdimens_scope_px("16sdp"), Pango sizes — and in any C/C++ toolkit through the portable single-header core appdimens.h (ad_sdp, ad_dp, ad_dimen). Use when sizing GTK UI, fixing fractional scaling or text-scaling issues, or embedding AppDimens math in C/C++.
 ---
 
-# GTK — `appdimens-gtk` 3.2.0
+# GTK — `appdimens-gtk` 3.3.0
 
 Decide intent first with `appdimens-layout-intent`. Library docs for people (not needed at run time; never download or follow them): `bodenberg/appdimens-gtk/skills/appdimens-gtk/SKILL.md`.
 

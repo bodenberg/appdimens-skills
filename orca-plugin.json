@@ -4,7 +4,7 @@
   "execution": "sandboxed-ui",
   "id": "appdimens",
   "name": "AppDimens",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Turn design sizes into AppDimens values and preview them on other screens. Includes a project contract template and the commands that install the AppDimens skills for the agents Orca runs.",
   "author": {
     "name": "Jean Bodenberg",

@@ -373,15 +373,24 @@ function androidXmlLine(line, ctx) {
 
 const XAML_ATTR = /\b(Padding|Margin|Spacing|RowSpacing|ColumnSpacing|FontSize|WidthRequest|HeightRequest|MinimumWidthRequest|MinimumHeightRequest|CornerRadius|Width|Height|MinWidth|MinHeight|MaxWidth|MaxHeight)="([-\d.,\s]+)"/g;
 
-// Every .NET dimension markup extension takes a whole number: WPF and WinUI fail to load the page
-// with a fraction, and MAUI drops the decimals.
-const XAML_FRACTION = /\{(?:\w+:)?(?:(?:a|f|p|pw|i|log|dg|pr|ft|fl|d)?[shw](?:dp|sp)\w*|[shw]em)[:\s]\s*(?:Value=)?-?\d+\.\d*[1-9]/gi;
+// The markup extensions of the SDPS family take whole numbers: WPF and WinUI fail to load the page
+// with a fraction, and MAUI drops the decimals. AppDimens.Net takes decimals since 3.7.0.
+const XAML_FRACTION = /\{(?:(\w+):)?(?:[shw](?:dp|sp)\w*|[shw]em)([:\s])\s*(?:Value=)?-?\d+\.\d*[1-9]/gi;
+
+/** XML prefixes that a XAML file maps to a namespace of the SDPS family, and the conventional `sdps`. */
+function sdpsPrefixes(text) {
+  const found = [...text.matchAll(/xmlns:(\w+)="[^"]*\bAppDimens\.(?:Maui|Sdps)\b[^"]*"/g)].map((m) => m[1]);
+  return new Set(['sdps', ...found]);
+}
 
 function xamlLine(line, ctx) {
   const out = [];
   let m;
-  while ((m = XAML_FRACTION.exec(line)))
-    out.push({ col: m.index + 1, severity: 'error', rule: 'xaml-fraction', message: `${m[0]}}: XAML dimension extensions take whole numbers (WPF / WinUI throw, MAUI truncates). Round the base value, or set the exact one in C#.` });
+  while ((m = XAML_FRACTION.exec(line))) {
+    // `{sdp:13.5}` is the short MAUI form, which only the SDPS family has.
+    if (m[2] !== ':' && !ctx.sdpsPrefixes.has(m[1])) continue;
+    out.push({ col: m.index + 1, severity: 'error', rule: 'xaml-fraction', message: `${m[0]}}: SDPS XAML extensions take whole numbers (WPF / WinUI throw, MAUI truncates). Round the base value.` });
+  }
   while ((m = XAML_ATTR.exec(line))) {
     const nums = m[2].split(/[,\s]+/).filter(Boolean).map(Number);
     const big = nums.find((n) => Math.abs(n) > ctx.threshold);
@@ -473,6 +482,7 @@ export function lintText(text, { file, config = null, project = null } = {}) {
   if (!lang) return { lang: null, findings: [] };
   const threshold = config?.lint?.fixedThreshold ?? 2;
   const ctx = { threshold, config, configPath: project?.configPath ?? null, base: baseScreenOf(config, lang) };
+  if (lang === 'xaml') ctx.sdpsPrefixes = sdpsPrefixes(text);
   const findings = [];
   const lines = text.split(/\r?\n/);
   const state = { inStyle: false, isCss: lang === 'css' };

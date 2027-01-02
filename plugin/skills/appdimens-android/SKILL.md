@@ -3,7 +3,7 @@ name: appdimens-android
 description: Implement layout intent on Android with appdimens-dynamic — Jetpack Compose (16.sdp, 16.ssp, 16.asdp) and Kotlin/Java Views code (DimenSdp.sdp(context, 16) → px). Use when writing or editing Android Compose/Views UI in an AppDimens project, adding the appdimens-dynamic dependency or a strategy module (auto, fluid, percent…), or mapping a design's lists/grids/carousels/cards to Compose. For XML @dimen layouts use appdimens-android-xml; for KMP use appdimens-kmp.
 ---
 
-# Android (Compose / Views) — `appdimens-dynamic` 3.2.0
+# Android (Compose / Views) — `appdimens-dynamic` 3.3.0
 
 Decide intent first with `appdimens-layout-intent`. This skill maps it to Android code.
 
@@ -13,7 +13,7 @@ The user adds this dependency to their project; Claude never adds or installs it
 
 ```kotlin
 dependencies {
-    implementation(platform("io.github.bodenberg:appdimens-dynamic-bom:3.2.0"))
+    implementation(platform("io.github.bodenberg:appdimens-dynamic-bom:3.3.0"))
     implementation("io.github.bodenberg:appdimens-dynamic")          // scaled: sdp hdp wdp ssp sem + core
     implementation("io.github.bodenberg:appdimens-dynamic-auto")     // only if you use asdp / assp
     // other satellites on demand: -percent -power -fluid -interpolated -logarithmic
@@ -37,7 +37,7 @@ The library declares Compose as `compileOnly`: the app's own Compose BOM is the 
 | bounded | `com.appdimens.dynamic.compose.fluid.*` | `16.fsdp` `16.fssp` | `16.fssp(ctx)` |
 | fraction | `com.appdimens.dynamic.compose.percent.*` | `50.spaceW` `40.spaceH` `psdp` | `50.spaceW(ctx)` |
 | fit / fill / damped | `compose.fit` / `compose.fill` / `compose.logarithmic` / `compose.power` | `ftsdp` `flsdp` `logsdp` `pwsdp` | same names with `(ctx)` |
-| physical | `com.appdimens.dynamic.code.units.DimenPhysicalUnits` (module `-units`) | `DimenPhysicalUnits.toDpFromMm(85.6f, LocalResources.current).dp`; also `toDpFromCm`, `toDpFromInch`. The `10f.mm` form exists in the source but not in the published 3.2.0 artifact | `toPxFromMm(85.6f, resources)` |
+| physical | `com.appdimens.dynamic.code.units.DimenPhysicalUnits` (module `-units`) | `DimenPhysicalUnits.toDpFromMm(85.6f, LocalResources.current).dp`; also `toDpFromCm`, `toDpFromInch`. In Compose also `10f.mm.dp` (`import com.appdimens.dynamic.compose.DimenPhysicalUnits.mm`) | `toPxFromMm(85.6f, resources)` |
 | fit-text | `com.appdimens.dynamic.compose.resize.autoResizeTextSp` | inside `BoxWithConstraints` | `code.resize.DimenResize` |
 
 Strategies do not cross-import. Never mix `compose.auto` and `compose.fluid` tokens in one component without a reason.
@@ -87,7 +87,7 @@ Modifier.padding(16.cdp(Product)); Text(fontSize = 18.csp(Hud))
 Scope: `base` (formula only) `sw width height shortSide longSide diagonal perimeter aspectRatio ratio density fontScale device screen`, Booleans `phone tablet desktop tv watch car vr landscape portrait multiWindow`, `pow sqrt ln log10 exp abs round min max clamp lerp smoothstep`. Declare strategies once as top-level `val`s, not inside composables.
 
 ```kotlin
-// Not on Maven Central on 2026-12-24: check the registry first; until it is there, build the module from source
+// The BOM gives the version
 implementation("io.github.bodenberg:appdimens-dynamic-custom")
 import com.appdimens.dynamic.custom.*            // ScalingStrategies, scalingStrategy { }, CustomPresets
 import com.appdimens.dynamic.compose.custom.*    // cdp / csp / ProvideScalingStrategy

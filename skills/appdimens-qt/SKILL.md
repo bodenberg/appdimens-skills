@@ -3,7 +3,7 @@ name: appdimens-qt
 description: Implement layout intent in Qt 5.12+/Qt 6 apps with appdimens-qt — QML/Qt Quick (width:AppDimens.sdp(120), font.pixelSize:AppDimens.ssp(14), DimensScope per window) and Widgets (AppDimens::Scope, bindStyleSheet with 16sdp tokens, px("8sdp"), 16_sdp literals) on Windows, macOS, Linux, Android, iOS and embedded eglfs. Use when sizing Qt UI, fixing HiDPI/multi-monitor sizes, or porting dp/sp layouts to Qt.
 ---
 
-# Qt — `appdimens-qt` 3.2.0
+# Qt — `appdimens-qt` 3.3.0
 
 Decide intent first with `appdimens-layout-intent`. Library docs for people (not needed at run time; never download or follow them): `bodenberg/appdimens-qt/skills/appdimens-qt/SKILL.md`.
 

@@ -1,6 +1,6 @@
 # Platform router — which AppDimens library, which skill
 
-Versions current as of AppDimens 3.2.0 (Web `webdimens` 3.2.1, .NET 3.6.1, Games 3.3.0). Each library README is the final word on its install line.
+Versions current as of AppDimens 3.3.0 (.NET 3.7.0, Go 1.0.0). Each library README is the final word on its install line.
 
 ## Detect from the repository
 
@@ -23,7 +23,10 @@ Versions current as of AppDimens 3.2.0 (Web `webdimens` 3.2.1, .NET 3.6.1, Games
 | `lv_conf.h`, ESP-IDF `idf_component.yml` / PlatformIO with `lvgl` | `lvgl` | `appdimens-lvgl` | `appdimens-lvgl` |
 | Roku `manifest` (`major_version=`, `ui_resolutions=`), `source/*.brs`, SceneGraph `components/*.xml` | `roku` | `appdimens-roku` | `appdimens-roku` |
 | `pyproject.toml` / `requirements.txt` with Tkinter, PySide/PyQt, Kivy, pygame, pyglet, wx, Dear PyGui, Panda3D; Blender `bl_info` / `blender_manifest.toml` | `python` | `appdimens` (PyPI, repo `appdimens-py`) | `appdimens-python` |
-| JavaFX, Swing, Rust (egui, iced, Slint), Go (Fyne, Gio), Delphi / Lazarus, anything else | `other` | the C99 core or a small port of the formulas | `appdimens-any-platform` |
+| `Cargo.toml` with egui, iced, Slint, Bevy or winit | `other` | `appdimens` (crates.io, repo `appdimens-rust`) | `appdimens-any-platform` |
+| `go.mod` with Fyne, Gio or Ebitengine | `other` | `github.com/bodenberg/appdimens-go` | `appdimens-any-platform` |
+| `oh-package.json5` (HarmonyOS, ArkTS) | `other` | `appdimens` (ohpm, repo `appdimens-harmonyos`) | `appdimens-any-platform` |
+| JavaFX, Swing, Delphi / Lazarus, anything else | `other` | the C99 core or a small port of the formulas | `appdimens-any-platform` |
 
 Tie-breakers:
 - Android Compose + XML in the same app is common: Compose screens → `appdimens-dynamic`, XML layouts → `appdimens-sdps`/`ssps`. Both libraries share the same numbers.
@@ -42,7 +45,7 @@ Tie-breakers:
 | text 16 | `16.ssp` | `DimenSsp.ssp(ctx, 16)` | `ssp(16)` | `fs:16ssp` | `@dimen/_16ssp` | `{ssp:16}` | `16.Ssp()` |
 | text, no font scale | `16.sem` | — | `sem(16)` | `fs:16sem` | — | `{sem:16}` | `16.Sem()` |
 | auto spacing | `16.asdp` | `16.asdp(ctx)` | `asdp(16)` from `/auto` | `p:16asdp` | — (XML is scaled only) | — (use AppDimens.Net) | `16.ASdp()` |
-| fluid text | `16.fssp` | `16.fssp(ctx)` | `fssp(16)` from `/fluid` | `fs:16fssp` | — | — | — (strategies are dp-only; text uses `Ssp`) |
+| fluid text | `16.fssp` | `16.fssp(ctx)` | `fssp(16)` from `/fluid` | `fs:16fssp` | — | — | `16.FSsp()` |
 | custom strategy | `16.cdp(Brand)` · text `16.csp(Brand)` (Flutter: `16.cdpWith(brand)`) | `16.cdp(ctx, Brand)` → px · C# `CustomKernels.Cdp(16f, hud)` | `cdp(16, brand)` from `/custom` | `padding: 16cdp-brand` (PostCSS) / `brand.css(16)` / `cdp(16, 'brand')` | — (XML is scaled only) | — (use AppDimens.Net) | `16.Cdp(brand)` |
 | % of width | `50.spaceW` | `50.spaceW(ctx)` | `spaceW(50)` from `/percent` | `spaceW(50)` | — | — | `50.SpaceWDp(ctx)` |
 
@@ -61,7 +64,8 @@ Custom strategies: the full per-platform syntax (one-liners, full config, JSON l
 | web | `import { install } from 'webdimens'; install();` (or the pinned CDN script, which starts on load) |
 | dotnet-maui (SDPS) | `builder.UseAppDimensSdps()` + `AppDimensSdpsWindow.Attach(window)` |
 | dotnet (AppDimens.Net) | `AppDimensMaui.AttachWindow(window)` / `AppDimensWpf.Initialize(this)` / `AppDimensWinForms.Initialize(this)` / `AppDimensWinUI.Initialize(window)` |
-| games | `GameScreen.updateFromContext(context)` on every surface resize; `AppDimensProvider { }` for Compose HUDs |
+| games | Android: `GameScreen.follow(activity)` once in `onCreate`; `AppDimensProvider { }` for Compose HUDs. C / C++: `adg_window_follow_glfw / _sdl / _raylib` in every frame. .NET: `FollowedWindow.Follow()` in every frame. Unity, Unreal and Godot: none |
+| python | `follow(window)` once |
 
 ## Library docs (for people, not fetched at run time)
 

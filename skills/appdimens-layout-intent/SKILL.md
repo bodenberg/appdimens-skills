@@ -104,7 +104,7 @@ Rules that are easy to get wrong:
 Before code, print the **intent sheet** with the base screen in the header:
 
 ```
-Target: android-compose · appdimens-dynamic 3.2.0 · strategy auto (formFactors: phone, tablet)
+Target: android-compose · appdimens-dynamic 3.3.0 · strategy auto (formFactors: phone, tablet)
 Base screen: Figma "Android Compact" 412×917 dp · portrait · font 1.0 (confirmed) · match-base · asdp ×1.373
 
 | Node             | Role    | Sizing W/H   | Overflow | Scale          | Source → token                   | Conf |

@@ -3,7 +3,7 @@ name: appdimens-android-xml
 description: Implement layout intent in Android XML layouts with appdimens-sdps (@dimen/_16sdp, _48hdp, _100wdp) and appdimens-ssps (@dimen/_14ssp, _14hsp, _14wsp). Use when editing res/layout/*.xml, styles/themes or dimens.xml in an AppDimens project, migrating dp/sp literals in XML, or mixing XML Views with Compose. Scaled strategy only — for auto/fluid/percent in Android code use appdimens-android.
 ---
 
-# Android XML — `appdimens-sdps` + `appdimens-ssps` 3.2.0
+# Android XML — `appdimens-sdps` + `appdimens-ssps` 3.3.0
 
 Decide intent first with `appdimens-layout-intent`. Pre-generated `@dimen` resources; nothing is computed at runtime; no setup.
 
@@ -13,8 +13,8 @@ The user adds this dependency to their project; Claude never adds or installs it
 
 ```kotlin
 dependencies {
-    implementation("io.github.bodenberg:appdimens-sdps:3.2.0")   // _Nsdp, _Nhdp, _Nwdp  (N = -300…600 without 0 — use 0dp; negatives: _minus8sdp)
-    implementation("io.github.bodenberg:appdimens-ssps:3.2.0")   // _Nssp, _Nhsp, _Nwsp  (N = 1…600)
+    implementation("io.github.bodenberg:appdimens-sdps:3.3.0")   // _Nsdp, _Nhdp, _Nwdp  (N = -300…600 without 0 — use 0dp; negatives: _minus8sdp)
+    implementation("io.github.bodenberg:appdimens-ssps:3.3.0")   // _Nssp, _Nhsp, _Nwsp  (N = 1…600)
 }
 ```
 

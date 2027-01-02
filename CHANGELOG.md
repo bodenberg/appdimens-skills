@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.0
+
+Follows the coordinated release of the libraries: AppDimens 3.3.0, .NET 3.7.0 and Go 1.0.0.
+
+- **The window follows by itself.** The Python, games and any-platform skills now use `follow(window)`, `GameScreen.follow(activity)`, `appdimens/window.h` and .NET `FollowedWindow`, so no generated code writes a window size.
+- **Published at last:** the custom-strategy modules of every platform, `appdimens` on PyPI, `appdimens-games` on Maven Central and the tag of `appdimens-ios`. The "not published yet" notes are gone.
+- **Rust, Go, PHP and HarmonyOS** have their own libraries. `appdimens-any-platform` says how to install them and follow the window, `detect` names them, and the contract accepts them under `"platform": "other"`.
+- **Games on Android:** the tokens of the strategy modules return px, like the core ones, and `assp`, `ftssp`… exist.
+- **.NET:** text tokens for every strategy (`ASsp`, `FSsp`…), `FTSdp` for fit, and decimals in AppDimens.Net XAML. The lint error `xaml-fraction` now covers only the SDPS family, which still takes whole numbers.
+- **Android:** `10f.mm.dp` works with the published artifact.
+
 ## 0.5.0
 
 - **Plugins for Codex, OpenClaw, Hermes Agent and Orca**, besides Claude Code. The repository root is the plugin for all of them, so skills and kit exist once; `scripts/build-agent-plugins.mjs` writes the manifests and `npm run check` keeps them in sync.

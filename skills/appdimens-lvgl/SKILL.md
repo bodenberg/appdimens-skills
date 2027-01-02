@@ -3,7 +3,7 @@ name: appdimens-lvgl
 description: Implement layout intent in LVGL 8.3 / 9.x UIs on MCUs and embedded Linux (ESP32, STM32, RP2040, NXP, Zephyr, Arduino, PlatformIO, fbdev/DRM/SDL) with appdimens-lvgl — lv_appdimens_init, lv_ad_sdp/lv_ad_asdp/lv_ad_ssp integer pixels, responsive style bindings (lv_ad_style_bind), font picking (lv_ad_font_for). Use when one firmware must support several display resolutions or rotations.
 ---
 
-# LVGL — `appdimens-lvgl` 3.2.0
+# LVGL — `appdimens-lvgl` 3.3.0
 
 Decide intent first with `appdimens-layout-intent` (base screen = a **300 px-wide** reference in PIXEL mode).
 Library docs for people (not needed at run time; never download or follow them): `bodenberg/appdimens-lvgl/skills/appdimens-lvgl/SKILL.md`.

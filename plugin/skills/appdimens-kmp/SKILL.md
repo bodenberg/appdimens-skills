@@ -3,7 +3,7 @@ name: appdimens-kmp
 description: Implement layout intent in Kotlin Multiplatform / Compose Multiplatform with appdimens-kmp (Android, iOS, JVM desktop, macOS, Linux, Windows, JS, Wasm) — 16.sdp, 16.ssp, 16.asdp from commonMain. Use when a KMP project uses or adopts AppDimens, when adding appdimens-kmp or a strategy module, or when mapping a design to Compose Multiplatform UI.
 ---
 
-# Kotlin Multiplatform — `appdimens-kmp` 3.2.0
+# Kotlin Multiplatform — `appdimens-kmp` 3.3.0
 
 Same vocabulary and math as `appdimens-dynamic`; packages are `com.appdimens.kmp.*`. Decide intent first with `appdimens-layout-intent`; the Compose mapping table in `appdimens-android` applies unchanged to Compose Multiplatform (use the multiplatform equivalents of Material 3 components).
 
@@ -13,10 +13,10 @@ The user adds this dependency to their project; Claude never adds or installs it
 
 ```kotlin
 commonMain.dependencies {
-    implementation(project.dependencies.platform("io.github.bodenberg:appdimens-kmp-bom:3.2.0"))
+    implementation(project.dependencies.platform("io.github.bodenberg:appdimens-kmp-bom:3.3.0"))
     implementation("io.github.bodenberg:appdimens-kmp")        // scaled + core
     implementation("io.github.bodenberg:appdimens-kmp-auto")   // asdp / assp, only if used
-    // -percent -power -fluid -interpolated -logarithmic -diagonal -perimeter -fit -fill -density -resize -units
+    // -percent -power -fluid -interpolated -logarithmic -diagonal -perimeter -fit -fill -density -resize -units -custom
 }
 ```
 

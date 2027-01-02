@@ -23,7 +23,7 @@ export const LIBRARIES_OF_PLATFORM = {
   roku: ['appdimens-roku'],
   python: ['appdimens-py'],
   games: ['appdimens-games'],
-  other: ['port', 'appdimens-gtk'], // ported formulas, or the portable C99 core that ships with appdimens-gtk
+  other: ['port', 'appdimens-gtk', 'appdimens-rust', 'appdimens-go', 'appdimens-harmonyos', 'appdimens-php'], // ported formulas, the portable C99 core that ships with appdimens-gtk, or a library without a skill of its own
 };
 
 export class ConfigError extends Error {

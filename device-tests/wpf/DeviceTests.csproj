@@ -9,7 +9,7 @@
     <DisableWinExeOutputInference>true</DisableWinExeOutputInference>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="AppDimens.Net.Sdk" Version="3.6.1" />
-    <PackageReference Include="AppDimens.Net.Wpf" Version="3.6.1" />
+    <PackageReference Include="AppDimens.Net.Sdk" Version="3.7.0" />
+    <PackageReference Include="AppDimens.Net.Wpf" Version="3.7.0" />
   </ItemGroup>
 </Project>

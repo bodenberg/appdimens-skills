@@ -13,7 +13,7 @@ This project uses AppDimens. The full kit is in `.appdimens/`. Before writing, c
 | Use when applying AppDimens to existing screens or editing/refactoring/reviewing UI in an AppDimens project — converting dp/sp/pt/px/@dimen literals to AppDimens tokens, migrating from another scaling library (flutter_screenutil, react-native-size-matters…), upgrading old AppDimens APIs (balanced, fxdp, dydp), changing strategy (sdp → asdp), adding tablet/foldable support or fixing "looks wrong on tablet/TV". | `.appdimens/skills/appdimens-code-edit/SKILL.md` |
 | Use when creating new screens or components directly in code with AppDimens, without a design file — "create a login screen", "add a settings page", "build a product card" — on any platform. | `.appdimens/skills/appdimens-new-screen/SKILL.md` |
 | Write, review or share a project's OWN AppDimens scaling strategy instead of a built-in (sdp, asdp, fsdp…) on any platform — Android/Compose, KMP, Games + Unity C#, .NET, iOS/macOS Swift, Flutter, Web, React Native. | `.appdimens/skills/appdimens-custom-strategies/SKILL.md` |
-| Use when a project's language, framework or toolkit has no AppDimens platform skill of its own, or it is unclear which one applies - Electron, Tauri, Capacitor, Ionic, Cordova, server-rendered templates (Rails, Django, Laravel, PHP, ASP.NET, Blazor, htmx), Avalonia, Uno, JavaFX, Swing, Rust (egui, iced, Slint), Go (Fyne, Gio), Delphi/Lazarus, NativeScript, Lua, embedded C/C++ or any in-house engine. | `.appdimens/skills/appdimens-any-platform/SKILL.md` |
+| Use when a project's language, framework or toolkit has no AppDimens platform skill of its own, or it is unclear which one applies - Electron, Tauri, Capacitor, Ionic, Cordova, server-rendered templates (Rails, Django, Laravel, PHP, ASP.NET, Blazor, htmx), Avalonia, Uno, JavaFX, Swing, Rust (egui, iced, Slint), Go (Fyne, Gio), HarmonyOS (ArkTS), Delphi/Lazarus, NativeScript, Lua, embedded C/C++ or any in-house engine. | `.appdimens/skills/appdimens-any-platform/SKILL.md` |
 | Implement layout intent on Android with appdimens-dynamic — Jetpack Compose (16.sdp, 16.ssp, 16.asdp) and Kotlin/Java Views code (DimenSdp.sdp(context, 16) → px). | `.appdimens/skills/appdimens-android/SKILL.md` |
 | Implement layout intent in Android XML layouts with appdimens-sdps (@dimen/_16sdp, _48hdp, _100wdp) and appdimens-ssps (@dimen/_14ssp, _14hsp, _14wsp). | `.appdimens/skills/appdimens-android-xml/SKILL.md` |
 | Implement layout intent on Apple platforms (iOS, iPadOS, macOS, tvOS, watchOS, visionOS) with appdimens-ios — SwiftUI (16.sdp, .font(.system(size:16.ssp)), .appDimens()) and UIKit/AppKit (AppDimens.startAutomaticUpdates(), UIFont.ssp). | `.appdimens/skills/appdimens-apple/SKILL.md` |
@@ -131,7 +131,7 @@ Rules that are easy to get wrong:
 Before code, print the **intent sheet** with the base screen in the header:
 
 ```
-Target: android-compose · appdimens-dynamic 3.2.0 · strategy auto (formFactors: phone, tablet)
+Target: android-compose · appdimens-dynamic 3.3.0 · strategy auto (formFactors: phone, tablet)
 Base screen: Figma "Android Compact" 412×917 dp · portrait · font 1.0 (confirmed) · match-base · asdp ×1.373
 
 | Node             | Role    | Sizing W/H   | Overflow | Scale          | Source → token                   | Conf |

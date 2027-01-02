@@ -3,7 +3,7 @@ name: appdimens-apple
 description: Implement layout intent on Apple platforms (iOS, iPadOS, macOS, tvOS, watchOS, visionOS) with appdimens-ios — SwiftUI (16.sdp, .font(.system(size:16.ssp)), .appDimens()) and UIKit/AppKit (AppDimens.startAutomaticUpdates(), UIFont.ssp). Use when writing or editing Swift UI code in an AppDimens project, adding the Swift package, choosing a product (AppDimensDynamic vs individual strategies), or mapping a design to VStack/HStack/LazyVGrid.
 ---
 
-# Apple — `appdimens-ios` 3.2.0
+# Apple — `appdimens-ios` 3.3.0
 
 Decide intent first with `appdimens-layout-intent`. Units are **points**: a Figma/Sketch frame at 1× is already in points; a screenshot must be divided by its scale (@2x/@3x).
 
@@ -13,7 +13,7 @@ The user adds this dependency to their project; Claude never adds or installs it
 
 ```swift
 // Package.swift
-.package(url: "https://github.com/bodenberg/appdimens-ios", branch: "main"),   // from: "3.2.0" only once the repository has that tag
+.package(url: "https://github.com/bodenberg/appdimens-ios", from: "3.3.0"),
 // target:
 .product(name: "AppDimensDynamic", package: "appdimens-ios")   // core + Strategies + Auto + Resize + Units + Metal
 // other strategies are separate products: AppDimensFluid, AppDimensPercent, AppDimensPower,

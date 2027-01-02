@@ -170,6 +170,7 @@ test('detect: shells, templates, other languages and design sources', () => {
   assert.deepEqual(of({ 'Cargo.toml': '[dependencies]\ngtk4 = "0.9"\n' }), ['gtk']);
   assert.deepEqual(of({ 'Cargo.toml': '[dependencies]\nserde = "1"\n' }), []);
   assert.deepEqual(of({ 'go.mod': 'require fyne.io/fyne/v2 v2.5.0' }), ['other']);
+  assert.deepEqual(of({ 'oh-package.json5': '{ "modelVersion": "5.0.0" }' }), ['other']);
   assert.deepEqual(of({ 'pom.xml': '<groupId>org.openjfx</groupId>' }), ['other']);
   assert.deepEqual(of({ 'App.csproj': '<Project Sdk="Microsoft.NET.Sdk"><PackageReference Include="Avalonia" /></Project>' }), ['dotnet-desktop']);
   assert.deepEqual(of({ 'App.csproj': '<Project Sdk="Microsoft.NET.Sdk.Web"></Project>', 'Pages/Home.razor': '<p>' }), ['web']);
