@@ -26,7 +26,7 @@ node evals/score.mjs <case-id> out.txt [--asked yes|no]       # exit 0 only on a
 
 Wrong tokens (`must_not_match`) only count inside fenced code: explaining the old value is fine. A question counts as *asking* when no code came with it (or when the case expects one).
 
-Last run: 0.4.0, 2026-12-24, Claude Sonnet, each of the 26 cases has a full score, over three rounds: the cases that failed for a missing fact in a skill, or in the case itself, were fixed and run again. It was not one single run of the final text.
+Last run: 0.4.0, 2026-12-24, Claude Sonnet, each of the 26 cases has a full score, over three rounds: the cases that failed for a missing fact in a skill, or in the case itself, were fixed and run again.
 
 Keep a results table per agent and skill version; a drop on a case after editing a skill means the edit made the model worse at that decision. Add a case whenever an agent gets something wrong in real use.
 
